@@ -291,15 +291,23 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
   - **7c** — Docs and milestone close
 
 ### Milestone: Coin economy
-*(not yet scoped)* Added to Alpha on 2026-12-01 at the developer's decision, ahead of the close-out: the in-game currency earned from crashes moves forward from Beta. To settle when scoped: how much of the Beta "Shop, currency, economy" milestone comes with it (only earning and saving coins, or the shop and unlocks too). The attempt and practice caps stay un-monetized. Real coins also replace the placeholder coin amounts and feed `RunStats.Coins` (the COIN STASH badge, and with it ALL STAR).
+*(scope agreed 2026-12-01; passes not cut yet)* Earn, save and show real coins; the shop and unlocks stay in Beta. Branch `alpha-ms15/coin-economy`. Rules in [design-doc.md](design-doc.md#coins-decided-2026-12-01-not-built-yet).
+
+- **In scope:** coins from perfect crashes (Normal and Tough) and from separately spawned coin pickups; on-device balance and lifetime total; real amounts in place of the placeholders, fed into `RunStats.Coins` (the COIN STASH badge, and with it ALL STAR).
+- **Backlog folded in:** #41 (score counting after the run ends, fixed first), #48 (pickup and bird heights) and #49 (health pickup collider), so both kinds of pickup are set up together.
+- **Out of scope:** a coin building, coins adding to score, the shop and unlocks, server-saved coins. The attempt and practice caps stay un-monetized.
 
 ### Milestone: Backlog and Alpha close-out
-*(not yet scoped)* Works through the open backlog items worth doing before Beta (checked with the developer, item by item) and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Scoped when the developer starts it.
+*(not yet scoped)* Works through the open backlog items worth doing before Beta (checked with the developer, item by item) and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Scoped when the developer starts it. Agreed on 2026-12-01, in this order (other items are still checked one by one):
+
+- **Scoring** (one pass) — the end-of-run score bonus, stricter perfect streak and Game Over cards (#55), the x10 combo cap (#53) and tap to skip (#54); then re-check the server score bound (#36). The x10 step sizes are settled when the pass is planned. Rules in [design-doc.md](design-doc.md#end-of-run-score-bonus-decided-2026-12-01-not-built-yet).
+- **Badge tuning** (#39) — after the scoring changes.
+- **Release** (#51) — after both, with a check of `production` for old test scores.
 
 ## Phase: Beta
 
 ### Milestone: Shop, currency, economy
-*(2026-12-01: the coin economy moved to Alpha, see [Coin economy](#milestone-coin-economy); what stays here is decided when that milestone is scoped.)* Unlockable planes, crash effects and skins funded by an in-game currency; the attempt and practice caps stay un-monetized. When coins exist, pass the run's coins into `RunStats.Coins` so the COIN STASH badge can be earned (and with it ALL STAR).
+*(2026-12-01: earning and saving coins moved to Alpha, see [Coin economy](#milestone-coin-economy); the shop and unlocks stay here.)* Unlockable planes, crash effects and skins funded by the in-game currency; the attempt and practice caps stay un-monetized. To decide here: server-saved coins, and whether balances earned before the shop carry over.
 
 ### Milestone: Optional sign-in
 *(not yet scoped)* Optional account linking for the anonymous UGS player (provider choice per platform, a conflict flow when a second device already has progress, practice time moved to Cloud Save) so progress and the attempt counter follow the player across devices. Needs a design-doc update to "no accounts".
