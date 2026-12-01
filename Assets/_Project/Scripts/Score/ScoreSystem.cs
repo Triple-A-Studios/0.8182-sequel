@@ -1,6 +1,7 @@
 using System;
 using Alchemy.Inspector;
 using Opoint8182.Common;
+using Opoint8182.Game;
 using Opoint8182.Spawning;
 using TripleA.Utils.Observables.Primaries;
 using UnityEngine;
@@ -26,6 +27,11 @@ namespace Opoint8182.Score
         public int ComboStreak { get; private set; }
 
         private int m_chainCrashCount;
+        private GameManager m_gameManager;
+
+        // The score and combo are fixed once the run ends: the run stats are already recorded by then. This matters within one
+        // hit too: a mistimed tough crash raises DamageDealt (which can end the run) before it raises Crashed.
+        private bool RunHasEnded => m_gameManager != null && !m_gameManager.IsRunActive;
 
         private ObservableInt m_score;
         private ObservableInt m_multiplier;
@@ -62,6 +68,12 @@ namespace Opoint8182.Score
             SpawnEvents.EntityCulled -= HandleEntityCulled;
         }
 
+        private void Start()
+        {
+            // From Start, like the other GameManager users: its singleton is only set once every Awake has run.
+            m_gameManager = GameManager.TryGetInstance();
+        }
+
         private void Update()
         {
             Tick(Time.deltaTime);
@@ -69,6 +81,8 @@ namespace Opoint8182.Score
 
         private void HandleCrashed(ICrashSource source, float quality, bool countsForCombo)
         {
+            if (RunHasEnded) return;
+
             var scoreValue = source.ScoreValue;
             var bonus = Mathf.RoundToInt(quality * scoreValue);
             var crashScore = (scoreValue + bonus) * Multiplier.Value;
@@ -91,6 +105,8 @@ namespace Opoint8182.Score
 
         private void HandleHazardHit(IDamageDealer source, float damage)
         {
+            if (RunHasEnded) return;
+
             SetComboStreak(0);
             if (ComboTimer.Value <= 0f) return;
 
@@ -99,6 +115,7 @@ namespace Opoint8182.Score
 
         private void HandleEntityCulled(SpawnedEntity entity)
         {
+            if (RunHasEnded) return;
             if (entity.Kind != SpawnKind.BuildingNormal && entity.Kind != SpawnKind.BuildingTough) return;
             SetComboStreak(0);
             if (ComboTimer.Value <= 0f) return;

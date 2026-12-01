@@ -49,4 +49,4 @@ Editor menu `Tools > Player Stats` (`Scripts/Editor/PlayerStatsMenu.cs`): Log St
 
 ## Stats for the badges (Pass 5)
 
-Six more lifetime values feed [badges](badges.md), carried by `RunStats` (new optional constructor arguments) and collected by `RunStatsTracker`: `ToughBroken` (`stats.tough`), `HealsUsed` (`stats.heals`), `BestPerfectStreak` (`stats.perfect_streak`, a maximum), `LongestRunSeconds` (`stats.longest_run_s`, a maximum) `TotalScore` (`stats.total_score`) and `CoinsCollected` (`stats.coins`, always 0 until the currency exists). They have no tile on the Profile; only the badges read them.
+Six more lifetime values feed [badges](badges.md), carried by `RunStats` (new optional constructor arguments) and collected by `RunStatsTracker`: `ToughBroken` (`stats.tough`), `HealsUsed` (`stats.heals`), `BestPerfectStreak` (`stats.perfect_streak`, a maximum), `LongestRunSeconds` (`stats.longest_run_s`, a maximum) `TotalScore` (`stats.total_score`) and `CoinsCollected` (`stats.coins`, the lifetime coins earned; see [coins.md](coins.md), which also covers the spendable balance, kept separately). They have no tile on the Profile; only the badges read them.

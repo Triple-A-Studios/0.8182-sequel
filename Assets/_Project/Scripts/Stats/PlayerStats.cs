@@ -28,7 +28,7 @@ namespace Opoint8182.Stats
 		/// <summary>Time spent flying (paused time excluded).</summary>
 		public readonly float DurationSeconds;
 
-		/// <summary>Coins collected in the run. Nothing collects coins yet (the currency arrives with the Beta shop milestone), so it is 0.</summary>
+		/// <summary>Coins earned in the run (see <c>CoinTuning</c>).</summary>
 		public readonly int Coins;
 
 		public RunStats(int score, float distanceMeters, int buildingsDestroyed, int bestCombo, int perfectCrashes, bool isPractice,
@@ -119,7 +119,7 @@ namespace Opoint8182.Stats
 		/// <summary>Points scored over all runs, practice included.</summary>
 		public static int TotalScore { get { EnsureLoaded(); return m_s_totalScore; } }
 
-		/// <summary>Coins collected over all runs (earned, not the balance). Stays 0 until the currency exists.</summary>
+		/// <summary>Coins collected over all runs: everything earned, not the balance (that is <c>CoinWallet</c>).</summary>
 		public static int CoinsCollected { get { EnsureLoaded(); return m_s_coinsCollected; } }
 
 		/// <summary>
@@ -167,6 +167,15 @@ namespace Opoint8182.Stats
 			m_s_totalScore = 0;
 			m_s_coinsCollected = 0;
 
+			Save();
+			Changed?.Invoke();
+		}
+
+		/// <summary>Clears only the lifetime coin total (the Editor coin menu, so a coin reset keeps the other stats).</summary>
+		public static void ResetCoinsCollected()
+		{
+			EnsureLoaded();
+			m_s_coinsCollected = 0;
 			Save();
 			Changed?.Invoke();
 		}

@@ -5,6 +5,7 @@ using Opoint8182.Altitude;
 using Opoint8182.Badges;
 using Opoint8182.Audio;
 using Opoint8182.Bootstrap;
+using Opoint8182.Coins;
 using Opoint8182.Daily;
 using Opoint8182.Fuel;
 using Opoint8182.Game.States;
@@ -323,6 +324,9 @@ namespace Opoint8182.Game
             LastRun = m_runStatsTracker.Snapshot(IsPracticeRun);
             PreviousHighScore = PlayerStats.HighScore;
             PlayerStats.RecordRun(LastRun);
+            // Coins are banked here only, so a run that is quit or restarted keeps none.
+            CoinWallet.Add(LastRun.Coins);
+            Debug.Log($"[Coins] run earned {LastRun.Coins}, balance {CoinWallet.Balance}, lifetime {PlayerStats.CoinsCollected}");
             BadgeService.Evaluate();
             LastUnlocks = BadgeService.TakeNewUnlocks();
 

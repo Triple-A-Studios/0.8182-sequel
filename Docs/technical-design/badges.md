@@ -25,7 +25,7 @@
 | `coins` | COIN STASH (COINS COLLECTOR) | coins collected, total earned | 1,000 / 10,000 / 50,000 | total |
 | `allstar` (hidden) | ALL STAR | every counted badge has at least tier 3 | n/a | condition |
 
-**COINS COLLECTOR cannot be earned yet:** nothing collects coins until the currency exists (Beta, "Shop, currency, economy"). The stat (`PlayerStats.CoinsCollected`, `RunStats.Coins`) is wired and stays 0, so the badge shows as a locked "?" and its popup reads 0 / 1,000; the currency milestone only has to pass the run's coins into `RunStats`. Until then ALL STAR cannot be earned either (it needs every counted badge). Its tile text is the stand-in COIN STASH (nine letters do not fit a tile).
+**COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its thresholds predate the coin payouts (backlog #39). Its tile text is the stand-in COIN STASH (nine letters do not fit a tile).
 
 **The thresholds are placeholders**, picked without real run data: tune them from play (each is one array of three values in `BadgeCatalog`). The tile titles are short two-line stand-ins for the badge names (FLATTENED, STREAK, PERFECT, BIG RUN, ROAD TRIP, HEAVY HITTER, ENDURANCE, PRECISION, POINT HOARDER, MEDIC, "unlock all"): rename in the same table. To add a hidden badge: add a `BadgeDefinition.Secret(id, title, description, condition)` entry (condition null for an egg that calls `BadgeService.Unlock(id)`); never change an id once released.
 

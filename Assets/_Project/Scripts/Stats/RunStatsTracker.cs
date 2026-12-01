@@ -1,5 +1,6 @@
 using Bldng = Opoint8182.Building.Building;
 using Opoint8182.Building;
+using Opoint8182.Coins;
 using Opoint8182.Common;
 using Opoint8182.Game;
 using Opoint8182.Score;
@@ -11,7 +12,7 @@ namespace Opoint8182.Stats
 	/// <summary>
 	/// Collects the stats of the run in progress: buildings brought down (every crash), the longest combo streak (buildings
 	/// crashed in a row without the combo being disrupted, see <c>ScoreSystem.ComboStreak</c>), perfect
-	/// crashes and, at the end, the distance flown (the spawner's own distance, in world units = meters) and the score.
+	/// crashes, the coins earned (<c>CoinTuning</c>) and, at the end, the distance flown (the spawner's own distance, in world units = meters) and the score.
 	/// Added to the <c>GameManager</c> object by <c>GameManager.Awake</c>, so it needs no scene edit; the game scene reloads for
 	/// every run, so a tracker always starts from zero. <see cref="Snapshot"/> freezes it and hands the result to the
 	/// <c>GameManager</c>, which records it in <see cref="PlayerStats"/> and keeps it for Game Over.
@@ -28,6 +29,7 @@ namespace Opoint8182.Stats
 		private int m_healsUsed;
 		private int m_perfectStreak;
 		private int m_bestPerfectStreak;
+		private int m_coins;
 		private float m_seconds;
 		private bool m_frozen;
 
@@ -77,7 +79,7 @@ namespace Opoint8182.Stats
 			var score = m_scoreSystem != null ? m_scoreSystem.CurrentScore : 0;
 			var distance = m_spawnManager != null ? m_spawnManager.DistanceTraveled : 0f;
 			return new RunStats(score, distance, m_buildingsDestroyed, m_bestCombo, m_perfectCrashes, isPractice,
-				m_toughBroken, m_healsUsed, m_bestPerfectStreak, m_seconds);
+				m_toughBroken, m_healsUsed, m_bestPerfectStreak, m_seconds, m_coins);
 		}
 
 		// Only buildings raise Crashed (a mistimed tough hit included: it still brings the building down).
@@ -86,6 +88,13 @@ namespace Opoint8182.Stats
 			if (m_frozen) return;
 
 			m_buildingsDestroyed++;
+
+			var payout = CoinTuning.Current.PayoutFor(source, quality, countsForCombo);
+			if (payout > 0)
+			{
+				m_coins += payout;
+				Debug.Log($"[Coins] perfect crash +{payout} ({m_coins} this run)");
+			}
 
 			// A tough building counts once it was really broken (a mistimed hit still flattens it but does not feed the combo).
 			if (countsForCombo && source is Bldng building && building.BuildingType == BuildingType.Tough) m_toughBroken++;

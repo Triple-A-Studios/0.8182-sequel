@@ -43,7 +43,7 @@ namespace Opoint8182.Badges
 			BadgeDefinition.Tiered("medic", "MEDIC", "Heal buildings you have used",
 				new long[] { 5, 25, 100 }, () => PlayerStats.HealsUsed, Count, "heal buildings used"),
 
-			// Nothing collects coins yet (the currency comes with the Beta shop milestone), so this one stays at 0 until it does.
+			// Counts the lifetime total earned, so spending coins never lowers it.
 			BadgeDefinition.Tiered("coins", "COIN\nSTASH", "Coins you have collected in total",
 				new long[] { 1000, 10000, 50000 }, () => PlayerStats.CoinsCollected, Count, "coins collected"),
 
