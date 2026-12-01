@@ -105,7 +105,7 @@ namespace Opoint8182.Stats
 			if (!m_frozen && amount > 0f && source is HealBuilding) m_healsUsed++;
 		}
 
-		private void HandlePointsAwarded(int points, Vector3 position, bool perfect)
+		private void HandlePointsAwarded(int points, ICrashSource source, bool perfect)
 		{
 			if (m_frozen) return;
 

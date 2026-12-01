@@ -33,7 +33,7 @@ A stepping multiplier, not a flat per-crash bonus:
 
 ## `PointsAwarded` event (UI/art pass, 4e)
 
-`public event Action<int, Vector3, bool> PointsAwarded` is raised from `HandleCrashed` right after the score changes: the points added (base + quality bonus, times the multiplier at that moment, i.e. exactly what `Score` grew by), the crash's `ICrashSource.WorldPosition`, and `perfect` (`quality >= 1`). It fires for every crash, including a mistimed tough building (base score, `countsForCombo` false). It carries no scoring logic: the HUD (`HudPresenter`) turns it into a floating `+N` popup at the impact point. Score and combo maths are unchanged.
+`public event Action<int, ICrashSource, bool> PointsAwarded` is raised from `HandleCrashed` right after the score changes: the points added (base + quality bonus, times the multiplier at that moment, i.e. exactly what `Score` grew by), the crashed `ICrashSource` (its `WorldPosition` is the impact point; the event passed only that point before Coin economy Pass 2, and the HUD also needs the source to show what it paid, see [coins.md](coins.md#where-coins-show-pass-2)), and `perfect` (`quality >= 1`). It fires for every crash, including a mistimed tough building (base score, `countsForCombo` false). It carries no scoring logic: the HUD (`HudPresenter`) turns it into a floating `+N` popup at the impact point. Score and combo maths are unchanged.
 
 ## Multiple sources, not a single hardcoded reference
 

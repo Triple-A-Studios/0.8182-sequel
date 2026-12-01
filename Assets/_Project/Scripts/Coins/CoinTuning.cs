@@ -46,7 +46,15 @@ namespace Opoint8182.Coins
 		/// </summary>
 		public int PayoutFor(ICrashSource source, float quality, bool countsForCombo)
 		{
-			if (!countsForCombo || quality < 1f || source is not Bldng building) return 0;
+			if (!countsForCombo || quality < 1f) return 0;
+
+			return PerfectPayoutFor(source);
+		}
+
+		/// <summary>What a perfect crash into this pays: 0 for anything but a normal or tough building.</summary>
+		public int PerfectPayoutFor(ICrashSource source)
+		{
+			if (source is not Bldng building) return 0;
 
 			return building.BuildingType switch
 			{

@@ -39,7 +39,7 @@
                         <ui:Label name="profile-id" text="ID #2VULYCQUJ &#183; no account" class="profile-id" picking-mode="Ignore" />
                         <ui:VisualElement class="profile-coin-chip" picking-mode="Ignore">
                             <ui:VisualElement class="profile-coin" picking-mode="Ignore" />
-                            <ui:Label name="profile-coins" text="12,480" class="profile-coin-value" picking-mode="Ignore" />
+                            <ui:Label name="profile-coins" text="0" class="profile-coin-value" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </op:LipBox>

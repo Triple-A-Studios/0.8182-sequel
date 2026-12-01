@@ -1,15 +1,14 @@
 namespace Opoint8182.UI
 {
 	/// <summary>
-	/// The shop's fixed copy. There is no currency, ownership or unlock system yet, so nothing can be bought or equipped: the
+	/// The shop's fixed copy. There is no ownership or unlock system yet, so nothing can be bought or equipped: the
 	/// PLANES tab shows the equipped plane (real, from its <see cref="PlaneDefinition"/>) and teaser cards for the planes
-	/// the Beta shop / currency milestone will bring. The coin total is shared with the menu chip
-	/// (<see cref="ProfilePlaceholderData.COINS"/>).
+	/// the Beta shop milestone will bring.
 	/// </summary>
 	public static class ShopPlaceholderData
 	{
 		public const string FOOTNOTE =
-			"Earn coins by crashing well: perfect crashes and long combos pay the most. Nothing here is buyable with real money.";
+			"Earn coins with perfect crashes (tough buildings pay more) and coin pickups. Nothing here is buyable with real money.";
 
 		public const string BETA_TITLE = "COMING IN BETA";
 		public const string BETA_BODY = "Keep stacking coins, you'll need them";

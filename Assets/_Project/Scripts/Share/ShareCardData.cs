@@ -86,7 +86,7 @@ namespace Opoint8182.Share
 				Distance = stats.HasValue ? RunStatsFormat.Distance(stats.Value.DistanceMeters) : GameOverPlaceholderData.Distance,
 				Flattened = stats.HasValue ? RunStatsFormat.Count(stats.Value.BuildingsDestroyed) : GameOverPlaceholderData.Flattened,
 				BestCombo = stats.HasValue ? RunStatsFormat.Count(stats.Value.BestCombo) : GameOverPlaceholderData.BestCombo,
-				Earned = GameOverPlaceholderData.Earned,
+				Earned = stats.HasValue ? stats.Value.Coins : GameOverPlaceholderData.Earned,
 			};
 
 		/// <param name="result">The rows, the player's finish and the range text of the board being shared.</param>

@@ -37,7 +37,7 @@ Editor menu `Tools > Player Stats` (`Scripts/Editor/PlayerStatsMenu.cs`): Log St
 
 **`GameManager.EndRun`** takes the snapshot, keeps it as `LastRun`, keeps the lifetime high score as it stood as `PreviousHighScore`, calls `PlayerStats.RecordRun`, then raises `RunEnded`. So Game Over (and anything on `RunEnded`) reads a run that is already recorded. A run left before it ends (QUIT TO MENU, a mid-run restart) is **not** recorded.
 
-**Game Over** (`GameOverUI`): the DISTANCE, FLATTENED and BEST COMBO chips come from `LastRun` through `RunStatsFormat` ("850 m" / "2.4 km", "1,204", "7": a plain count, no multiplication sign); the share card gets the same through `ShareCardData.ForRun(..., stats)`. EARNED stays `GameOverPlaceholderData.Earned` (currency milestone).
+**Game Over** (`GameOverUI`): the DISTANCE, FLATTENED and BEST COMBO chips come from `LastRun` through `RunStatsFormat` ("850 m" / "2.4 km", "1,204", "7": a plain count, no multiplication sign); the share card gets the same through `ShareCardData.ForRun(..., stats)`. EARNED is `LastRun.Coins` since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)).
 
 **NEW BEST decision:** a competitive run is a new best when its score beats `max(LeaderboardService.StoredAllTimeBest, PreviousHighScore)`; otherwise YOUR BEST shows that larger value (a practice run never sets one). The two stores are both soft `PlayerPrefs`: the server-confirmed best covers a player who had ranked runs before the local store existed, the local one covers runs the server never confirmed (offline, refused).
 

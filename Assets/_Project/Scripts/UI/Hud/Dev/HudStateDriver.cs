@@ -22,7 +22,7 @@ namespace Opoint8182.UI
 		private const float k_ComboDrainSeconds = 3f;
 		private const float k_ComboStaticFraction = 0.8f;
 		private const float k_DemoDamage = 35f;
-		private const int k_DemoCoins = 12;
+		private const int k_DemoCoins = 10;
 		private const int k_BurstCount = 9;
 
 		private int m_fuelIndex = 1;

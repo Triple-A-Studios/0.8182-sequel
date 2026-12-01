@@ -15,7 +15,7 @@ namespace Opoint8182.UI
 		/// <summary>BEST COMBO chip (longest combo streak this run, in buildings). Real since Player profile and run stats Pass 2; gallery / sample fallback only.</summary>
 		public const string BestCombo = "7";
 
-		/// <summary>EARNED chip amount. Real value: the currency / shop milestone.</summary>
+		/// <summary>EARNED chip amount (the run's coins). Real in play since the Coin economy milestone; gallery / sample fallback only.</summary>
 		public const int Earned = 286;
 
 		/// <summary>Gallery only: the YOUR BEST chip value (S05 b). Real value: "Player profile and run stats".</summary>

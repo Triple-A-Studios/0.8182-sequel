@@ -44,7 +44,7 @@
                 <ui:VisualElement name="top-right-cluster" class="top-right-cluster" picking-mode="Ignore">
                     <op:LipBox name="currency-chip" class="menu-chip menu-currency-chip">
                         <ui:VisualElement class="menu-coin" picking-mode="Ignore" />
-                        <ui:Label name="currency-value" text="12,480" class="t-baloo-extrabold menu-currency-value" />
+                        <ui:Label name="currency-value" text="0" class="t-baloo-extrabold menu-currency-value" />
                     </op:LipBox>
                     <op:LipButton name="menu-button" class="menu-chip menu-hamburger">
                         <ui:VisualElement class="menu-bar" picking-mode="Ignore" />

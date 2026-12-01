@@ -10,7 +10,7 @@
             <ui:VisualElement class="screen-header__spacer" picking-mode="Ignore" />
             <op:LipBox class="shop-coin-chip">
                 <ui:VisualElement class="shop-coin shop-coin--chip" picking-mode="Ignore" />
-                <ui:Label name="shop-coins" text="12,480" class="shop-coin-value" picking-mode="Ignore" />
+                <ui:Label name="shop-coins" text="0" class="shop-coin-value" picking-mode="Ignore" />
             </op:LipBox>
         </ui:VisualElement>
 

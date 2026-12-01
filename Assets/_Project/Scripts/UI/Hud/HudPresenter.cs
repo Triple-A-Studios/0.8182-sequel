@@ -1,6 +1,7 @@
 using Alchemy.Inspector;
 using Opoint8182.Altitude;
 using Opoint8182.Bootstrap;
+using Opoint8182.Coins;
 using Opoint8182.Common;
 using Opoint8182.Daily;
 using Opoint8182.Fuel;
@@ -334,11 +335,12 @@ namespace Opoint8182.UI
 
 		// Anchors the popup where the crash happened on screen. The point is converted once, at the impact: the plane flies
 		// through it, so tracking the world point would slide the popup away instead of reading as a hit marker.
-		private void OnPointsAwarded(int points, Vector3 worldPosition, bool perfect)
+		private void OnPointsAwarded(int points, ICrashSource source, bool perfect)
 		{
 			if (View == null || View.Root.panel == null) return;
 
-			var coins = HudPlaceholderData.ShowCoinPopup ? HudPlaceholderData.CoinPopupAmount : 0;
+			var coins = perfect ? CoinTuning.Current.PerfectPayoutFor(source) : 0;
+			var worldPosition = source.WorldPosition;
 			var camera = Camera.main;
 			if (camera == null || camera.WorldToViewportPoint(worldPosition).z <= 0f)
 			{

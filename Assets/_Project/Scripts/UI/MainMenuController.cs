@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using Alchemy.Inspector;
 using Opoint8182.Badges;
+using Opoint8182.Coins;
 using Opoint8182.Daily;
 using Opoint8182.Game;
 using Opoint8182.Menu3D;
 using PrimeTween;
 using Opoint8182.Share;
+using Opoint8182.Stats;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -20,7 +22,7 @@ namespace Opoint8182.UI
 	/// Main menu (S02): chips, mode tabs, PLAY, overflow menu, attempt-confirm and quit-confirm popups, built on the
 	/// UI foundation (<see cref="ScreenRouter"/>, <see cref="LipBox"/>, <see cref="TabBar"/>).
 	/// The attempts, the practice clock and the confirm popup read <see cref="DailyPlay"/>; PLAY begins the run through it.
-	/// Name and coins are still placeholders until the "Player profile &amp; run stats" milestone.
+	/// The coin chip shows the real balance (<c>CoinWallet</c>).
 	/// </summary>
 	[RequireComponent(typeof(PanelRenderer))]
 	public class MainMenuController : MonoBehaviour
@@ -275,7 +277,8 @@ namespace Opoint8182.UI
 			_ = UiProfileState.SyncToServiceAsync();
 			m_profilePip = root.Q<VisualElement>("profile-pip");
 			RefreshProfilePip();
-			root.Q<Label>("currency-value").text = ProfilePlaceholderData.COINS;
+			// A run ends in the game scene and the menu is built again afterwards, so reading the balance here is enough.
+			root.Q<Label>("currency-value").text = RunStatsFormat.Count(CoinWallet.Balance);
 		}
 
 		private static void FillPips(VisualElement container, int max, int left)

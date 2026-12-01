@@ -82,7 +82,7 @@ namespace Opoint8182.UI
 		protected override void OnViewReady(GameOverView view)
 		{
 			view.SetNewBest(false);
-			view.SetStats(GameOverPlaceholderData.Distance, GameOverPlaceholderData.Flattened, GameOverPlaceholderData.BestCombo, GameOverPlaceholderData.Earned);
+			view.SetStats(GameOverPlaceholderData.Distance, GameOverPlaceholderData.Flattened, GameOverPlaceholderData.BestCombo, 0);
 			view.ApplyAttemptState(GameOverAttemptState.Competitive);
 
 			view.ActionClicked += HandleActionClicked;
@@ -129,7 +129,7 @@ namespace Opoint8182.UI
 			{
 				View.ApplyAttemptState(m_row);
 				View.SetStats(RunStatsFormat.Distance(m_lastRun.DistanceMeters), RunStatsFormat.Count(m_lastRun.BuildingsDestroyed),
-					RunStatsFormat.Count(m_lastRun.BestCombo), GameOverPlaceholderData.Earned);
+					RunStatsFormat.Count(m_lastRun.BestCombo), m_lastRun.Coins);
 				View.SetCause(m_lastCause);
 				View.SetScore(m_lastScore);
 				View.SetNewBest(m_lastNewBest);

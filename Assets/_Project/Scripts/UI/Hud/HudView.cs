@@ -384,7 +384,7 @@ namespace Opoint8182.UI
 		/// Floating "+points" popup (S03 c) at a panel-space position, with a PERFECT CRASH tag and an optional coin line.
 		/// The position is kept inside the frame so a crash at the screen edge still shows a whole popup.
 		/// </summary>
-		/// <param name="coins">Coin line amount; 0 hides it (no currency yet, see <see cref="HudPlaceholderData"/>).</param>
+		/// <param name="coins">Coin line amount (what the crash paid); 0 hides it.</param>
 		public void ShowImpactPopup(Vector2 panelPosition, int points, bool perfect, int coins = 0)
 		{
 			var size = Root.layout.size;

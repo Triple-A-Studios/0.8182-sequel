@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Opoint8182.Badges;
+using Opoint8182.Coins;
 using Opoint8182.Stats;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -315,7 +316,6 @@ namespace Opoint8182.UI
 		private void BindStats()
 		{
 			SetText("profile-id", ProfilePlaceholderData.ID_LINE);
-			SetText("profile-coins", ProfilePlaceholderData.COINS);
 			BindLifetimeStats();
 			BindEquippedPlane();
 			SetText("profile-fx", k_CrashFxName);
@@ -335,6 +335,7 @@ namespace Opoint8182.UI
 		// The six tiles are the player's lifetime stats; HIGH SCORE is the same best Game Over compares a run with.
 		private void BindLifetimeStats()
 		{
+			SetText("profile-coins", RunStatsFormat.Count(CoinWallet.Balance));
 			SetText("stat-high-score", RunStatsFormat.Count(PlayerBest.Current));
 			SetText("stat-distance", RunStatsFormat.TotalDistance(PlayerStats.DistanceMeters));
 			SetText("stat-buildings", RunStatsFormat.Count(PlayerStats.BuildingsDestroyed));

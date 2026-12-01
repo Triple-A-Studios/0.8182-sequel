@@ -1,4 +1,6 @@
 using System;
+using Opoint8182.Coins;
+using Opoint8182.Stats;
 using UnityEngine.UIElements;
 
 namespace Opoint8182.UI
@@ -6,7 +8,7 @@ namespace Opoint8182.UI
 	/// <summary>
 	/// Hangar shop (mockup S09): coin chip, PLANES / CRASH FX / BUILDING SKINS tabs and the plane cards. Plain
 	/// class over the instance's root, like <see cref="SettingsScreen"/>. The first card is the equipped plane, the others are
-	/// teasers; the copy and the coins are static (<see cref="ShopPlaceholderData"/>); the two Beta tabs show the hazard-tape
+	/// teasers; the copy is static (<see cref="ShopPlaceholderData"/>), the coins are the real balance; the two Beta tabs show the hazard-tape
 	/// banner. EQUIPPED raises <see cref="ActionRequested"/> (the owner shows the arrives-later toast), teasers are inert.
 	/// </summary>
 	public class ShopScreen
@@ -14,6 +16,7 @@ namespace Opoint8182.UI
 		private const int k_PlanesTab = 0;
 
 		private readonly TabBar m_tabs;
+		private readonly Label m_coins;
 		private readonly VisualElement m_grid;
 		private readonly VisualElement m_beta;
 
@@ -31,7 +34,8 @@ namespace Opoint8182.UI
 			m_grid = root.Q<VisualElement>("shop-grid");
 			m_beta = root.Q<VisualElement>("shop-beta");
 
-			root.Q<Label>("shop-coins").text = ProfilePlaceholderData.COINS;
+			m_coins = root.Q<Label>("shop-coins");
+			RefreshCoins();
 			root.Q<Label>("shop-footnote").text = ShopPlaceholderData.FOOTNOTE;
 			root.Q<Label>("shop-beta-title").text = ShopPlaceholderData.BETA_TITLE;
 			root.Q<Label>("shop-beta-body").text = ShopPlaceholderData.BETA_BODY;
@@ -48,9 +52,13 @@ namespace Opoint8182.UI
 		public void Open()
 		{
 			m_tabs.SetSelectedIndexWithoutNotify(k_PlanesTab);
+			RefreshCoins();
 			BuildCards();
 			RefreshTab();
 		}
+
+		/// <summary>Shows the current coin balance.</summary>
+		public void RefreshCoins() => m_coins.text = RunStatsFormat.Count(CoinWallet.Balance);
 
 		public void SelectTab(int index)
 		{

@@ -107,5 +107,5 @@ Decided with the developer in 8d: the run card and the real Game Over screen use
 ## Open / later
 
 - A game link in the share text (one place, `ShareCardData.Text`).
-- The run card's DISTANCE, FLATTENED and BEST COMBO are the run's real values since Player profile & run stats Pass 2 (`ShareCardData.ForRun(..., stats)`; without `stats` the samples and galleries fall back to the placeholders); EARNED stays a stand-in until the currency. The player name is the saved display name (`UiProfileState.DisplayName`).
+- The run card's DISTANCE, FLATTENED and BEST COMBO are the run's real values since Player profile & run stats Pass 2 (`ShareCardData.ForRun(..., stats)`; without `stats` the samples and galleries fall back to the placeholders); EARNED is the run's coins since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)). The player name is the saved display name (`UiProfileState.DisplayName`).
 - Optional: save to the gallery on Android (needs a storage permission on Android 8-9), a Web Share API path on WebGL.
