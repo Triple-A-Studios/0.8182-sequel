@@ -215,9 +215,6 @@ Milestone complete — every mockup screen exists as UITK UI with static placeho
 
 Milestone complete — pause, every setting, sound effects (no music, by design) and haptics are real, verified in the Editor, on an Android phone and in WebGL (phone browser). Backlog #25, #29 and #30 resolved. Decisions: pause is state-based through `GameManager` but only the Paused state touches `Time.timeScale`; no audio mixer (priority, voice stealing and ducking are code); settings are local PlayerPrefs; QUIT TO MENU stays a toast stub until Daily play structure; generated stand-in clips and default haptic patterns are replaceable with no code change. System docs: [game-flow.md](technical-design/game-flow.md), [settings.md](technical-design/settings.md), [audio.md](technical-design/audio.md), [haptics.md](technical-design/haptics.md).
 
-### Milestone: 3D art pass — In Progress
-See [current-state.md](current-state.md) for live pass status and [plan.md](plan.md#phase-alpha) for scope.
-
 ### Milestone: Daily play structure — Completed
 
 Branch `alpha-ms12/daily-play-structure`; scoped 2026-10-25 (one-shot, sub-passes decided when a pass is reached), closed 2026-11-02. Folds backlog #31 (real return to the main menu) and #28 (weekly + all-time leaderboard rework). Live status: [current-state.md](current-state.md). System docs: [daily-play.md](technical-design/daily-play.md), [leaderboard.md](technical-design/leaderboard.md), [game-flow.md](technical-design/game-flow.md), [ui.md](technical-design/ui.md).
@@ -285,6 +282,29 @@ Branch `alpha-ms13/player-profile-and-run-stats`; scoped 2026-11-02 (one-shot, P
 Done when the lifetime stats, run stats, display name and badges are real, persisted and verified on a device.
 
 Milestone complete (scoped 2026-11-02, closed 2026-11-04) — lifetime stats and per-run stats are recorded and shown (Profile tiles, Game Over chips, NEW BEST), the display name is saved and shown on the boards with a muted `#1234` tag, and 11 tiered badges plus a hidden one are earned, announced by a Game Over toast and browsed on an Achievements screen where the player picks the six shown on the Profile; verified in the Editor, on an Android phone and in WebGL. **Decisions of record:** all stats are local and soft; practice counts toward every total but the high score; best combo is an uncapped streak; the player's best is the larger of the local and the server-confirmed best; the name rules and the blocklist are client-side (a server check is the later option); tier thresholds are placeholders (backlog #39); COIN STASH and so ALL STAR wait for the Beta currency; the hidden-badge unlock animation is a Polish pass item; development builds are minified, so every Java plugin called from C# needs a keep rule. **Left open:** backlog #38 (whether to show BEST COMBO and distance to the player), #39 (thresholds), and the other open items listed in [current-state.md](current-state.md).
+
+### Milestone: 3D art pass — Completed
+
+Branch `alpha-ms14/3d-art`; scoped 2026-11-05 (art from imported asset packs, passes scoped one at a time, no backlog items folded in), closed 2026-12-01. System docs: [planes.md](technical-design/planes.md), [building-crash-system.md](technical-design/building-crash-system.md), [obstacle-system.md](technical-design/obstacle-system.md), [world-environment.md](technical-design/world-environment.md), [performance.md](technical-design/performance.md), [vfx.md](technical-design/vfx.md), [menu-stage.md](technical-design/menu-stage.md), [3d-art-closeout.md](technical-design/3d-art-closeout.md).
+
+| Pass | Status | Commit | Target |
+|---|---|---|---|
+| 1 | Verified — Complete | `c6b2c06` | Plane: a pack airliner on a selectable-plane foundation (catalog, equipped plane, model host); collider and flight numbers unchanged |
+| 2 | Verified — Complete | `4dcb6a2` | Buildings: one decimated pack model for Normal, Tough and Heal, tinted per type; trigger 6 x 20 x 8, weak point at height 10 |
+| 3a | Verified — Complete | `ec30650` | `Obstacle_Large` reuses the building model tinted red |
+| 3b, 3c | Verified — Complete | `d61f38b` | Bird model that faces its patrol direction; health pickup model with spin and bob |
+| 4a to 4c | Verified — Complete | `ab2c526` | Endless merged ground tiles, cartoon sky and sun, distance fog; the hard floor moved from -1 to 0.5 |
+| 4e | Verified — Complete | `5565080` | Side dressing on the ground tiles, baked into one atlas, 3 variants (4d, the menu check, needed no change) |
+| 5a to 5c | Verified — Complete | `ce744fd` | Android 60 fps target, development-build perf overlay, Editor render baseline |
+| 5d, 5e | Verified — Complete | `3289444` | Hidden dev commands in the name field and the device results: Android 49.4 fps average at the 60 cap, WebGL 52.1; optimisation deferred (#40) |
+| 6 | Verified — Complete | `b88d92c` | Crash burst, run-end blast and wreck fire (Cartoon FX pack), 1 s pause before Game Over, green heal vignette. **The effects did not show in any build until Pass 9** |
+| 7 | Verified — Complete | `7455076` | Main menu 3D backdrop (rooftop stage) and the skippable takeoff into a run |
+| 8 | Verified — Complete | `3e08d1f` | Profile turntable, rendered stills, loading key art, Shop teaser cards, Bonk 747 / Classic Boom names, the 3D scene behind every menu screen, menu camera drift, RANKS tile; the developer's bullseye weak point (hit radius 2 to 1.7); version 0.3.2 |
+| 9 | Verified — Complete | `57c9805` | Editor hardening sweep (two fixes), effect materials' soft particles off so effects show in builds, device checklist passed on Android and WebGL, backlog #44 to #52; version 0.3.3 |
+
+Done when the primitive 3D is replaced by final art and every 3D slot the UI left empty is filled.
+
+Milestone complete (scoped 2026-11-05, closed 2026-12-01) — the plane, buildings, obstacles, pickups, ground, sky and effects are real art, the menu shows a 3D rooftop with a takeoff into the run, and every 3D slot is filled; verified in the Editor, on an Android phone and in WebGL (Android browser), the last check on 0.3.3 development builds (all 9 checklist items). **Left open:** frame rate on the phone is about 50 in a run and the Profile is slower in WebGL (#40, deferred); WebGL stutters the first time the crash effects play. **Lesson:** Android and WebGL use the Mobile quality level (no depth texture) while the Editor runs on PC, so check visual features in a build ([vfx.md](technical-design/vfx.md#soft-particles-must-stay-off)).
 
 ## Phase: Beta — Upcoming
 See [plan.md](plan.md#phase-beta) for scope.
