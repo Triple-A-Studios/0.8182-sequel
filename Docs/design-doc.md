@@ -42,7 +42,8 @@ Retention hook beyond the leaderboard = meta-progression (unlockable planes, cra
 ### Coins (decided 2026-12-01, not built yet)
 
 - **Two sources.** A **perfect crash** on a Normal or Tough building pays coins, and Tough pays more. **Coin pickups**, collected like health pickups, are a bonus. Nothing else pays: not a non-perfect crash, a mistimed tough hit or a Heal building. There is **no coin building**: in the shared spawn table it would take picks away from the buildings that refuel the plane, a detour that gave no fuel or score would be easy to ignore in a ranked run, and gold would read too much like the yellow Tough building.
-- **Starting amounts (to tune from play):** Normal 1, Tough 3, pickup 5. The combo multiplier does not change them.
+- **Starting amounts (to tune from play):** Normal 10, Tough 30, pickup 50 (ten times the first guess, since coins never add to score). The combo multiplier does not change them.
+- **Tunable by design.** Income will also set what skins and other shop items cost, so the payouts and the coin pickup spawn rate are kept as editable values in one place, never fixed in code, to be adjusted after playtests. Shop prices are set in Beta, from the earning rates measured by then.
 - **Spawning.** Coin pickups spawn **separately** from the weighted spawn table, so they do not push out buildings. The rate is adjustable, and a coin pickup does not overlap a building or a health pickup. Coins need their own event: every `Restored` event heals the plane.
 - **Which runs pay.** Practice runs too. Coins are kept when a run ends for any gameplay reason, not when it is quit or restarted.
 - **Saving.** On the device for now, with the spendable balance kept separate from the lifetime total collected (which feeds the COIN STASH badge). Server saving, and whether balances earned before the shop carry over, are Beta decisions.

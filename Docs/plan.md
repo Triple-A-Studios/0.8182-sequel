@@ -291,11 +291,15 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
   - **7c** — Docs and milestone close
 
 ### Milestone: Coin economy
-*(scope agreed 2026-12-01; passes not cut yet)* Earn, save and show real coins; the shop and unlocks stay in Beta. Branch `alpha-ms15/coin-economy`. Rules in [design-doc.md](design-doc.md#coins-decided-2026-12-01-not-built-yet).
+*(scoped 2026-12-01; live pass status in [current-state.md](current-state.md))* Earn, save and show real coins; the shop and unlocks stay in Beta. Branch `alpha-ms15/coin-economy`. Rules in [design-doc.md](design-doc.md#coins-decided-2026-12-01-not-built-yet).
 
 - **In scope:** coins from perfect crashes (Normal and Tough) and from separately spawned coin pickups; on-device balance and lifetime total; real amounts in place of the placeholders, fed into `RunStats.Coins` (the COIN STASH badge, and with it ALL STAR).
 - **Backlog folded in:** #41 (score counting after the run ends, fixed first), #48 (pickup and bird heights) and #49 (health pickup collider), so both kinds of pickup are set up together.
 - **Out of scope:** a coin building, coins adding to score, the shop and unlocks, server-saved coins. The attempt and practice caps stay un-monetized.
+- **Pass 1** — The #41 post-run scoring fix and coin earning (tunable payouts, balance and lifetime total saved)
+- **Pass 2** — Coins on screen (crash popup, Game Over, share image, menu, Profile, Shop)
+- **Pass 3** — Coin pickups and pickup tuning (#48, #49)
+- **Pass 4** — Hardening, device checks and milestone close
 
 ### Milestone: Backlog and Alpha close-out
 *(not yet scoped)* Works through the open backlog items worth doing before Beta (checked with the developer, item by item) and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Scoped when the developer starts it. Agreed on 2026-12-01, in this order (other items are still checked one by one):
