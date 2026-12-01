@@ -216,7 +216,14 @@ Replace the primitive 3D with final art and fill every 3D slot the UI left empty
   - Placeholder registry and the 3D slots list in [ui.md](technical-design/ui.md) updated; no dev captions left on any screen.
   - Out of scope: new planes, buying or equipping from the Shop, currency (the coin amounts and the ID line stay placeholders), more crash effects or a picker, backlog items (#43 and #41 stay in the backlog), the device checks for Passes 6 to 8.
 
-Later passes are scoped as they are reached. Candidates: hardening, device checks and close-out.
+- **Pass 9** — Hardening, device checks and milestone close (scoped 2026-11-28; Editor sweep done 2026-11-28, device checks and close open; results and checklist in [3d-art-closeout.md](technical-design/3d-art-closeout.md); no new art or features, no backlog items folded in)
+  - **Editor hardening sweep (Claude)** — from `Bootstrap`: every menu screen over the 3D stage, Practice and (when attempts are available) competitive PLAY, the takeoff with a skip, focus loss and a portrait screen, every run-end cause including hit the deck and flying off, a Tough building, both heal sources, pause / restart / quit with effects on screen, and many opens of the Profile and many retries with an eye on memory and leftover render textures. Menu framing at 16:10, 4:3 and a wide phone shape. The dev galleries, `MainMenu` and `Prototype` on their own. No new errors or warnings from the game's own code; development-only commands and the perf overlay inert in a release build. List unused imported assets (spare effect variant, the effects pack's demo folder) for the developer to decide on. Fix what is found; anything bigger than a hardening fix becomes a backlog row.
+  - **Device checks (developer)** — Android APK and WebGL build, covering Passes 6 to 8, which have not run on a device: effects (including any stutter on the first explosion), the 3D menu and takeoff (frame rate, heat), the Profile turntable, loading key art, Share on both, the portrait prompt, and menu text readability on the phone. `perf_on` readings in a run and on the menu, compared with the Pass 5 numbers ([performance.md](technical-design/performance.md)). Note the WebGL build size and the load time. Claude writes the checklist before the builds.
+  - **Pass line** — nothing broken or unreadable on either target, and no clear frame-rate drop in a run against Pass 5. Performance shortfalls go to backlog #40 (optimisation stays deferred) unless they make the game unplayable.
+  - **Close** — results recorded, `CLAUDE.md`'s project summary brought up to date, the milestone's pass table frozen into [progress.md](progress.md), `plan.md` and `current-state.md` updated. Merging the branch into `main` is the developer's call, asked at close.
+  - Out of scope: optimisation (#40), #41, #42, #43, building variety and varied weak point heights (noted in Pass 2, not done in this milestone).
+
+No further passes are planned: Pass 9 closes the milestone.
 
 ### Milestone: Daily play structure
 A real return to the menu, weekly + all-time boards, 3 attempts a day plus capped practice, server-validated scores and opt-in share. Branch `alpha-ms12/daily-play-structure`.
@@ -282,13 +289,16 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
   - **7b** — Device checks (Android and WebGL)
   - **7c** — Docs and milestone close
 
+### Milestone: Coin economy
+*(not yet scoped)* Added to Alpha on 2026-12-01 at the developer's decision, ahead of the close-out: the in-game currency earned from crashes moves forward from Beta. To settle when scoped: how much of the Beta "Shop, currency, economy" milestone comes with it (only earning and saving coins, or the shop and unlocks too). The attempt and practice caps stay un-monetized. Real coins also replace the placeholder coin amounts and feed `RunStats.Coins` (the COIN STASH badge, and with it ALL STAR).
+
 ### Milestone: Backlog and Alpha close-out
 *(not yet scoped)* Works through the open backlog items worth doing before Beta (checked with the developer, item by item) and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Scoped when the developer starts it.
 
 ## Phase: Beta
 
 ### Milestone: Shop, currency, economy
-Unlockable planes, crash effects and skins funded by an in-game currency; the attempt and practice caps stay un-monetized. When coins exist, pass the run's coins into `RunStats.Coins` so the COIN STASH badge can be earned (and with it ALL STAR).
+*(2026-12-01: the coin economy moved to Alpha, see [Coin economy](#milestone-coin-economy); what stays here is decided when that milestone is scoped.)* Unlockable planes, crash effects and skins funded by an in-game currency; the attempt and practice caps stay un-monetized. When coins exist, pass the run's coins into `RunStats.Coins` so the COIN STASH badge can be earned (and with it ALL STAR).
 
 ### Milestone: Optional sign-in
 *(not yet scoped)* Optional account linking for the anonymous UGS player (provider choice per platform, a conflict flow when a second device already has progress, practice time moved to Cloud Save) so progress and the attempt counter follow the player across devices. Needs a design-doc update to "no accounts".

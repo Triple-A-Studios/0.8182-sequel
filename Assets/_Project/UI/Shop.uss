@@ -146,12 +146,13 @@
 .shop-name--teaser { color: rgba(246, 239, 226, 0.6); }
 
 .shop-desc {
-    height: 36px;
+    /* Two lines: on a narrow panel (4:3) a card cannot fit its line on one. The fixed height keeps the pills level. */
+    height: 76px;
     -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
     font-size: 24px;
     color: rgba(246, 239, 226, 0.6);
-    -unity-text-align: middle-left;
-    white-space: nowrap;
+    -unity-text-align: upper-left;
+    white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
 }

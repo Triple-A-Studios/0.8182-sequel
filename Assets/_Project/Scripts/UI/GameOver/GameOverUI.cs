@@ -39,6 +39,7 @@ namespace Opoint8182.UI
 		private int m_lastScore;
 		private GameOverRow m_row;
 		private bool m_retrying;
+		private Tween m_presentDelay;
 
 		// What the share card needs about the run that just ended (set at run end, the rank once the submit answers).
 		private RunEndCause m_lastCause;
@@ -73,6 +74,8 @@ namespace Opoint8182.UI
 		protected override void OnDisable()
 		{
 			if (m_gameManager != null) m_gameManager.RunEnded -= HandleRunEnded;
+			// The scene can go away during the blast delay; a delay left running would report an error.
+			m_presentDelay.Stop();
 			base.OnDisable();
 		}
 
@@ -109,7 +112,7 @@ namespace Opoint8182.UI
 			// Everything about the run is read above, at the moment it ended; only the showing waits for the blast.
 			if (HasBlast(cause) && m_blastDelaySeconds > 0f)
 			{
-				Tween.Delay(this, m_blastDelaySeconds, target => target.PresentResult(), useUnscaledTime: true);
+				m_presentDelay = Tween.Delay(this, m_blastDelaySeconds, target => target.PresentResult(), useUnscaledTime: true);
 				return;
 			}
 

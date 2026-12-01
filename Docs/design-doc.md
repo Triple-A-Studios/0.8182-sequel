@@ -37,7 +37,7 @@ No questions asked here given the hobby-project scope — flag if you want to de
 Mechanics-first, no story required.
 
 ## 7. Progression, Difficulty & Retention — ✅ Resolved
-Retention hook beyond the leaderboard = meta-progression (unlockable planes, crash effects, building skins) funded by an in-game currency earned from crashes. Currency exists from the start, but the shop/unlocks are explicitly **deferred past alpha/beta/prototype**.
+Retention hook beyond the leaderboard = meta-progression (unlockable planes, crash effects, building skins) funded by an in-game currency earned from crashes. Currency exists from the start, but the shop/unlocks are explicitly **deferred past alpha/beta/prototype**. **Changed 2026-12-01:** the coin economy is now built in **Alpha**, before the backlog and Alpha close-out; whether the shop and unlocks move with it is still open.
 
 Difficulty ramp: the run introduces **obstacles that must be avoided** rather than crashed into — hitting one costs fuel/health and gives no reward (two tiers: large obstacle buildings, small hazards like birds — see #3).
 
@@ -152,7 +152,7 @@ If monetization is added later (before full launch), current thinking — **not 
 - Player profile and run stats (persisted lifetime stats, per-run stats and NEW BEST, a saved display name shown on the boards, tiered and hidden badges with an Achievements screen) — landed, see [Player profile and run stats](#7-progression-difficulty--retention) under #7.
 
 ### Beta (after Alpha)
-- Shop, currency, economy — unlockable planes, crash effects, building skins (see #7). Guardrail: attempt/time caps from Alpha stay un-monetized.
+- Shop, currency, economy — unlockable planes, crash effects, building skins (see #7). Guardrail: attempt/time caps from Alpha stay un-monetized. (2026-12-01: the coin economy moved into Alpha.)
 
 ### Full Launch (after Beta)
 - Polished, complete version of everything above. No additional major systems currently planned beyond what Beta introduces.

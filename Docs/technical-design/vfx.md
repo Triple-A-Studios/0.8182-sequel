@@ -34,5 +34,16 @@ Flew too high and out of bounds have no blast or fire: the plane keeps flying (d
 ## Checked
 Editor Play mode (2026-11-28), with buildings placed and damage applied from script: burst on a Normal building, vignette on for a restore and off for a zero restore, blast and fire, Game Over after the pause (wrecked and out of fuel), effects again after a scene reload. The developer then playtested in the Editor and was happy (2026-11-28). Not checked: Android and WebGL (frame rate, and any first-use shader hitch).
 
+## Soft particles must stay off
+Found 2026-11-30: **no effect showed in any build** (Android APK, WebGL on a phone and on PC), including the menu's dust. All eight effect materials had the pack's **Soft Particles** on (`_FADING_ON`), which fades a particle by comparing it with the camera depth texture. Android and WebGL builds use the **Mobile** quality level, whose `Mobile_RPAsset` has **Depth Texture off**, so every particle faded to nothing: no error, no shader warning. Soft Particles is now off on all eight (turning the depth texture on instead would add GPU work on a phone that already misses 60 fps).
+
+- **A new effect from this pack must have Soft Particles unticked** on its materials before it can show in a build.
+- **The Editor does not show this fault:** it runs on the PC quality level (depth texture on), and a Play mode test switched to Mobile quality still drew the effects (probably a depth texture left over inside the Editor, not verified). Check effects in a build.
+- Proof: in the 0.3.2 WebGL development build run locally, patching only those shaders to ignore the depth texture made the menu dust and the wreck fire appear.
+
+**Confirmed in new builds (0.3.3, 2026-12-01):** the effects show on Android and in WebGL.
+
+The earlier "shaders are supported, so they work in WebGL" reading was wrong: supported shaders can still draw nothing.
+
 ## Held back
 Plane wear smoke, pickup particles and bird / obstacle hit effects: after the optimisation work (backlog #42).
