@@ -28,7 +28,7 @@ Every spawned instance gets a runtime-`AddComponent`'d `SpawnedEntity` (not bake
 
 `m_spawnables` is a `[Serializable] struct { GameObject Prefab; SpawnKind Kind; float VerticalMin; float VerticalMax; AnimationCurve WeightCurve; bool ClampProgressAtRampCap }[]` array, five entries wired in the Inspector (the four crash/obstacle types plus `HealthPickup`). Selection is weighted (see [Difficulty ramp](#difficulty-ramp-pass-2) below) — Pass 1's uniform placeholder is gone. Lateral (X) spread is a shared manager-wide `m_lateralRange`, replacing the old single-lane (`x=0`) hand-placed layout.
 
-**Vertical range is per-entry, not manager-wide.** `Building_Normal`/`Building_Tough`/`Obstacle_Large` have a base pivot and need to sit on the ground (`VerticalMin`/`VerticalMax` both `0`); `Bird_Small`/`HealthPickup` are small, centered-pivot, and need to float clear of the ground (`5`-`15` / `2`-`15`). A single shared range can't satisfy both: pinned near `0` it buries the small floating types in the ground, raised above `0` it floats the ground-pivot buildings in midair. This was caught during Pass 1 manual verification and fixed before commit — the original design (a single manager-level `m_verticalMin`/`m_verticalMax`) didn't account for the pivot-convention difference between building-scale and hazard-scale prefabs.
+**Vertical range is per-entry, not manager-wide.** `Building_Normal`/`Building_Tough`/`Obstacle_Large` have a base pivot and need to sit on the ground (`VerticalMin`/`VerticalMax` both `0`); `Bird_Small`/`HealthPickup` are small, centered-pivot, and need to float clear of the ground (`5`-`20` for both since Coin economy Pass 3, backlog #48: the buildings are about 25 high since the 3D art pass and their triggers reach 20; before that `Prototype.unity` had `4`-`8`). A single shared range can't satisfy both: pinned near `0` it buries the small floating types in the ground, raised above `0` it floats the ground-pivot buildings in midair. This was caught during Pass 1 manual verification and fixed before commit — the original design (a single manager-level `m_verticalMin`/`m_verticalMax`) didn't account for the pivot-convention difference between building-scale and hazard-scale prefabs.
 
 ## Difficulty ramp (Pass 2, staggered per-entry in Pass 6)
 
@@ -81,3 +81,13 @@ Starter content (placeholder/tunable, freely retunable since fully data-driven):
 ## Known constraint for future pooling
 
 `BirdHazard.Awake()` captures its patrol origin (`m_startPosition`) once at spawn time — correct for this pass's fresh `Instantiate`-per-spawn approach (each bird naturally gets the right patrol origin), but would need a public reset method added to `BirdHazard` before any future pass could reuse pooled instances instead of `Destroy`+`Instantiate`. Not needed yet; flagged for whoever reaches for pooling later.
+
+## Coin pickups (Coin economy Pass 3)
+
+Coin pickups ([coins.md](coins.md#pickups-pass-3)) are **not** in `m_spawnables`: they have their own schedule in `SpawnManager.SpawnCoins`, so they never take picks away from the buildings and the weights above are unchanged. `SpawnKind.CoinPickup` is appended last. They are tracked and culled with everything else (a culled coin costs nothing).
+
+- **When:** every `CoinTuning.NextPickupGap()` of distance (300 plus or minus 100 by default), the first one a gap after the start.
+- **Not overlapping, including what is not spawned yet:** the table is generated `m_coinClearanceAlong` (12) further than `m_spawnAheadDistance`, and a coin at `z` is placed only once `m_nextSpawnZ >= z + 12`, so everything that could reach it already exists and anything later is at least 12 beyond it.
+- **Where:** a random x in the lateral range and y in `m_coinVerticalMin`-`m_coinVerticalMax` (5-20). A spot is refused within 12 along the run of a building or large obstacle closer than 7 sideways (`m_coinBuildingClearance`; their height covers the coin heights), or of a health pickup closer than 4 sideways (`m_coinPickupClearance`). Birds are ignored (they move). After 8 refused spots the coin is tried again 10 further on.
+
+Checked in play mode by stepping the plane through 15,000 units: 49 coins, gaps 201 to 391 (average 305), no collider overlap with a building, obstacle or health pickup, the nearest one in a lane 12.2 along the run.

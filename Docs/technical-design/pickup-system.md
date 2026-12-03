@@ -15,3 +15,9 @@ Unlike every hazard/obstacle so far, a pickup is single-use: it calls `Destroy(g
 ## Prefab
 
 `HealthPickup.prefab` (`Assets/_Project/Prefabs/Pickups/`) mirrors `Bird_Small.prefab`'s root+Visual hierarchy: small trigger `BoxCollider` (`{1.5, 1.5, 1.5}`), placeholder material `Mat_HealthPickup.mat` (green tint, same shader-reuse convention as every other placeholder material in the project).
+
+Since the 3D art pass the visual is a model with spin and bob (`PickupMotion`). Since Coin economy Pass 3 (backlog #49) the trigger is `{3, 3, 3}` (it was `{1.5, 1.5, 1.5}`; the model stays 1.5 wide).
+
+## Coin pickup (Coin economy Pass 3)
+
+`CoinPickup` is the second pickup. It raises `CoinEvents.PickupCollected` instead of implementing `IRestorer`: it must not heal. Prefab, effects and spawning: [coins.md](coins.md#pickups-pass-3).

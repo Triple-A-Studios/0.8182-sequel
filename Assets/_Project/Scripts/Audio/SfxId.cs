@@ -38,5 +38,7 @@ namespace Opoint8182.Audio
 		// Appended: the library stores ids by number.
 		TakeoffWindUp,
 		TakeoffLaunch,
+
+		Coin,
 	}
 }

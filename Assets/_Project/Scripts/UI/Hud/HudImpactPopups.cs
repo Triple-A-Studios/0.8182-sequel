@@ -28,6 +28,7 @@ namespace Opoint8182.UI
 			for (var i = 0; i < k_PoolSize; i++) m_pool[i] = new Popup(layer);
 		}
 
+		/// <param name="points">Score line; 0 hides it (a coin pickup shows coins only).</param>
 		/// <param name="coins">Coin line under the score; 0 hides it.</param>
 		public void Show(Vector2 panelPosition, int points, bool perfect, int coins)
 		{
@@ -88,7 +89,8 @@ namespace Opoint8182.UI
 				m_anchor.style.left = panelPosition.x;
 				m_anchor.style.top = panelPosition.y;
 
-				m_scoreLabel.text = $"+{points:N0}";
+				m_scoreLabel.style.display = points > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+				if (points > 0) m_scoreLabel.text = $"+{points:N0}";
 				m_perfectLabel.style.display = perfect ? DisplayStyle.Flex : DisplayStyle.None;
 				m_coinRow.style.display = coins > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 				if (coins > 0) m_coinLabel.text = $"+{coins:N0}";

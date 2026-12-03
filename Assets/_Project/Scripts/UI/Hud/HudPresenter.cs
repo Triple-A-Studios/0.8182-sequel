@@ -48,6 +48,7 @@ namespace Opoint8182.UI
 			// The view is built at scene load, before the player can change the controls in the menu's Settings screen.
 			SettingsService.Changed += OnSettingsChanged;
 			CombatEvents.Restored += OnRestored;
+			CoinEvents.PickupCollected += OnCoinPickupCollected;
 
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.AddListener(OnFuelChanged);
 			if (m_healthSystem != null) m_healthSystem.HealthValue.AddListener(OnHealthChanged);
@@ -83,6 +84,7 @@ namespace Opoint8182.UI
 			SettingsService.Changed -= OnSettingsChanged;
 			View?.StopEntrance();
 			CombatEvents.Restored -= OnRestored;
+			CoinEvents.PickupCollected -= OnCoinPickupCollected;
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.RemoveListener(OnFuelChanged);
 			if (m_healthSystem != null) m_healthSystem.HealthValue.RemoveListener(OnHealthChanged);
 			if (m_scoreSystem != null)
@@ -333,14 +335,25 @@ namespace Opoint8182.UI
 
 		private void OnScoreChanged(int score) => View?.SetScore(score);
 
-		// Anchors the popup where the crash happened on screen. The point is converted once, at the impact: the plane flies
-		// through it, so tracking the world point would slide the popup away instead of reading as a hit marker.
 		private void OnPointsAwarded(int points, ICrashSource source, bool perfect)
+		{
+			ShowPopupAt(source.WorldPosition, points, perfect, perfect ? CoinTuning.Current.PerfectPayoutFor(source) : 0);
+		}
+
+		// A pickup flown through after the run ended pays nothing (the run is already recorded), so it shows nothing.
+		private void OnCoinPickupCollected(int value, Vector3 position)
+		{
+			if (value <= 0 || (m_gameManager != null && !m_gameManager.IsRunActive)) return;
+
+			ShowPopupAt(position, 0, false, value);
+		}
+
+		// Anchors the popup where it happened on screen. The point is converted once, at the impact: the plane flies
+		// through it, so tracking the world point would slide the popup away instead of reading as a hit marker.
+		private void ShowPopupAt(Vector3 worldPosition, int points, bool perfect, int coins)
 		{
 			if (View == null || View.Root.panel == null) return;
 
-			var coins = perfect ? CoinTuning.Current.PerfectPayoutFor(source) : 0;
-			var worldPosition = source.WorldPosition;
 			var camera = Camera.main;
 			if (camera == null || camera.WorldToViewportPoint(worldPosition).z <= 0f)
 			{

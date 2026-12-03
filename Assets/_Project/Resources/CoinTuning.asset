@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Opoint8182.Coins.CoinTuning
   m_normalPerfectPayout: 10
   m_toughPerfectPayout: 30
+  m_pickupValue: 50
+  m_pickupSpacing: 300
+  m_pickupSpacingJitter: 100

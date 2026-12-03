@@ -9,7 +9,10 @@ namespace Opoint8182.Spawning
 		ObstacleLarge,
 		BirdSmall,
 		HealthPickup,
-		BuildingHeal
+		BuildingHeal,
+
+		// Appended: the kinds are serialized as numbers. Not part of the weighted table (see SpawnManager's coin schedule).
+		CoinPickup
 	}
 
 	// Marker component added at runtime (AddComponent) to every instance SpawnManager spawns.

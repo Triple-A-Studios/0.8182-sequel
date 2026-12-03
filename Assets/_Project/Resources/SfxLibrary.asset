@@ -327,3 +327,15 @@ MonoBehaviour:
     ignorePause: 0
     duckAmount: 1
     duckSeconds: 0
+  - id: 26
+    clips:
+    - {fileID: 8300000, guid: 92437ad565ea839479094f428388fb54, type: 3}
+    volume: 1
+    pitchRange: {x: 0.98, y: 1.04}
+    priority: 40
+    cooldown: 0
+    maxConcurrent: 2
+    loop: 0
+    ignorePause: 0
+    duckAmount: 1
+    duckSeconds: 0

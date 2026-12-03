@@ -129,6 +129,7 @@ def build():
     write('Heal', seq(sweep(500, 700, 0.15), sweep(700, 1000, 0.25)), 0.7)
     write('Pickup', seq(sine(880, 0.09), sine(1320, 0.16)), 0.7)
     write('ComboTick', sine(1000, 0.08, release=0.4), 0.6)
+    write('Coin', seq(sine(1568, 0.06, release=0.3), mix(sine(2093, 0.22, release=0.8), gain(sine(4186, 0.22, release=0.5), 0.2))), 0.6)
 
     # ---- Boost ----
     write('BoostStart', mix(noise(0.45, lowpass=0.25, seed=41, attack=0.25, release=0.2), sweep(150, 420, 0.45, amp=0.5, attack=0.2)), 0.7)

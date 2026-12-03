@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Alchemy.Inspector;
+using Opoint8182.Coins;
 using Opoint8182.Game;
 using Opoint8182.Player;
 using TripleA.Utils.Singletons;
@@ -90,15 +91,31 @@ namespace Opoint8182.Spawning
 		[FoldoutGroup("Spawn Pattern")] [SerializeField] private float m_spawnIntervalJitter = 6f;
 		[FoldoutGroup("Spawn Pattern")] [SerializeField] private float m_lateralRange = 10f;
 
+		[Title("Coin Pickups")]
+		// Spawned on their own schedule, outside m_spawnables, so they never take picks away from the buildings. How often is
+		// in CoinTuning with the rest of the economy; where they may go is here.
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private GameObject m_coinPrefab;
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private float m_coinVerticalMin = 5f;
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private float m_coinVerticalMax = 20f;
+		[Tooltip("Distance along the run a coin keeps from anything it must not overlap in its lane.")]
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private float m_coinClearanceAlong = 12f;
+		[Tooltip("Sideways distance a coin keeps from a building or large obstacle.")]
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private float m_coinBuildingClearance = 7f;
+		[Tooltip("Sideways distance a coin keeps from a health pickup.")]
+		[FoldoutGroup("Coin Pickups")] [SerializeField] private float m_coinPickupClearance = 4f;
+
 		[Title("Despawn")]
 		[FoldoutGroup("Despawn")] [SerializeField] private float m_despawnBehindDistance = 40f;
 
 		private const int k_MaxSpawnsPerFrame = 8;
+		private const int k_CoinPlacementTries = 8;
+		private const float k_CoinRetryDistance = 10f;
 
 		private readonly List<SpawnedEntity> m_activeEntities = new();
 
 		private GameManager m_gameManager;
 		private float m_nextSpawnZ;
+		private float m_nextCoinZ;
 		private float m_startZ;
 		private bool m_spawningActive = true;
 
@@ -137,6 +154,7 @@ namespace Opoint8182.Spawning
 
 			m_startZ = m_planeController.transform.position.z;
 			m_nextSpawnZ = m_startZ + m_spawnAheadDistance;
+			m_nextCoinZ = m_startZ + CoinTuning.Current.NextPickupGap();
 
 			if (m_gameManager != null && !m_gameManager.IsRunActive) m_spawningActive = false;
 		}
@@ -152,8 +170,11 @@ namespace Opoint8182.Spawning
 
 			var planeZ = m_planeController.transform.position.z;
 
+			// The table is generated a coin clearance further than the spawn-ahead distance, so everything that could overlap
+			// a coin already exists when the coin is placed.
+			var generateTo = planeZ + m_spawnAheadDistance + m_coinClearanceAlong;
 			var spawnsThisFrame = 0;
-			while (planeZ + m_spawnAheadDistance >= m_nextSpawnZ && spawnsThisFrame < k_MaxSpawnsPerFrame)
+			while (generateTo >= m_nextSpawnZ && spawnsThisFrame < k_MaxSpawnsPerFrame)
 			{
 				var chunkLength = SpawnChunkAt(m_nextSpawnZ);
 				var advance = chunkLength + ComputeSpawnInterval() + UnityEngine.Random.Range(-m_spawnIntervalJitter, m_spawnIntervalJitter);
@@ -165,7 +186,58 @@ namespace Opoint8182.Spawning
 				spawnsThisFrame++;
 			}
 
+			SpawnCoins(planeZ);
 			CullBehindPlane(planeZ);
+		}
+
+		private void SpawnCoins(float planeZ)
+		{
+			if (m_coinPrefab == null) return;
+
+			while (planeZ + m_spawnAheadDistance >= m_nextCoinZ && m_nextSpawnZ >= m_nextCoinZ + m_coinClearanceAlong)
+			{
+				// No free lane here: try again a little further on rather than overlap anything.
+				m_nextCoinZ += TryPlaceCoin(m_nextCoinZ) ? CoinTuning.Current.NextPickupGap() : k_CoinRetryDistance;
+			}
+		}
+
+		private bool TryPlaceCoin(float spawnZ)
+		{
+			for (var i = 0; i < k_CoinPlacementTries; i++)
+			{
+				var position = new Vector3(
+					UnityEngine.Random.Range(-m_lateralRange, m_lateralRange),
+					UnityEngine.Random.Range(m_coinVerticalMin, m_coinVerticalMax),
+					spawnZ);
+				if (!IsClearForCoin(position)) continue;
+
+				Spawn(m_coinPrefab, SpawnKind.CoinPickup, position);
+				return true;
+			}
+
+			return false;
+		}
+
+		// Buildings and obstacles stand from the ground up past the coin heights, so only the ground plane is compared.
+		private bool IsClearForCoin(Vector3 position)
+		{
+			foreach (var entity in m_activeEntities)
+			{
+				if (entity == null) continue;
+
+				var sideways = entity.Kind switch
+				{
+					SpawnKind.BuildingNormal or SpawnKind.BuildingTough or SpawnKind.BuildingHeal or SpawnKind.ObstacleLarge => m_coinBuildingClearance,
+					SpawnKind.HealthPickup => m_coinPickupClearance,
+					_ => 0f
+				};
+				if (sideways <= 0f) continue;
+
+				var offset = entity.transform.position - position;
+				if (Mathf.Abs(offset.x) < sideways && Mathf.Abs(offset.z) < m_coinClearanceAlong) return false;
+			}
+
+			return true;
 		}
 
 		private float ComputeSpawnInterval()
@@ -255,9 +327,14 @@ namespace Opoint8182.Spawning
 			var vertical = UnityEngine.Random.Range(entry.VerticalMin, entry.VerticalMax);
 			var position = new Vector3(lateral, vertical, spawnZ);
 
-			var instance = Instantiate(entry.Prefab, position, Quaternion.identity);
+			Spawn(entry.Prefab, entry.Kind, position);
+		}
+
+		private void Spawn(GameObject prefab, SpawnKind kind, Vector3 position)
+		{
+			var instance = Instantiate(prefab, position, Quaternion.identity);
 			var spawnedEntity = instance.AddComponent<SpawnedEntity>();
-			spawnedEntity.Initialize(entry.Kind);
+			spawnedEntity.Initialize(kind);
 			m_activeEntities.Add(spawnedEntity);
 		}
 

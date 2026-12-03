@@ -12,7 +12,7 @@
 
 | Tier | Used for | Default pattern (ms @ amplitude) |
 |---|---|---|
-| `Light` | every UI press (buttons, tabs, chips, rows, toggles), a heal / pickup, a combo step up | 12 @ 70 |
+| `Light` | every UI press (buttons, tabs, chips, rows, toggles), a heal / health or coin pickup, a combo step up | 12 @ 70 |
 | `Medium` | a plain crash, a bird / obstacle hit | 30 @ 160 |
 | `Heavy` | a perfect crash | 55 @ 255 |
 | `CrashRhythm` | the run ending | 60@255, 50 off, 40@190, 50 off, 30@130, 60 off, 160@240 (450 ms: impact, two fading aftershocks, a rumble) |

@@ -20,6 +20,15 @@ namespace Opoint8182.Coins
 		[SerializeField] [Min(0)] private int m_normalPerfectPayout = 10;
 		[SerializeField] [Min(0)] private int m_toughPerfectPayout = 30;
 
+		[Title("Coin Pickups")]
+		[SerializeField] [Min(0)] private int m_pickupValue = 50;
+		[Tooltip("Average distance flown between coin pickups, in world units. Smaller means more coins.")]
+		[SerializeField] [Min(10f)] private float m_pickupSpacing = 300f;
+		[Tooltip("Each gap is the spacing plus or minus up to this much.")]
+		[SerializeField] [Min(0f)] private float m_pickupSpacingJitter = 100f;
+
+		private const float k_MinPickupGap = 10f;
+
 		private static CoinTuning m_s_current;
 
 		/// <summary>The project's tuning asset. Falls back to the defaults above, with a warning, if it is missing.</summary>
@@ -39,6 +48,13 @@ namespace Opoint8182.Coins
 				return m_s_current;
 			}
 		}
+
+		/// <summary>Coins one coin pickup pays.</summary>
+		public int PickupValue => m_pickupValue;
+
+		/// <summary>The distance to the next coin pickup: the spacing with its jitter, never less than a few units.</summary>
+		public float NextPickupGap() =>
+			Mathf.Max(k_MinPickupGap, m_pickupSpacing + Random.Range(-m_pickupSpacingJitter, m_pickupSpacingJitter));
 
 		/// <summary>
 		/// Coins one crash pays, from the arguments of <see cref="CombatEvents.Crashed"/>: only a perfect crash (quality 1) on a

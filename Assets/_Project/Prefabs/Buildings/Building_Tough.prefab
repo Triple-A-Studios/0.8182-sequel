@@ -121,7 +121,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Opoint8182.Building.BuildingTint
   m_renderer: {fileID: 8006772595276288735}
   m_materialIndex: 4
-  m_color: {r: 1, g: 0.7, b: 0, a: 1}
+  m_color: {r: 1, g: 0.6051047, b: 0, a: 1}
 --- !u!1 &8273892126700076297
 GameObject:
   m_ObjectHideFlags: 0

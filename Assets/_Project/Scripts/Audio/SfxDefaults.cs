@@ -54,6 +54,10 @@ namespace Opoint8182.Audio
 				case SfxId.Pickup:
 					entry.priority = 40; entry.maxConcurrent = 2;
 					break;
+				case SfxId.Coin:
+					entry.priority = 40; entry.maxConcurrent = 2;
+					entry.pitchRange = new Vector2(0.98f, 1.04f);
+					break;
 				case SfxId.ComboTick:
 					entry.priority = 25; entry.cooldown = 0.05f; entry.maxConcurrent = 2;
 					entry.volume = 0.7f;

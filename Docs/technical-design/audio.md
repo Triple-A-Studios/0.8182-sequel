@@ -28,6 +28,7 @@ One component on the `GameManager` object in `Prototype` (found by `FindAnyObjec
 | `Crashed` quality 1 / 0 / between | `CrashPerfect` / `CrashMistimed` / `CrashPlain` (volume 0.6 to 1 with quality) |
 | `DamageDealt` from a bird or obstacle building | `Hit` (a mistimed Tough `Building` raises both `DamageDealt` and `Crashed(0)`, so `Building` sources skip `Hit`) |
 | `Restored` from `HealthPickup` / from a heal building with amount above 0 / from a heal building miss | `Pickup` / `Heal` / `CrashMistimed` |
+| `CoinEvents.PickupCollected` ([coins.md](coins.md#pickups-pass-3)) | `Coin` |
 | `ScoreSystem` multiplier goes up | `ComboTick`, pitch `1 + 0.12 x (multiplier - 1)`; decay is silent |
 | `PlaneController.IsBoosting` | `BoostStart` + `BoostLoop` on press; the loop stops on release, on a disabled plane and on run end |
 | Warnings (beep restarted at once when it starts, reset when it clears) | ceiling `WarnCeiling` 0.9 s down to 0.25 s as the grace period runs out; ground `WarnGround` 0.45 s; lateral `WarnLateral` 0.6 s; low fuel `WarnLowFuel` 1.2 s; low health `WarnLowHealth` 1.0 s |

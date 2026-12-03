@@ -46,6 +46,7 @@ namespace Opoint8182.Stats
 
 			CombatEvents.Crashed += HandleCrashed;
 			CombatEvents.Restored += HandleRestored;
+			CoinEvents.PickupCollected += HandlePickupCollected;
 			if (m_scoreSystem == null) return;
 
 			m_scoreSystem.PointsAwarded += HandlePointsAwarded;
@@ -57,6 +58,7 @@ namespace Opoint8182.Stats
 		{
 			CombatEvents.Crashed -= HandleCrashed;
 			CombatEvents.Restored -= HandleRestored;
+			CoinEvents.PickupCollected -= HandlePickupCollected;
 			if (m_scoreSystem == null) return;
 
 			m_scoreSystem.PointsAwarded -= HandlePointsAwarded;
@@ -89,15 +91,23 @@ namespace Opoint8182.Stats
 
 			m_buildingsDestroyed++;
 
-			var payout = CoinTuning.Current.PayoutFor(source, quality, countsForCombo);
-			if (payout > 0)
-			{
-				m_coins += payout;
-				Debug.Log($"[Coins] perfect crash +{payout} ({m_coins} this run)");
-			}
+			AddCoins(CoinTuning.Current.PayoutFor(source, quality, countsForCombo), "perfect crash");
 
 			// A tough building counts once it was really broken (a mistimed hit still flattens it but does not feed the combo).
 			if (countsForCombo && source is Bldng building && building.BuildingType == BuildingType.Tough) m_toughBroken++;
+		}
+
+		private void HandlePickupCollected(int value, Vector3 position)
+		{
+			if (!m_frozen) AddCoins(value, "pickup");
+		}
+
+		private void AddCoins(int amount, string from)
+		{
+			if (amount <= 0) return;
+
+			m_coins += amount;
+			Debug.Log($"[Coins] {from} +{amount} ({m_coins} this run)");
 		}
 
 		private void HandleRestored(IRestorer source, float amount)

@@ -1,4 +1,5 @@
 using Opoint8182.Altitude;
+using Opoint8182.Coins;
 using Opoint8182.Common;
 using Opoint8182.Fuel;
 using Opoint8182.Game;
@@ -63,6 +64,7 @@ namespace Opoint8182.Audio
 			CombatEvents.Crashed += HandleCrashed;
 			CombatEvents.DamageDealt += HandleDamageDealt;
 			CombatEvents.Restored += HandleRestored;
+			CoinEvents.PickupCollected += HandleCoinPickup;
 		}
 
 		// GameManager is a GenericSingleton set up in Awake; Start is the first point where it is guaranteed to exist.
@@ -94,6 +96,7 @@ namespace Opoint8182.Audio
 			CombatEvents.Crashed -= HandleCrashed;
 			CombatEvents.DamageDealt -= HandleDamageDealt;
 			CombatEvents.Restored -= HandleRestored;
+			CoinEvents.PickupCollected -= HandleCoinPickup;
 		}
 
 		private void OnDestroy()
@@ -143,6 +146,11 @@ namespace Opoint8182.Audio
 			if (source is HealthPickup) Sfx.Play(SfxId.Pickup);
 			else if (amount > 0f) Sfx.Play(SfxId.Heal);
 			else Sfx.Play(SfxId.CrashMistimed);
+		}
+
+		private void HandleCoinPickup(int value, Vector3 position)
+		{
+			if (Live) Sfx.Play(SfxId.Coin);
 		}
 
 		// Up a tier plays a tick that rises with the multiplier; decay is silent.
