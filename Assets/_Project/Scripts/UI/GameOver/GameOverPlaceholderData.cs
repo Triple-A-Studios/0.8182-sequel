@@ -13,7 +13,10 @@ namespace Opoint8182.UI
 		public const string Flattened = "38";
 
 		/// <summary>BEST COMBO chip (longest combo streak this run, in buildings). Real since Player profile and run stats Pass 2; gallery / sample fallback only.</summary>
-		public const string BestCombo = "7";
+		public const int BestCombo = 7;
+
+		/// <summary>PERFECT STREAK chip (most perfect crashes in a row this run). Real in play; gallery / sample fallback only.</summary>
+		public const int PerfectStreak = 3;
 
 		/// <summary>EARNED chip amount (the run's coins). Real in play since the Coin economy milestone; gallery / sample fallback only.</summary>
 		public const int Earned = 286;

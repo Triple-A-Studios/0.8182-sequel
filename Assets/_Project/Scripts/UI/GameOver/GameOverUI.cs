@@ -31,7 +31,7 @@ namespace Opoint8182.UI
 		private const string k_UnavailableText = "Leaderboard unavailable";
 		private const string k_SubmitFailedText = "Couldn't submit score";
 		private const string k_NotAcceptedText = "Score not accepted";
-		private const float k_BadgeToastDelaySeconds = 2.2f;
+		private const float k_BadgeToastDelaySeconds = 0.6f;
 		private const long k_BadgeToastLongMs = 4000;
 
 		private GameManager m_gameManager;
@@ -40,6 +40,9 @@ namespace Opoint8182.UI
 		private GameOverRow m_row;
 		private bool m_retrying;
 		private Tween m_presentDelay;
+		private Tween m_toastDelay;
+		private string m_badgeToast;
+		private long m_badgeToastMs;
 
 		// What the share card needs about the run that just ended (set at run end, the rank once the submit answers).
 		private RunEndCause m_lastCause;
@@ -74,26 +77,32 @@ namespace Opoint8182.UI
 		protected override void OnDisable()
 		{
 			if (m_gameManager != null) m_gameManager.RunEnded -= HandleRunEnded;
-			// The scene can go away during the blast delay; a delay left running would report an error.
+			// The scene can go away during the blast or badge toast delay; a delay left running would report an error.
 			m_presentDelay.Stop();
+			m_toastDelay.Stop();
 			base.OnDisable();
 		}
 
 		protected override void OnViewReady(GameOverView view)
 		{
 			view.SetNewBest(false);
-			view.SetStats(GameOverPlaceholderData.Distance, GameOverPlaceholderData.Flattened, GameOverPlaceholderData.BestCombo, 0);
+			view.SetStats(GameOverPlaceholderData.Distance, GameOverPlaceholderData.Flattened, 0, 0, 0);
 			view.ApplyAttemptState(GameOverAttemptState.Competitive);
 
 			view.ActionClicked += HandleActionClicked;
 			view.RankRetryClicked += HandleRankRetryClicked;
 			view.RankClicked += OpenLeaderboard;
+			view.EntryFinished += ShowPendingBadgeToast;
 		}
 
 		private void HandleRunEnded(RunEndCause cause)
 		{
+			// The run's score is the final one (crash score plus the end-of-run bonus), as recorded; the HUD's crash score is the
+			// fallback for a scene without a GameManager.
+			m_lastRun = m_gameManager != null ? m_gameManager.LastRun : default;
 			var score = 0;
-			if (m_scoreSystem != null) score = m_scoreSystem.CurrentScore;
+			if (m_gameManager != null) score = m_lastRun.Score;
+			else if (m_scoreSystem != null) score = m_scoreSystem.CurrentScore;
 			m_lastScore = score;
 			m_lastCause = cause;
 			m_lastPractice = m_gameManager != null && m_gameManager.IsPracticeRun;
@@ -103,7 +112,6 @@ namespace Opoint8182.UI
 			// BEST with that best. A practice run reaches no board, so it never counts as a new best.
 			m_bestBefore = PlayerBest.Of(m_gameManager != null ? m_gameManager.PreviousHighScore : 0);
 			m_lastNewBest = !m_lastPractice && score > m_bestBefore;
-			m_lastRun = m_gameManager != null ? m_gameManager.LastRun : default;
 
 			// Attempts are spent at run start, so what is left now is what the row and the rank status report.
 			m_row = GameOverRow.Derive(DailyPlay.Mode, m_gameManager != null && m_gameManager.IsPracticeRun, DailyPlay.AttemptsLeft,
@@ -129,29 +137,37 @@ namespace Opoint8182.UI
 			{
 				View.ApplyAttemptState(m_row);
 				View.SetStats(RunStatsFormat.Distance(m_lastRun.DistanceMeters), RunStatsFormat.Count(m_lastRun.BuildingsDestroyed),
-					RunStatsFormat.Count(m_lastRun.BestCombo), m_lastRun.Coins);
+					m_lastRun.Coins, m_lastRun.BestCombo, m_lastRun.BestPerfectStreak);
 				View.SetCause(m_lastCause);
 				View.SetScore(m_lastScore);
 				View.SetNewBest(m_lastNewBest);
 				View.SetYourBest(!m_lastNewBest && m_bestBefore > 0 ? m_bestBefore.ToString("N0") : null);
+				AnnounceBadges();
 				View.Show();
 			}
 
 			SubmitAndShowRank(m_lastScore);
-			AnnounceBadges();
 		}
 
-		// A neutral toast for the badges this run earned, once the entry cascade has settled. One toast, however many: see BadgeToastText.
+		// A neutral toast for the badges this run earned, held until the entry animation has finished or been skipped. One toast,
+		// however many: see BadgeToastText.
 		private void AnnounceBadges()
 		{
+			m_badgeToast = null;
 			if (m_gameManager == null || m_gameManager.LastUnlocks.Count == 0) return;
 
-			var text = BadgeToastText(m_gameManager.LastUnlocks, out var badgeCount);
-			var token = m_submitToken;
-			Tween.Delay(k_BadgeToastDelaySeconds, () =>
-			{
-				if (this != null && View != null && token == m_submitToken) View.ShowToast(text, badgeCount > 1 ? k_BadgeToastLongMs : UiToast.DEFAULT_DURATION_MS);
-			}, useUnscaledTime: true);
+			m_badgeToast = BadgeToastText(m_gameManager.LastUnlocks, out var badgeCount);
+			m_badgeToastMs = badgeCount > 1 ? k_BadgeToastLongMs : UiToast.DEFAULT_DURATION_MS;
+		}
+
+		private void ShowPendingBadgeToast()
+		{
+			if (m_badgeToast == null) return;
+
+			var text = m_badgeToast;
+			var duration = m_badgeToastMs;
+			m_badgeToast = null;
+			m_toastDelay = Tween.Delay(this, k_BadgeToastDelaySeconds, target => target.View?.ShowToast(text, duration), useUnscaledTime: true);
 		}
 
 		/// <summary>

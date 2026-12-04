@@ -17,7 +17,7 @@ Values load lazily and are clamped to zero or more. Integer totals saturate at `
 
 ## Recording
 
-`PlayerStats.RecordRun(RunStats)` is the only writer. `RunStats` is a readonly struct (score, distance in meters, buildings, best combo, perfect crashes, `IsPractice`) whose constructor clamps negatives to zero. `RecordRun` adds the run, saves to disk at once (a run ends rarely, so there is nothing to batch and nothing left dirty for an app kill to lose) and raises `Changed`. It returns true when the run set a new `HighScore`.
+`PlayerStats.RecordRun(RunStats)` is the only writer. `RunStats` is a readonly struct (the final score, end-of-run bonus included, see [score-system.md](score-system.md#crash-score-and-final-score-backlog-and-alpha-close-out-pass-1); distance in meters, buildings, best combo, perfect crashes, `IsPractice`) whose constructor clamps negatives to zero. `RecordRun` adds the run, saves to disk at once (a run ends rarely, so there is nothing to batch and nothing left dirty for an app kill to lose) and raises `Changed`. It returns true when the run set a new `HighScore`.
 
 **Decision (Pass 1):** every run counts toward the totals, practice included; only `HighScore` is competitive-only, matching the boards (a practice run never reaches a board and never counts as a new best, see Game Over). `Reset()` clears everything (Editor menu now, a "delete my data" path later).
 
@@ -37,7 +37,7 @@ Editor menu `Tools > Player Stats` (`Scripts/Editor/PlayerStatsMenu.cs`): Log St
 
 **`GameManager.EndRun`** takes the snapshot, keeps it as `LastRun`, keeps the lifetime high score as it stood as `PreviousHighScore`, calls `PlayerStats.RecordRun`, then raises `RunEnded`. So Game Over (and anything on `RunEnded`) reads a run that is already recorded. A run left before it ends (QUIT TO MENU, a mid-run restart) is **not** recorded.
 
-**Game Over** (`GameOverUI`): the DISTANCE, FLATTENED and BEST COMBO chips come from `LastRun` through `RunStatsFormat` ("850 m" / "2.4 km", "1,204", "7": a plain count, no multiplication sign); the share card gets the same through `ShareCardData.ForRun(..., stats)`. EARNED is `LastRun.Coins` since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)).
+**Game Over** (`GameOverUI`): the score is `LastRun.Score`; the DISTANCE, FLATTENED, BEST COMBO and PERFECT STREAK chips come from `LastRun` through `RunStatsFormat` ("850 m" / "2.4 km", "1,204", "7": a plain count, no multiplication sign); the share card gets the same through `ShareCardData.ForRun(..., stats)`. EARNED is `LastRun.Coins` since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)). The distance format was reviewed and kept on 2026-12-04 (backlog #38).
 
 **NEW BEST decision:** a competitive run is a new best when its score beats `max(LeaderboardService.StoredAllTimeBest, PreviousHighScore)`; otherwise YOUR BEST shows that larger value (a practice run never sets one). The two stores are both soft `PlayerPrefs`: the server-confirmed best covers a player who had ranked runs before the local store existed, the local one covers runs the server never confirmed (offline, refused).
 
@@ -49,4 +49,4 @@ Editor menu `Tools > Player Stats` (`Scripts/Editor/PlayerStatsMenu.cs`): Log St
 
 ## Stats for the badges (Pass 5)
 
-Six more lifetime values feed [badges](badges.md), carried by `RunStats` (new optional constructor arguments) and collected by `RunStatsTracker`: `ToughBroken` (`stats.tough`), `HealsUsed` (`stats.heals`), `BestPerfectStreak` (`stats.perfect_streak`, a maximum), `LongestRunSeconds` (`stats.longest_run_s`, a maximum) `TotalScore` (`stats.total_score`) and `CoinsCollected` (`stats.coins`, the lifetime coins earned; see [coins.md](coins.md), which also covers the spendable balance, kept separately). They have no tile on the Profile; only the badges read them.
+Six more lifetime values feed [badges](badges.md), carried by `RunStats` (new optional constructor arguments) and collected by `RunStatsTracker`: `ToughBroken` (`stats.tough`), `HealsUsed` (`stats.heals`), `BestPerfectStreak` (`stats.perfect_streak_v2`, a maximum; the old `stats.perfect_streak`, earned under the easier rule that damage and a missed building did not end, is deleted on the first load, which resets it once), `LongestRunSeconds` (`stats.longest_run_s`, a maximum) `TotalScore` (`stats.total_score`) and `CoinsCollected` (`stats.coins`, the lifetime coins earned; see [coins.md](coins.md), which also covers the spendable balance, kept separately). They have no tile on the Profile; only the badges read them.

@@ -12,7 +12,7 @@ namespace Opoint8182.Score
     {
         [Title("Combo")]
         [FoldoutGroup("Combo")] [SerializeField] private float m_comboWindow = 3f;
-        [FoldoutGroup("Combo")] [SerializeField] private int[] m_comboStepSizes = { 3, 5, 8 };
+        [FoldoutGroup("Combo")] [SerializeField] private int[] m_comboStepSizes = { 1, 2, 3, 3, 4, 4, 5, 5, 6 };
         [FoldoutGroup("Combo")] [SerializeField] private float m_hazardTimerPenalty = 1.5f;
         [FoldoutGroup("Combo")] [SerializeField] private float m_missedBuildingTimerPenalty = 1.5f;
 
@@ -53,6 +53,12 @@ namespace Opoint8182.Score
 
         /// <summary>Raised when <see cref="ComboStreak"/> changes (a crash adds one, a disruption resets it to 0).</summary>
         public event Action<int> ComboStreakChanged;
+
+        /// <summary>
+        /// Raised on every mistake that ends a streak: damage taken or a missed Normal or Tough building, whether or not there was a
+        /// streak to end. The perfect streak (<c>RunStatsTracker</c>) ends on the same mistakes as the combo streak.
+        /// </summary>
+        public event Action StreakBroken;
 
         private void OnEnable()
         {
@@ -107,7 +113,7 @@ namespace Opoint8182.Score
         {
             if (RunHasEnded) return;
 
-            SetComboStreak(0);
+            BreakStreak();
             if (ComboTimer.Value <= 0f) return;
 
             Tick(m_hazardTimerPenalty);
@@ -117,11 +123,17 @@ namespace Opoint8182.Score
         {
             if (RunHasEnded) return;
             if (entity.Kind != SpawnKind.BuildingNormal && entity.Kind != SpawnKind.BuildingTough) return;
-            SetComboStreak(0);
+            BreakStreak();
             if (ComboTimer.Value <= 0f) return;
 
             Debug.LogWarning($"[ScoreSystem] Missed {entity.Kind} - combo timer {ComboTimer.Value:0.00} -{m_missedBuildingTimerPenalty:0.00}");
             Tick(m_missedBuildingTimerPenalty);
+        }
+
+        private void BreakStreak()
+        {
+            SetComboStreak(0);
+            StreakBroken?.Invoke();
         }
 
         private void SetComboStreak(int value)

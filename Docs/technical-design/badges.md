@@ -31,7 +31,7 @@
 
 ## Stats added for the badges ([player-stats.md](player-stats.md))
 
-`ToughBroken` (a tough building broken properly, i.e. a crash that feeds the combo; a mistimed hit does not count), `HealsUsed` (a `HealBuilding` that restored health), `BestPerfectStreak` (perfect crashes in a row, ended by any non-perfect crash, a mistimed hit included), `LongestRunSeconds` (time spent flying: paused time and the menu excluded, a frame counts at most 0.5 s), `TotalScore` (all runs). `RunStatsTracker` collects them, `RunStats` carries them, `PlayerStats.RecordRun` stores them.
+`ToughBroken` (a tough building broken properly, i.e. a crash that feeds the combo; a mistimed hit does not count), `HealsUsed` (a `HealBuilding` that restored health), `BestPerfectStreak` (perfect crashes in a row, ended by any non-perfect crash, damage, or a missed Normal or Tough building; stricter since Backlog and Alpha close-out Pass 1, when the saved value was reset once and earned DEAD EYE tiers were kept), `LongestRunSeconds` (time spent flying: paused time and the menu excluded, a frame counts at most 0.5 s), `TotalScore` (all runs). `RunStatsTracker` collects them, `RunStats` carries them, `PlayerStats.RecordRun` stores them.
 
 ## Where it runs
 

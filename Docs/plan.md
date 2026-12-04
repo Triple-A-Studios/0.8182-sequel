@@ -302,11 +302,15 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
 - **Pass 4** — Hardening, device checks and milestone close
 
 ### Milestone: Backlog and Alpha close-out
-*(not yet scoped)* Works through the open backlog items worth doing before Beta (checked with the developer, item by item) and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Scoped when the developer starts it. Agreed on 2026-12-01, in this order (other items are still checked one by one):
+*(scoped 2026-12-04, all five passes)* Works through the open backlog items worth doing before Beta and closes the Alpha phase: docs refresh, device checks on Android and WebGL, and a go/no-go for starting Beta. Branch `alpha-ms16/backlog-and-closeout`.
 
-- **Scoring** (one pass) — the end-of-run score bonus, stricter perfect streak and Game Over cards (#55), the x10 combo cap (#53) and tap to skip (#54); then re-check the server score bound (#36). The x10 step sizes are settled when the pass is planned. Rules in [design-doc.md](design-doc.md#end-of-run-score-bonus-decided-2026-12-01-not-built-yet).
-- **Badge tuning** (#39) — after the scoring changes.
-- **Release** (#51) — after both, with a check of `production` for old test scores.
+- **Backlog folded in:** #32 to #36, #38, #39, #44 to #47, #51 to #55.
+- **Out of scope:** #19 to #21 (spawning design; if any is taken in after all, it lands before Pass 4 because it moves scores), #23, #24, #40 (performance, deferred), #42 (waits on #40), #43, #50.
+- **Pass 1** — Scoring: end-of-run score bonus, stricter perfect streak and Game Over cards (#55), x10 combo cap (#53), tap to skip Game Over (#54), and how distance is shown (#38). Rules in [design-doc.md](design-doc.md#end-of-run-score-bonus-decided-2026-12-01-built-2026-12-04)
+- **Pass 2** — Bugs, touch and menu feedback: doubled loading screen (#44), BOOST press turning into the joystick (#45), joystick dead zone (#46) then joystick feel (#47), always-visible joystick (#33), invert steering in the pause popup (#32), attempts / practice chip tap info (#34), minimum visible duration for network checks (#35)
+- **Pass 3** — Building collapse: a destroyed building falls or sinks instead of vanishing (#52)
+- **Pass 4** — Tuning from real runs made after Pass 1: badge tiers (#39) and the server score bound (#36)
+- **Pass 5** — Release and close-out: real links, credits and share link, release against `production` after a check for old test scores (#51), docs refresh, Android and WebGL checks, go/no-go for Beta
 
 ## Phase: Beta
 

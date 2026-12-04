@@ -53,27 +53,37 @@ namespace Opoint8182.UI
 		private const string k_RankWordClass = "go-rank-value--word";
 		private const string k_SkeletonDimClass = "go-rank-skeleton--dim";
 		private const string k_PrimaryLongClass = "go-primary--long";
-		private const int k_StatChipCount = 4;
+		// The stat chips in screen order; the last two are also the end-of-run bonus that is added to the score.
+		private const int k_StatChipCount = 5;
+		private const int k_EarnedChip = 2;
+		private const int k_ComboChip = 3;
+		private const int k_PerfectChip = 4;
 
-		// Cascade timeline in seconds (S05 note: score slams in, stat chips pop left to right 60 ms apart, rank chip
-		// fades up, buttons rise on their own schedule). The buttons never wait for the rank chip.
+		// Cascade timeline in seconds: the score slams in and counts up the crash score, then the stat chips pop one by one,
+		// BEST COMBO and PERFECT STREAK each sending a "+N" to the score. The rank chip fades up once the final total is shown;
+		// the buttons rise early on their own schedule and never wait for any of it.
 		private const float k_HeadDelay = 0f;
 		private const float k_HeadDuration = 0.2f;
 		private const float k_ScoreDelay = 0.05f;
 		private const float k_ScoreDuration = 0.25f;
 		private const float k_ScoreFromScale = 1.3f;
-		private const float k_ScoreCountDuration = 0.95f;
-		private const float k_StatsDelay = 0.35f;
-		private const float k_StatsStagger = 0.06f;
+		private const float k_ScoreCountDuration = 0.75f;
+		private const float k_StatsDelay = 0.75f;
+		private const float k_StatsStagger = 0.18f;
 		private const float k_StatDuration = 0.22f;
-		private const float k_EarnedCountDuration = 0.65f;
-		private const float k_RankDelay = 0.75f;
+		private const float k_EarnedCountDuration = 0.4f;
+		// A bonus chip: it pops, its "+N" leaves after the launch delay, flies, and the score counts it as it lands.
+		private const float k_BonusLaunch = 0.18f;
+		private const float k_BonusFlight = 0.4f;
+		private const float k_BonusCount = 0.2f;
+		private const float k_BonusBeat = 0.8f;
+		private const float k_BonusPunchDuration = 0.25f;
+		private const float k_BonusPunchScale = 0.08f;
 		private const float k_RankDuration = 0.3f;
 		private const float k_RankRise = 24f;
 		private const float k_ActionsDelay = 0.6f;
 		private const float k_ActionsDuration = 0.35f;
 		private const float k_ActionsRise = 150f;
-		private const float k_CascadeTotal = 1.15f;
 
 		// After the cascade: the NEW BEST! sticker slams in once the rank has settled (or after a wait), and the rank chip
 		// counts down to the player's rank, holds briefly, then widens to show the caption, arrow and status.
@@ -96,6 +106,8 @@ namespace Opoint8182.UI
 		private readonly Label m_flattened;
 		private readonly Label m_combo;
 		private readonly Label m_earned;
+		private readonly Label m_perfectStreak;
+		private readonly Label m_bonus;
 		private readonly VisualElement m_rankChip;
 		private readonly VisualElement m_rankLead;
 		private readonly VisualElement m_rankTail;
@@ -124,8 +136,17 @@ namespace Opoint8182.UI
 		private GameOverAction m_secondaryBAction = GameOverAction.Leaderboard;
 		private int m_earnedTarget;
 		private int m_scoreTarget;
+		private int m_comboBonus;
+		private int m_perfectBonus;
 		private bool m_cascadeActive;
 		private float m_cascadeStart;
+		private float m_cascadeTime;
+		// Set from the run's values when the cascade starts: a bonus of 0 takes no counting time.
+		private float m_comboStart;
+		private float m_perfectStart;
+		private float m_totalShownAt;
+		private float m_cascadeTotal;
+		private bool m_swallowClick;
 		private float m_slamStart = float.NaN;
 		private bool m_newBestShown;
 
@@ -159,6 +180,9 @@ namespace Opoint8182.UI
 		/// <summary>The rank chip's own retry (a failed score submit): send the score again.</summary>
 		public event Action RankRetryClicked;
 
+		/// <summary>The entry animation ran to its end or was skipped with a tap; once per animated <see cref="Show"/>.</summary>
+		public event Action EntryFinished;
+
 		/// <param name="applySafeArea">False for the share card, which is rendered to a texture and must not inset by the device's notch.</param>
 		public GameOverView(VisualElement root, bool applySafeArea = true)
 		{
@@ -175,6 +199,8 @@ namespace Opoint8182.UI
 			m_flattened = root.Q<Label>("go-stat-flattened");
 			m_combo = root.Q<Label>("go-stat-combo");
 			m_earned = root.Q<Label>("go-stat-earned");
+			m_perfectStreak = root.Q<Label>("go-stat-perfect");
+			m_bonus = root.Q<Label>("go-bonus");
 			m_rankChip = root.Q<VisualElement>("go-rank-chip");
 			m_rankLead = root.Q<VisualElement>("go-rank-lead");
 			m_rankTail = root.Q<VisualElement>("go-rank-tail");
@@ -207,6 +233,10 @@ namespace Opoint8182.UI
 			root.Q<LipButton>("go-share").clicked += () => ActionClicked?.Invoke(GameOverAction.Share);
 			m_rankRetry.clicked += () => RankRetryClicked?.Invoke();
 			m_rankChip.RegisterCallback<ClickEvent>(OnRankChipClicked);
+
+			// Tap to skip: caught on the way down, before anything under the finger sees it.
+			root.RegisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
+			root.RegisterCallback<ClickEvent>(OnClickAfterSkip, TrickleDown.TrickleDown);
 
 			m_skeletonPulse = root.schedule.Execute(PulseSkeleton).Every(k_SkeletonPulseMs);
 			m_skeletonPulse.Pause();
@@ -263,14 +293,30 @@ namespace Opoint8182.UI
 			m_yourBest.style.display = has ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
-		/// <summary>The four stat chips. Values are pre-formatted text (static placeholders until run stats exist).</summary>
-		public void SetStats(string distance, string flattened, string bestCombo, int earned)
+		/// <summary>
+		/// The five stat chips. <paramref name="bestCombo"/> and <paramref name="perfectStreak"/> are also the end-of-run bonus
+		/// already included in the score given to <see cref="SetScore"/>: the cascade counts up the rest first, then adds them.
+		/// </summary>
+		public void SetStats(string distance, string flattened, int earned, int bestCombo, int perfectStreak)
 		{
 			m_distance.text = distance;
 			m_flattened.text = flattened;
-			m_combo.text = bestCombo;
 			m_earnedTarget = earned;
 			m_earned.text = EarnedText(earned);
+			m_comboBonus = Mathf.Max(0, bestCombo);
+			m_combo.text = RunStatsFormat.Count(m_comboBonus);
+			m_perfectBonus = Mathf.Max(0, perfectStreak);
+			m_perfectStreak.text = RunStatsFormat.Count(m_perfectBonus);
+		}
+
+		/// <summary>
+		/// Jumps the entry animation to the finished screen: final score and chips, NEW BEST! in place, and the rank chip at
+		/// its number without the count-down. A rank that arrives afterwards plays as usual.
+		/// </summary>
+		public void SkipEntry()
+		{
+			if (m_rankPhase != RankPhase.None) FinishRankAnimation();
+			if (m_cascadeActive) FinishCascade();
 		}
 
 		/// <summary>Dresses the button row from a derived <see cref="GameOverRow"/>.</summary>
@@ -435,8 +481,8 @@ namespace Opoint8182.UI
 			m_rankPhase = RankPhase.None;
 			m_rankLead.style.maxWidth = StyleKeyword.None;
 			m_rankTail.style.maxWidth = StyleKeyword.None;
-			m_rankLead.style.opacity = StyleKeyword.Null;
-			m_rankTail.style.opacity = StyleKeyword.Null;
+			m_rankLead.style.opacity = 1f;
+			m_rankTail.style.opacity = 1f;
 			m_rankLead.style.display = DisplayStyle.None;
 			m_rankTail.style.display = DisplayStyle.None;
 			m_rankChip.RemoveFromClassList(k_RankNeutralClass);
@@ -495,7 +541,7 @@ namespace Opoint8182.UI
 				{
 					// Hold the count-down until the cascade has faded the chip in; otherwise the whole count-down runs
 					// while the chip is still invisible and the player only ever sees the final number.
-					var chipVisibleAt = k_RankDelay + k_RankDuration;
+					var chipVisibleAt = m_totalShownAt + k_RankDuration;
 					if (m_cascadeActive && (float.IsNaN(m_cascadeStart) || now - m_cascadeStart < chipVisibleAt)) break;
 
 					m_rankPhase = m_rankCountsDown ? RankPhase.Counting : RankPhase.Hold;
@@ -521,8 +567,8 @@ namespace Opoint8182.UI
 
 					m_rankLeadTarget = ContentWidth(m_rankLead);
 					m_rankTailTarget = ContentWidth(m_rankTail);
-					m_rankLead.style.opacity = StyleKeyword.Null;
-					m_rankTail.style.opacity = StyleKeyword.Null;
+					m_rankLead.style.opacity = 1f;
+					m_rankTail.style.opacity = 1f;
 					m_rankPhase = RankPhase.Revealing;
 					m_rankPhaseStart = now;
 					break;
@@ -620,7 +666,13 @@ namespace Opoint8182.UI
 		{
 			m_cascadeActive = true;
 			m_cascadeStart = float.NaN;
+			m_cascadeTime = 0f;
 			m_slamStart = float.NaN;
+
+			m_comboStart = k_StatsDelay + k_StatsStagger * k_ComboChip;
+			m_perfectStart = m_comboStart + (m_comboBonus > 0 ? k_BonusBeat : k_StatsStagger);
+			m_totalShownAt = m_perfectStart + (m_perfectBonus > 0 ? k_BonusBeat : k_StatDuration);
+			m_cascadeTotal = Mathf.Max(m_totalShownAt + k_RankDuration, k_ActionsDelay + k_ActionsDuration);
 
 			// The score counts up, so pin the label to the width of the final number: otherwise the centred text
 			// shifts sideways every time it gains a digit.
@@ -643,7 +695,8 @@ namespace Opoint8182.UI
 			if (float.IsNaN(m_cascadeStart)) m_cascadeStart = now;
 
 			var t = now - m_cascadeStart;
-			if (t < k_CascadeTotal)
+			m_cascadeTime = t;
+			if (t < m_cascadeTotal)
 			{
 				ApplyCascade(t);
 				return;
@@ -653,15 +706,15 @@ namespace Opoint8182.UI
 			// has settled (or a timeout), then slam NEW BEST! in beside the score, which stays where it is.
 			if (!m_newBestShown)
 			{
-				StopCascade();
+				FinishCascade();
 				return;
 			}
 
 			if (float.IsNaN(m_slamStart))
 			{
-				if (!RankSettled() && t < k_CascadeTotal + k_SlamMaxWait)
+				if (!RankSettled() && t < m_cascadeTotal + k_SlamMaxWait)
 				{
-					ApplyCascade(k_CascadeTotal);
+					ApplyCascade(m_cascadeTotal);
 					return;
 				}
 
@@ -670,7 +723,13 @@ namespace Opoint8182.UI
 
 			var p = Progress(now, m_slamStart, k_SlamDuration);
 			SetPop(m_newBest, Mathf.Lerp(k_SlamFromScale, 1f, EaseOut(p)), Mathf.Min(1f, p * 5f));
-			if (p >= 1f) StopCascade();
+			if (p >= 1f) FinishCascade();
+		}
+
+		private void FinishCascade()
+		{
+			StopCascade();
+			EntryFinished?.Invoke();
 		}
 
 		private void ApplyCascade(float t)
@@ -680,11 +739,16 @@ namespace Opoint8182.UI
 			SetPop(m_cause, Mathf.Lerp(1.15f, 1f, EaseOut(head)), Mathf.Min(1f, head * 3f));
 
 			var score = Progress(t, k_ScoreDelay, k_ScoreDuration);
-			SetPop(m_score, Mathf.Lerp(k_ScoreFromScale, 1f, EaseOut(score)), Mathf.Min(1f, score * 4f));
+			var punch = BonusPunch(t, m_comboStart, m_comboBonus) + BonusPunch(t, m_perfectStart, m_perfectBonus);
+			SetPop(m_score, Mathf.Lerp(k_ScoreFromScale, 1f, EaseOut(score)) + punch, Mathf.Min(1f, score * 4f));
 			m_yourBest.style.opacity = Mathf.Min(1f, score * 4f);
 
-			var scoreCount = Progress(t, k_ScoreDelay, k_ScoreCountDuration);
-			m_score.text = Mathf.RoundToInt(m_scoreTarget * EaseOut(scoreCount)).ToString("N0");
+			// The crash score counts up, then each bonus as its "+N" lands.
+			var crashScore = Mathf.Max(0, m_scoreTarget - m_comboBonus - m_perfectBonus);
+			var shown = Mathf.RoundToInt(crashScore * EaseOut(Progress(t, k_ScoreDelay, k_ScoreCountDuration)))
+			            + BonusCounted(t, m_comboStart, m_comboBonus)
+			            + BonusCounted(t, m_perfectStart, m_perfectBonus);
+			m_score.text = Mathf.Min(shown, m_scoreTarget).ToString("N0");
 
 			// NEW BEST! waits for the end of the cascade (see TickCascade); the score is centred without it.
 			if (m_newBestShown) m_newBest.style.opacity = 0f;
@@ -693,15 +757,18 @@ namespace Opoint8182.UI
 			{
 				if (m_statChips[i] == null) continue;
 
-				var p = Progress(t, k_StatsDelay + k_StatsStagger * i, k_StatDuration);
+				var p = Progress(t, ChipStart(i), k_StatDuration);
 				var scale = p < 0.6f ? Mathf.Lerp(0.6f, 1.1f, p / 0.6f) : Mathf.Lerp(1.1f, 1f, (p - 0.6f) / 0.4f);
 				SetPop(m_statChips[i], scale, Mathf.Min(1f, p * 4f));
 			}
 
-			var count = Progress(t, k_StatsDelay, k_EarnedCountDuration);
+			var count = Progress(t, ChipStart(k_EarnedChip), k_EarnedCountDuration);
 			m_earned.text = EarnedText(Mathf.RoundToInt(m_earnedTarget * EaseOut(count)));
 
-			var rank = Progress(t, k_RankDelay, k_RankDuration);
+			if (!ApplyBonusFlight(t, m_comboStart, m_comboBonus, k_ComboChip) && !ApplyBonusFlight(t, m_perfectStart, m_perfectBonus, k_PerfectChip))
+				m_bonus.style.display = DisplayStyle.None;
+
+			var rank = Progress(t, m_totalShownAt, k_RankDuration);
 			m_rankChip.style.opacity = rank;
 			m_rankChip.style.translate = new StyleTranslate(new Translate(0f, Mathf.Lerp(k_RankRise, 0f, EaseOut(rank))));
 
@@ -709,6 +776,103 @@ namespace Opoint8182.UI
 			var ease = EaseOut(actions);
 			m_actions.style.opacity = Mathf.Min(1f, actions * 3f);
 			m_actions.style.translate = new StyleTranslate(new Translate(0f, Mathf.Lerp(k_ActionsRise, 0f, ease)));
+		}
+
+		// The first three chips pop at an even step; the bonus chips wait for their turn to count onto the score.
+		private float ChipStart(int index)
+		{
+			return index switch
+			{
+				k_ComboChip => m_comboStart,
+				k_PerfectChip => m_perfectStart,
+				_ => k_StatsDelay + k_StatsStagger * index
+			};
+		}
+
+		private static int BonusCounted(float t, float start, int bonus) =>
+			bonus <= 0 ? 0 : Mathf.RoundToInt(bonus * Progress(t, start + k_BonusLaunch + k_BonusFlight, k_BonusCount));
+
+		// A short swell of the score as a bonus lands.
+		private static float BonusPunch(float t, float start, int bonus)
+		{
+			if (bonus <= 0) return 0f;
+
+			return Mathf.Sin(Progress(t, start + k_BonusLaunch + k_BonusFlight, k_BonusPunchDuration) * Mathf.PI) * k_BonusPunchScale;
+		}
+
+		// The "+N" leaves its chip, grows on the way and fades as it reaches the score. False when this bonus has nothing in
+		// flight at t.
+		private bool ApplyBonusFlight(float t, float start, int bonus, int chip)
+		{
+			var launch = start + k_BonusLaunch;
+			if (bonus <= 0 || t < launch || t >= launch + k_BonusFlight || m_statChips[chip] == null) return false;
+
+			var p = Progress(t, launch, k_BonusFlight);
+			var from = Root.WorldToLocal(m_statChips[chip].worldBound.center);
+			var to = Root.WorldToLocal(m_score.worldBound.center);
+			var position = Vector2.Lerp(from, to, p * p * (3f - 2f * p));
+
+			m_bonus.text = "+" + RunStatsFormat.Count(bonus);
+			m_bonus.style.left = position.x;
+			m_bonus.style.top = position.y;
+			SetPop(m_bonus, Mathf.Lerp(0.8f, 1.3f, p), Mathf.Min(1f, (1f - p) * 4f));
+			m_bonus.style.display = DisplayStyle.Flex;
+			return true;
+		}
+
+		// ---- Tap to skip (backlog #54) -------------------------------------------------------------------------------
+		// A button that has finished rising works as usual. Any other tap while something is still animating only skips: the
+		// press never reaches what is under the finger, and neither does the click that follows it.
+
+		private void OnPointerDown(PointerDownEvent evt)
+		{
+			m_swallowClick = false;
+			if (!m_cascadeActive && m_rankPhase == RankPhase.None) return;
+
+			var target = evt.target as VisualElement;
+			if (IsRisenButton(target)) return;
+
+			// After the cascade only the rank chip may still be moving, and a tap on it opens the leaderboard as usual.
+			if (!m_cascadeActive && IsWithin(target, m_rankChip)) return;
+
+			m_swallowClick = true;
+			evt.StopImmediatePropagation();
+			SkipEntry();
+		}
+
+		private void OnClickAfterSkip(ClickEvent evt)
+		{
+			if (!m_swallowClick) return;
+
+			m_swallowClick = false;
+			evt.StopImmediatePropagation();
+		}
+
+		private bool IsRisenButton(VisualElement target)
+		{
+			if (m_cascadeActive && m_cascadeTime < k_ActionsDelay + k_ActionsDuration) return false;
+			if (!IsWithin(target, m_actions)) return false;
+
+			for (var element = target; element != null && element != m_actions; element = element.parent)
+			{
+				if (element is LipButton) return true;
+			}
+
+			return false;
+		}
+
+		private static bool IsWithin(VisualElement element, VisualElement container) =>
+			element != null && (element == container || container.Contains(element));
+
+		private void FinishRankAnimation()
+		{
+			m_rankValue.text = $"#{m_rankCountTo:N0}";
+			m_rankLead.style.maxWidth = StyleKeyword.None;
+			m_rankTail.style.maxWidth = StyleKeyword.None;
+			m_rankLead.style.opacity = 1f;
+			m_rankTail.style.opacity = 1f;
+			m_rankPhase = RankPhase.None;
+			m_rankAnim.Pause();
 		}
 
 		private void ClearCascadeStyles()
@@ -719,7 +883,7 @@ namespace Opoint8182.UI
 			m_score.style.width = StyleKeyword.Null;
 			m_score.text = m_scoreTarget.ToString("N0");
 			ClearPop(m_newBest);
-			m_yourBest.style.opacity = StyleKeyword.Null;
+			m_yourBest.style.opacity = 1f;
 			for (var i = 0; i < k_StatChipCount; i++)
 			{
 				if (m_statChips[i] != null) ClearPop(m_statChips[i]);
@@ -727,6 +891,7 @@ namespace Opoint8182.UI
 
 			ClearPop(m_rankChip);
 			ClearPop(m_actions);
+			m_bonus.style.display = DisplayStyle.None;
 			m_earned.text = EarnedText(m_earnedTarget);
 		}
 
@@ -736,11 +901,14 @@ namespace Opoint8182.UI
 			element.style.opacity = opacity;
 		}
 
+		// The resting pose as explicit values, not StyleKeyword.Null: clearing an inline value here can leave the old one in
+		// effect, which a skip (or a hide) in the middle of the cascade would show. None of these elements get opacity,
+		// scale or translate from USS.
 		private static void ClearPop(VisualElement element)
 		{
-			element.style.scale = StyleKeyword.Null;
-			element.style.opacity = StyleKeyword.Null;
-			element.style.translate = StyleKeyword.Null;
+			element.style.scale = new StyleScale(new Scale(Vector3.one));
+			element.style.opacity = 1f;
+			element.style.translate = new StyleTranslate(new Translate(0f, 0f));
 		}
 
 		private static float Progress(float t, float delay, float duration) => Mathf.Clamp01((t - delay) / duration);

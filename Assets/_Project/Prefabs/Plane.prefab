@@ -205,7 +205,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_comboWindow: 3
-  m_comboStepSizes: 010000000200000003000000i
+  m_comboStepSizes: 010000000200000003000000030000000400000004000000050000000500000006000000i
   m_hazardTimerPenalty: 1.5
   m_missedBuildingTimerPenalty: 1.5
 --- !u!114 &1267239827469065794

@@ -6,6 +6,7 @@ namespace Opoint8182.Stats
 	/// <summary>What one finished run adds to the lifetime stats. <see cref="IsPractice"/> runs count toward the totals but not the high score.</summary>
 	public readonly struct RunStats
 	{
+		/// <summary>The run's score everywhere (boards, high score, badges, totals, sharing): the final one, see <see cref="FinalScore"/>.</summary>
 		public readonly int Score;
 		public readonly float DistanceMeters;
 		public readonly int BuildingsDestroyed;
@@ -22,7 +23,7 @@ namespace Opoint8182.Stats
 		/// <summary>Heal buildings that restored health.</summary>
 		public readonly int HealsUsed;
 
-		/// <summary>The most perfect crashes in a row in the run.</summary>
+		/// <summary>The most perfect crashes in a row in the run, with no damage and no missed Normal or Tough building between them.</summary>
 		public readonly int BestPerfectStreak;
 
 		/// <summary>Time spent flying (paused time excluded).</summary>
@@ -46,6 +47,13 @@ namespace Opoint8182.Stats
 			PerfectCrashes = Mathf.Max(0, perfectCrashes);
 			IsPractice = isPractice;
 		}
+
+		/// <summary>
+		/// The end-of-run score bonus: crash score + best combo streak + best perfect streak, both as plain numbers. Small by
+		/// design (every streak step comes from a crash worth far more), so it has no cap. Saturates at <see cref="int.MaxValue"/>.
+		/// </summary>
+		public static int FinalScore(int crashScore, int bestCombo, int bestPerfectStreak) =>
+			(int)Math.Min(int.MaxValue, (long)Math.Max(0, crashScore) + Math.Max(0, bestCombo) + Math.Max(0, bestPerfectStreak));
 	}
 
 	/// <summary>
@@ -65,7 +73,9 @@ namespace Opoint8182.Stats
 		private const string k_PerfectKey = "stats.perfect";
 		private const string k_ToughKey = "stats.tough";
 		private const string k_HealsKey = "stats.heals";
-		private const string k_PerfectStreakKey = "stats.perfect_streak";
+		// "_v2": the streak got stricter (damage and a missed building end it too), so the one saved under the easier rule is dropped.
+		private const string k_PerfectStreakKey = "stats.perfect_streak_v2";
+		private const string k_OldPerfectStreakKey = "stats.perfect_streak";
 		private const string k_LongestRunKey = "stats.longest_run_s";
 		private const string k_TotalScoreKey = "stats.total_score";
 		private const string k_CoinsKey = "stats.coins";
@@ -209,6 +219,13 @@ namespace Opoint8182.Stats
 		{
 			if (m_s_loaded) return;
 			m_s_loaded = true;
+
+			// One-time. Badge tiers already earned with the old value are kept by BadgeService.
+			if (PlayerPrefs.HasKey(k_OldPerfectStreakKey))
+			{
+				PlayerPrefs.DeleteKey(k_OldPerfectStreakKey);
+				PlayerPrefs.Save();
+			}
 
 			m_s_highScore = Mathf.Max(0, PlayerPrefs.GetInt(k_HighScoreKey, 0));
 			m_s_distanceMeters = Mathf.Max(0f, PlayerPrefs.GetFloat(k_DistanceKey, 0f));

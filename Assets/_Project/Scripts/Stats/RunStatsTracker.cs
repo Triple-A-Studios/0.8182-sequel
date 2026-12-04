@@ -51,6 +51,7 @@ namespace Opoint8182.Stats
 
 			m_scoreSystem.PointsAwarded += HandlePointsAwarded;
 			m_scoreSystem.ComboStreakChanged += HandleComboStreakChanged;
+			m_scoreSystem.StreakBroken += HandleStreakBroken;
 			m_bestCombo = Mathf.Max(m_bestCombo, m_scoreSystem.ComboStreak);
 		}
 
@@ -63,6 +64,7 @@ namespace Opoint8182.Stats
 
 			m_scoreSystem.PointsAwarded -= HandlePointsAwarded;
 			m_scoreSystem.ComboStreakChanged -= HandleComboStreakChanged;
+			m_scoreSystem.StreakBroken -= HandleStreakBroken;
 		}
 
 		// Time spent flying: GameManager.IsPlaying is false in the menu, while paused and through the resume countdown.
@@ -73,12 +75,16 @@ namespace Opoint8182.Stats
 			m_seconds += Mathf.Min(Time.unscaledDeltaTime, k_MaxFrameSeconds);
 		}
 
-		/// <summary>Stops counting and returns the run's stats. Later crashes and combo changes (the plane flying off) no longer count.</summary>
+		/// <summary>
+		/// Stops counting and returns the run's stats, the score being the final one (crash score plus the end-of-run bonus,
+		/// <see cref="RunStats.FinalScore"/>). Later crashes and combo changes (the plane flying off) no longer count.
+		/// </summary>
 		public RunStats Snapshot(bool isPractice)
 		{
 			m_frozen = true;
 
-			var score = m_scoreSystem != null ? m_scoreSystem.CurrentScore : 0;
+			var crashScore = m_scoreSystem != null ? m_scoreSystem.CurrentScore : 0;
+			var score = RunStats.FinalScore(crashScore, m_bestCombo, m_bestPerfectStreak);
 			var distance = m_spawnManager != null ? m_spawnManager.DistanceTraveled : 0f;
 			return new RunStats(score, distance, m_buildingsDestroyed, m_bestCombo, m_perfectCrashes, isPractice,
 				m_toughBroken, m_healsUsed, m_bestPerfectStreak, m_seconds, m_coins);
@@ -120,6 +126,7 @@ namespace Opoint8182.Stats
 			if (m_frozen) return;
 
 			// Every scored crash passes here, so a non-perfect one (a mistimed hit included) ends the run of perfect crashes.
+			// So do damage and a missed building (HandleStreakBroken).
 			if (!perfect)
 			{
 				m_perfectStreak = 0;
@@ -130,6 +137,8 @@ namespace Opoint8182.Stats
 			m_perfectStreak++;
 			if (m_perfectStreak > m_bestPerfectStreak) m_bestPerfectStreak = m_perfectStreak;
 		}
+
+		private void HandleStreakBroken() => m_perfectStreak = 0;
 
 		private void HandleComboStreakChanged(int streak)
 		{

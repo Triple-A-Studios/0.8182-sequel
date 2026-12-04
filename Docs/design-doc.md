@@ -52,12 +52,15 @@ Retention hook beyond the leaderboard = meta-progression (unlockable planes, cra
 - **Measured so far:** about 900 coins in a 3.5k run on the phone (2026-12-04). How the system is built: [coins.md](technical-design/coins.md).
 - **Coins never add to score.** Crash coins would count the same skill twice, and pickup coins would add spawn luck to the leaderboard.
 
-### End-of-run score bonus (decided 2026-12-01, not built yet)
+### End-of-run score bonus (decided 2026-12-01, built 2026-12-04)
 
 - **Formula:** final score = crash score + best combo + best perfect streak, both as plain numbers (backlog #55). It is small by design: every crash scores at least 10 and a perfect one 20, so the bonus cannot pass about 10% of the crash score and needs no cap. A multiplier is a later option if it feels flat.
 - **The perfect streak gets stricter:** it ends on a non-perfect crash (as today), **on damage, or on a missed Normal or Tough building** (new, the same as the combo streak), so hard buildings cannot be skipped to protect it. Heal buildings do not affect it. The saved best perfect streak is reset once, because it was earned under the easier rule; badges already earned stay.
 - **The final score is the run's score everywhere:** the leaderboards, the high score, NEW BEST, badges, the lifetime total, sharing and practice. The HUD shows the crash score during the run.
 - **Game Over presentation:** the crash score counts up, then the cards appear one by one in this order: **Distance, Flattened, Coins, Best Combo, Perfect Streak** (new). Best Combo and Perfect Streak each count onto the score, with a `+N` moving from the card to the score so a small number is still seen; a 0 card appears with no count-up. These count-ups are the breakdown (no separate breakdown line). The rank and NEW BEST! appear only once the final total is shown. The buttons still appear early, and a tap skips to the finished screen (backlog #54). The shared run image gains Perfect Streak; the Profile layout does not change. Five cards need a check on narrow screens.
+- **Tap to skip (decided 2026-12-04):** a button that has finished rising works at once, even while the score is still counting; any other tap, one on a button still rising included, only skips.
+- **Combo cap x10 (decided 2026-12-04):** the multiplier climbs to x10, reached after 33 chained crashes (x2 after 1, x3 after 3, x4 after 6, as before; then x5 at 9, x6 at 13, x7 at 17, x8 at 22, x9 at 27).
+- **Distance (decided 2026-12-04):** shown as before: metres under 1 km, then km, for a run and for the lifetime total.
 - **Order:** this lands with the x10 combo cap (backlog #53), before the public Alpha release, because old and new scores do not compare and the all-time board never resets (check `production` for old test scores). Then re-check the server's score bound (#36) and tune the badge tiers (#39).
 
 Difficulty ramp: the run introduces **obstacles that must be avoided** rather than crashed into — hitting one costs fuel/health and gives no reward (two tiers: large obstacle buildings, small hazards like birds — see #3).
@@ -170,7 +173,7 @@ If monetization is added later (before full launch), current thinking — **not 
 - Better UI/art, replacing the prototype's placeholder visuals.
 - Weekly + all-time leaderboard rework (weekly archived board, all-time board, "last week's results" screen, call-budget rules) — see [Leaderboards & daily attempts](#leaderboards--daily-attempts-decided-2026-10-07); tracked as backlog #28.
 - The daily play structure (3 leaderboard attempts/day = at most 21 a week, 30-min practice cap, opt-in share-to-socials) — see #7, since it depends on the leaderboard existing.
-- Coin economy (earning and saving only, no shop; landed 2026-12-04) and the end-of-run score bonus (decided 2026-12-01, not built yet) — see [Coins](#coins-decided-2026-12-01-landed-2026-12-04) and [End-of-run score bonus](#end-of-run-score-bonus-decided-2026-12-01-not-built-yet) under #7.
+- Coin economy (earning and saving only, no shop; landed 2026-12-04) and the end-of-run score bonus (decided 2026-12-01, built 2026-12-04) — see [Coins](#coins-decided-2026-12-01-landed-2026-12-04) and [End-of-run score bonus](#end-of-run-score-bonus-decided-2026-12-01-built-2026-12-04) under #7.
 - Player profile and run stats (persisted lifetime stats, per-run stats and NEW BEST, a saved display name shown on the boards, tiered and hidden badges with an Achievements screen) — landed, see [Player profile and run stats](#7-progression-difficulty--retention) under #7.
 
 ### Beta (after Alpha)

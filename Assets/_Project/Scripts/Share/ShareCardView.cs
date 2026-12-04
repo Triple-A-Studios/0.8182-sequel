@@ -46,7 +46,7 @@ namespace Opoint8182.Share
 			}
 		}
 
-		// Game Over exactly as play fills it: score, cause, the four stat chips, NEW BEST! or YOUR BEST, the rank chip (the player's
+		// Game Over exactly as play fills it: score, cause, the five stat chips, NEW BEST! or YOUR BEST, the rank chip (the player's
 		// name where the remaining attempts go). No buttons, no cascade.
 		private void ApplyRun(ShareCardData data)
 		{
@@ -56,7 +56,7 @@ namespace Opoint8182.Share
 
 			view.SetCause(data.Cause);
 			view.SetScore(data.Score);
-			view.SetStats(data.Distance, data.Flattened, data.BestCombo, data.Earned);
+			view.SetStats(data.Distance, data.Flattened, data.Earned, data.BestCombo, data.PerfectStreak);
 			view.SetNewBest(data.IsNewBest);
 			view.SetYourBest(!data.IsNewBest && data.BestScore > 0 ? data.BestScore.ToString("N0", CultureInfo.InvariantCulture) : null);
 

@@ -109,9 +109,10 @@ namespace Opoint8182.UI
 		private void ApplyMockupState(GameOverRow row, bool strong, bool replay = false)
 		{
 			View.SetCause(RunEndCause.OutOfFuel);
+			// The weaker run has no perfect streak, so that chip shows 0 with no count-up.
 			View.SetScore(strong ? 184920 : 96310);
-			if (strong) View.SetStats("2.4 km", "38", "7", 286);
-			else View.SetStats("1.3 km", "19", "4", 148);
+			if (strong) View.SetStats("2.4 km", "38", 286, 33, 12);
+			else View.SetStats("1.3 km", "19", 148, 4, 0);
 
 			m_newBest = strong;
 			View.SetNewBest(strong);

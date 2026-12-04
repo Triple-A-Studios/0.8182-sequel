@@ -179,7 +179,7 @@
 }
 
 .go-stat {
-    margin: 0 10px;
+    margin: 0 8px;
     padding-bottom: 8px;
 }
 
@@ -192,7 +192,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: 12px 34px 6px 34px;
+    padding: 12px 26px 6px 26px;
     border-width: 3px;
     border-radius: 20px;
 }
@@ -236,6 +236,19 @@
     border-radius: 15px;
     border-color: var(--amber);
     background-color: var(--amber-light);
+}
+
+/* The "+N" of an end-of-run bonus, centred on the point GameOverView moves it along (chip to score). */
+.go-bonus {
+    display: none;
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 72px;
+    color: var(--green);
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(16, 24, 35);
+    text-shadow: 0 6px 0 rgba(16, 24, 35, 0.85);
+    white-space: nowrap;
 }
 
 /* ---- Rank chip ---- */

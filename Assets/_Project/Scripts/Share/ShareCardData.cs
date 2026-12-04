@@ -57,7 +57,8 @@ namespace Opoint8182.Share
 		public string PlayerName { get; private set; }
 		public string Distance { get; private set; }
 		public string Flattened { get; private set; }
-		public string BestCombo { get; private set; }
+		public int BestCombo { get; private set; }
+		public int PerfectStreak { get; private set; }
 		public int Earned { get; private set; }
 
 		// Rank
@@ -85,7 +86,8 @@ namespace Opoint8182.Share
 				PlayerName = playerName ?? UiProfileState.DisplayName,
 				Distance = stats.HasValue ? RunStatsFormat.Distance(stats.Value.DistanceMeters) : GameOverPlaceholderData.Distance,
 				Flattened = stats.HasValue ? RunStatsFormat.Count(stats.Value.BuildingsDestroyed) : GameOverPlaceholderData.Flattened,
-				BestCombo = stats.HasValue ? RunStatsFormat.Count(stats.Value.BestCombo) : GameOverPlaceholderData.BestCombo,
+				BestCombo = stats.HasValue ? stats.Value.BestCombo : GameOverPlaceholderData.BestCombo,
+				PerfectStreak = stats.HasValue ? stats.Value.BestPerfectStreak : GameOverPlaceholderData.PerfectStreak,
 				Earned = stats.HasValue ? stats.Value.Coins : GameOverPlaceholderData.Earned,
 			};
 

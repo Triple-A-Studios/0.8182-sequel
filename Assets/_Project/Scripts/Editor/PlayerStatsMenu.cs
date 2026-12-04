@@ -29,7 +29,7 @@ namespace Opoint8182.StatsEditor
 
 		private static void Record(bool practice)
 		{
-			var newHighScore = PlayerStats.RecordRun(new RunStats(12000, 1500f, 20, 5, 3, practice));
+			var newHighScore = PlayerStats.RecordRun(new RunStats(12000, 1500f, 20, 5, 3, practice, bestPerfectStreak: 2));
 			Debug.Log($"[PlayerStats] recorded a sample {(practice ? "practice" : "competitive")} run (12000 points, 1500 m, 20 buildings, combo streak 5, 3 perfect). New high score: {newHighScore}.");
 			LogStats();
 		}

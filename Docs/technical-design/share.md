@@ -22,7 +22,7 @@ A card is not a separate design: `ShareCard.uxml` instances `GameOver.uxml`, `La
 
 | Kind | Screen used | Shows | Buttons / hints dropped |
 |---|---|---|---|
-| `Run` | Game Over | GAME OVER, the end-cause chip, FINAL SCORE, the four stat chips (the same stand-in values as on screen), NEW BEST! sticker or YOUR BEST chip, the rank chip with the **player's name where the remaining attempts go** | the whole button row (RETRY, MAIN MENU, LEADERBOARD, PRACTICE, SHARE) |
+| `Run` | Game Over | GAME OVER, the end-cause chip, FINAL SCORE, the five stat chips (the same values as on screen), NEW BEST! sticker or YOUR BEST chip, the rank chip with the **player's name where the remaining attempts go** | the whole button row (RETRY, MAIN MENU, LEADERBOARD, PRACTICE, SHARE) |
 | `Rank` | Last week's results (S11) | top five on the left, the player's finish on the right (rank, "of N pilots · top X%", best score, name line), re-labelled per board | SHARE MY RESULT, CONTINUE |
 | `Profile` | Profile (S08) | name, stats, equipped plane / FX, badges | back, SHARE, rename, the dev caption in the portrait slot, the "tap a badge" line, the badge scroll bar |
 
@@ -107,5 +107,5 @@ Decided with the developer in 8d: the run card and the real Game Over screen use
 ## Open / later
 
 - A game link in the share text (one place, `ShareCardData.Text`).
-- The run card's DISTANCE, FLATTENED and BEST COMBO are the run's real values since Player profile & run stats Pass 2 (`ShareCardData.ForRun(..., stats)`; without `stats` the samples and galleries fall back to the placeholders); EARNED is the run's coins since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)). The player name is the saved display name (`UiProfileState.DisplayName`).
+- The run card's score is the final one, and its DISTANCE, FLATTENED, BEST COMBO and PERFECT STREAK are the run's real values (Player profile & run stats Pass 2; PERFECT STREAK since Backlog and Alpha close-out Pass 1) (`ShareCardData.ForRun(..., stats)`; without `stats` the samples and galleries fall back to the placeholders); EARNED is the run's coins since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)). The player name is the saved display name (`UiProfileState.DisplayName`).
 - Optional: save to the gallery on Android (needs a storage permission on Android 8-9), a Web Share API path on WebGL.

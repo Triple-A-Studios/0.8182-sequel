@@ -40,16 +40,21 @@
                         <ui:Label text="FLATTENED" class="t-nunito-extrabold go-stat-caption" picking-mode="Ignore" />
                         <ui:Label name="go-stat-flattened" text="" class="t-baloo-extrabold go-stat-value" picking-mode="Ignore" />
                     </op:LipBox>
-                    <op:LipBox class="go-stat" picking-mode="Ignore">
-                        <ui:Label text="BEST COMBO" class="t-nunito-extrabold go-stat-caption" picking-mode="Ignore" />
-                        <ui:Label name="go-stat-combo" text="" class="t-baloo-extrabold go-stat-value" picking-mode="Ignore" />
-                    </op:LipBox>
                     <op:LipBox class="go-stat go-stat--earned" picking-mode="Ignore">
                         <ui:Label text="EARNED" class="t-nunito-extrabold go-stat-caption" picking-mode="Ignore" />
                         <ui:VisualElement class="go-earned-row" picking-mode="Ignore">
                             <ui:Label name="go-stat-earned" text="" class="t-baloo-extrabold go-stat-value" picking-mode="Ignore" />
                             <ui:VisualElement class="go-coin-dot" picking-mode="Ignore" />
                         </ui:VisualElement>
+                    </op:LipBox>
+                    <!-- The last two chips add to the score (end-of-run bonus): they count onto it in this order. -->
+                    <op:LipBox class="go-stat" picking-mode="Ignore">
+                        <ui:Label text="BEST COMBO" class="t-nunito-extrabold go-stat-caption" picking-mode="Ignore" />
+                        <ui:Label name="go-stat-combo" text="" class="t-baloo-extrabold go-stat-value" picking-mode="Ignore" />
+                    </op:LipBox>
+                    <op:LipBox class="go-stat" picking-mode="Ignore">
+                        <ui:Label text="PERFECT STREAK" class="t-nunito-extrabold go-stat-caption" picking-mode="Ignore" />
+                        <ui:Label name="go-stat-perfect" text="" class="t-baloo-extrabold go-stat-value" picking-mode="Ignore" />
                     </op:LipBox>
                 </ui:VisualElement>
 
@@ -102,5 +107,7 @@
 
             </ui:VisualElement>
         </ui:VisualElement>
+        <!-- The "+N" that flies from a bonus chip to the score; GameOverView places and shows it during the entry cascade. -->
+        <ui:Label name="go-bonus" text="" class="t-baloo-extrabold go-bonus" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>
