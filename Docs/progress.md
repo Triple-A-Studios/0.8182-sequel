@@ -318,7 +318,7 @@ Branch `alpha-ms15/coin-economy`; moved from Beta into Alpha and scoped on 2026-
 | 1 | Verified — Complete | `9e6ff13` | Perfect crashes pay (Normal 10, Tough 30, tunable in one asset); balance and lifetime total saved when a run ends; the score no longer changes after a run ends (#41) |
 | 2 | Verified — Complete | `e821464` | Real coins in the crash popup, on Game Over and the share images, and on the menu, Profile and Shop |
 | 3 | Verified — Complete | `18ebd57` | Coin pickups worth 50 on their own spawn schedule; pickup and bird heights 5 to 20 (#48); bigger health pickup trigger (#49); coin texture and a more orange Tough tint |
-| 4 | Verified — Complete | pending commit | Editor sweep from `Bootstrap` (nothing to fix) and the device checklist on Android and WebGL; version 0.3.4 |
+| 4 | Verified — Complete | `52d7bbd` | Editor sweep from `Bootstrap` (nothing to fix) and the device checklist on Android and WebGL; version 0.3.4 |
 
 Done when coins are earned from perfect crashes and pickups, saved, and shown wherever a stand-in amount was.
 
