@@ -1,6 +1,6 @@
 # Coins (Coin economy milestone)
 
-`Scripts/Coins/` (`CoinTuning.cs`, `CoinWallet.cs`, `CoinEvents.cs`), namespace `Opoint8182.Coins`. The rules are in [design-doc.md](../design-doc.md#coins-decided-2026-12-01-not-built-yet). This file covers what is built. That is earning from perfect crashes and saving (Pass 1), showing coins in the UI (Pass 2) and coin pickups (Pass 3).
+`Scripts/Coins/` (`CoinTuning.cs`, `CoinWallet.cs`, `CoinEvents.cs`), namespace `Opoint8182.Coins`. The rules are in [design-doc.md](../design-doc.md#coins-decided-2026-12-01-landed-2026-12-04). This file covers what is built. That is earning from perfect crashes and saving (Pass 1), showing coins in the UI (Pass 2) and coin pickups (Pass 3).
 
 ## Tuning
 

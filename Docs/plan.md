@@ -291,7 +291,7 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
   - **7c** — Docs and milestone close
 
 ### Milestone: Coin economy
-*(scoped 2026-12-01; live pass status in [current-state.md](current-state.md))* Earn, save and show real coins; the shop and unlocks stay in Beta. Branch `alpha-ms15/coin-economy`. Rules in [design-doc.md](design-doc.md#coins-decided-2026-12-01-not-built-yet).
+*(completed 2026-12-04; pass table in [progress.md](progress.md#milestone-coin-economy--completed))* Earn, save and show real coins; the shop and unlocks stay in Beta. Branch `alpha-ms15/coin-economy`. Rules in [design-doc.md](design-doc.md#coins-decided-2026-12-01-landed-2026-12-04).
 
 - **In scope:** coins from perfect crashes (Normal and Tough) and from separately spawned coin pickups; on-device balance and lifetime total; real amounts in place of the placeholders, fed into `RunStats.Coins` (the COIN STASH badge, and with it ALL STAR).
 - **Backlog folded in:** #41 (score counting after the run ends, fixed first), #48 (pickup and bird heights) and #49 (health pickup collider), so both kinds of pickup are set up together.
