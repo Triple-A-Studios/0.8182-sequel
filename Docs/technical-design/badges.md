@@ -13,21 +13,22 @@
 | Id | Tile | Measures | Tiers (3 / 2 / 1) | Kind |
 |---|---|---|---|---|
 | `flattened` | DEMO CREW | buildings flattened, total | 100 / 500 / 2,500 | total |
-| `streak` | HOT STREAK | best streak of buildings in a row (`BestCombo`) | 8 / 15 / 30 | best |
-| `perfect` | PERFECT PILOT | perfect crashes, total | 25 / 150 / 600 | total |
+| `streak` | HOT STREAK | best streak of buildings in a row (`BestCombo`) | 10 / 15 / 30 | best |
+| `perfect` | PERFECT PILOT | perfect crashes, total | 50 / 250 / 1,000 | total |
 | `bigrun` | BIG RUN | best score of a ranked run (`HighScore`) | 3,000 / 8,000 / 20,000 | best |
 | `roadtrip` | ROAD TRIP | distance flown, total | 25 / 100 / 300 km | total |
-| `heavy` | HEAVY HITTER | tough buildings broken properly | 20 / 100 / 400 | total |
+| `heavy` | HEAVY HITTER | tough buildings broken properly | 25 / 100 / 500 | total |
 | `endurance` | LONG HAUL | longest single run (time in the air) | 1:30 / 3:00 / 5:00 | best |
-| `precision` | DEAD EYE | most perfect crashes in a row in a run | 3 / 6 / 12 | best |
+| `precision` | DEAD EYE | most perfect crashes in a row in a run | 5 / 10 / 20 | best |
 | `hoarder` | POINT HOARDER | points scored, all runs | 25,000 / 150,000 / 1,000,000 | total |
-| `medic` | MEDIC | heal buildings used | 5 / 25 / 100 | total |
-| `coins` | COIN STASH (COINS COLLECTOR) | coins collected, total earned | 1,000 / 10,000 / 50,000 | total |
+| `medic` | MEDIC | heal buildings used | 10 / 25 / 100 | total |
+| `coins` | COIN STASH (COINS COLLECTOR) | coins collected, total earned | 5,000 / 25,000 / 100,000 | total |
 | `allstar` (hidden) | ALL STAR | every counted badge has at least tier 3 | n/a | condition |
+| `skylegend` (hidden) | SKY LEGEND | every counted badge has all three tiers | n/a | condition |
 
-**COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its thresholds predate the coin payouts (backlog #39). Its tile text is the stand-in COIN STASH (nine letters do not fit a tile).
+**COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its tile text is the stand-in COIN STASH (nine letters do not fit a tile).
 
-**The thresholds are placeholders**, picked without real run data: tune them from play (each is one array of three values in `BadgeCatalog`). The tile titles are short two-line stand-ins for the badge names (FLATTENED, STREAK, PERFECT, BIG RUN, ROAD TRIP, HEAVY HITTER, ENDURANCE, PRECISION, POINT HOARDER, MEDIC, "unlock all"): rename in the same table. To add a hidden badge: add a `BadgeDefinition.Secret(id, title, description, condition)` entry (condition null for an egg that calls `BadgeService.Unlock(id)`); never change an id once released.
+**Thresholds** were first picked without run data and retuned from the developer's clean-install runs in Backlog and Alpha close-out Pass 4 (HOT STREAK, PERFECT PILOT, HEAVY HITTER, DEAD EYE, MEDIC and COIN STASH changed; the rest stayed). Each is one array of three values in `BadgeCatalog`. Raising one does not take an earned tier away. The tile titles are short two-line stand-ins for the badge names (FLATTENED, STREAK, PERFECT, BIG RUN, ROAD TRIP, HEAVY HITTER, ENDURANCE, PRECISION, POINT HOARDER, MEDIC, "unlock all"): rename in the same table. To add a hidden badge: add a `BadgeDefinition.Secret(id, title, description, condition)` entry (condition null for an egg that calls `BadgeService.Unlock(id)`); never change an id once released.
 
 ## Stats added for the badges ([player-stats.md](player-stats.md))
 
@@ -48,7 +49,7 @@
 
 ## Testing
 
-Editor menu `Tools > Badges` (`Scripts/Editor/BadgeMenu.cs`): Log Badges, Evaluate Now, Reset Badges (the stats stay, so Evaluate Now earns them back), Add Big Sample Run (records a run big enough to earn several tiers). `Tools > Player Stats > Reset Stats` clears the stats but not the badges.
+Editor menu `Tools > Badges` (`Scripts/Editor/BadgeMenu.cs`): Log Badges, Evaluate Now, Reset Badges (the stats stay, so Evaluate Now earns them back), Unlock Hidden: ALL STAR / SKY LEGEND, Add Big Sample Run (records a run big enough to earn several tiers). `Tools > Player Stats > Reset Stats` clears the stats but not the badges.
 
 ## Out of scope
 
@@ -137,7 +138,7 @@ Found and fixed:
 - **`RunStatsFormat.Distance(999.6f)`** showed "1000 m"; it now reads "1.0 km".
 
 Known, left as is:
-- Backlog **#39**: tier thresholds are placeholders (the developer's stored server best of 120,000 already tops BIG RUN's gold tier of 20,000).
+- Backlog **#39**: tier thresholds were placeholders at this point (retuned in Backlog and Alpha close-out Pass 4; BIG RUN was left at 20,000 for gold).
 - The blocklist is a short starting list; the developer maintains it (`DisplayNameRules.m_S_Blocked`).
 - A run left before it ends (QUIT TO MENU, a restart) is not recorded, by decision.
 

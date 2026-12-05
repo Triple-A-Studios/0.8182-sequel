@@ -6,7 +6,7 @@ namespace Opoint8182.Badges
 {
 	/// <summary>
 	/// Every badge in the game, in the order the Profile shows them (a hidden one that was earned is drawn before the rest). Tier thresholds
-	/// are placeholders to tune from play: each is one array of three values, tier 3 (bronze), tier 2 (silver), tier 1 (gold). To add a hidden
+	/// are tuned from play: each is one array of three values, tier 3 (bronze), tier 2 (silver), tier 1 (gold). To add a hidden
 	/// badge or an easter egg, add a <see cref="BadgeDefinition.Secret"/> entry and, for an egg, call <c>BadgeService.Unlock("id")</c> where it is found.
 	/// </summary>
 	public static class BadgeCatalog
@@ -17,10 +17,10 @@ namespace Opoint8182.Badges
 				new long[] { 100, 500, 2500 }, () => PlayerStats.BuildingsDestroyed, Count, "buildings flattened"),
 
 			BadgeDefinition.Tiered("streak", "HOT\nSTREAK", "Buildings crashed in a row without a mistake",
-				new long[] { 8, 15, 30 }, () => PlayerStats.BestCombo, Count, "buildings in a row", true),
+				new long[] { 10, 15, 30 }, () => PlayerStats.BestCombo, Count, "buildings in a row", true),
 
 			BadgeDefinition.Tiered("perfect", "PERFECT\nPILOT", "Perfect crashes on a weak point",
-				new long[] { 25, 150, 600 }, () => PlayerStats.PerfectCrashes, Count, "perfect crashes"),
+				new long[] { 50, 250, 1000 }, () => PlayerStats.PerfectCrashes, Count, "perfect crashes"),
 
 			BadgeDefinition.Tiered("bigrun", "BIG\nRUN", "Best score in a single ranked run",
 				new long[] { 3000, 8000, 20000 }, () => PlayerBest.Current, Count, "points in one run", true),
@@ -29,26 +29,27 @@ namespace Opoint8182.Badges
 				new long[] { 25000, 100000, 300000 }, () => (long)PlayerStats.DistanceMeters, Kilometers, "flown"),
 
 			BadgeDefinition.Tiered("heavy", "HEAVY\nHITTER", "Tough buildings you have broken",
-				new long[] { 20, 100, 400 }, () => PlayerStats.ToughBroken, Count, "tough buildings broken"),
+				new long[] { 25, 100, 500 }, () => PlayerStats.ToughBroken, Count, "tough buildings broken"),
 
 			BadgeDefinition.Tiered("endurance", "LONG\nHAUL", "Time in the air in a single run",
 				new long[] { 90, 180, 300 }, () => (long)PlayerStats.LongestRunSeconds, Clock, "in one run", true),
 
 			BadgeDefinition.Tiered("precision", "DEAD\nEYE", "Perfect crashes in a row",
-				new long[] { 3, 6, 12 }, () => PlayerStats.BestPerfectStreak, Count, "perfect crashes in a row", true),
+				new long[] { 5, 10, 20 }, () => PlayerStats.BestPerfectStreak, Count, "perfect crashes in a row", true),
 
 			BadgeDefinition.Tiered("hoarder", "POINT\nHOARDER", "Points scored over all your runs",
 				new long[] { 25000, 150000, 1000000 }, () => PlayerStats.TotalScore, Count, "points scored"),
 
 			BadgeDefinition.Tiered("medic", "MEDIC", "Heal buildings you have used",
-				new long[] { 5, 25, 100 }, () => PlayerStats.HealsUsed, Count, "heal buildings used"),
+				new long[] { 10, 25, 100 }, () => PlayerStats.HealsUsed, Count, "heal buildings used"),
 
 			// Counts the lifetime total earned, so spending coins never lowers it.
 			BadgeDefinition.Tiered("coins", "COIN\nSTASH", "Coins you have collected in total",
-				new long[] { 1000, 10000, 50000 }, () => PlayerStats.CoinsCollected, Count, "coins collected"),
+				new long[] { 5000, 25000, 100000 }, () => PlayerStats.CoinsCollected, Count, "coins collected"),
 
 			// Hidden: not counted in the Profile's x / y, shown only once earned.
 			BadgeDefinition.Secret("allstar", "ALL\nSTAR", "Earn every badge", EveryBadgeEarned),
+			BadgeDefinition.Secret("skylegend", "SKY\nLEGEND", "Earn every tier of every badge", EveryTierEarned),
 		};
 
 		/// <summary>The badges that count in the Profile's x / y (everything but the hidden ones).</summary>
@@ -98,6 +99,16 @@ namespace Opoint8182.Badges
 			foreach (var badge in All)
 			{
 				if (!badge.Hidden && BadgeService.EarnedTiers(badge) == 0) return false;
+			}
+
+			return true;
+		}
+
+		private static bool EveryTierEarned()
+		{
+			foreach (var badge in All)
+			{
+				if (!badge.Hidden && BadgeService.EarnedTiers(badge) < badge.TierCount) return false;
 			}
 
 			return true;

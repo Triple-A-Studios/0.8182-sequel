@@ -73,6 +73,13 @@ namespace Opoint8182.BadgesEditor
 			LogBadges();
 		}
 
+		[MenuItem("Tools/Badges/Unlock Hidden: SKY LEGEND (test)")]
+		private static void UnlockSkyLegend()
+		{
+			Debug.Log($"[Badges] SKY LEGEND unlocked: {BadgeService.Unlock("skylegend")} (false = already earned).");
+			LogBadges();
+		}
+
 		[MenuItem("Tools/Badges/Evaluate Now")]
 		private static void EvaluateNow()
 		{
