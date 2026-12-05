@@ -245,8 +245,22 @@ namespace Opoint8182.UI
 			try
 			{
 				var mode = DailyPlay.Mode;
+
+				// A competitive restart waits for the server, so the popup stays up and says so.
+				if (mode == RunMode.Competitive && View != null)
+				{
+					View.PausePopup.Show();
+					View.PausePopup.SetRestartBusy(true);
+				}
+
+				var wait = NetworkWait.Begin();
 				var result = await m_gameManager.RestartRunAsync();
-				if (result == BeginRunResult.Started || this == null || View == null) return;
+				if (result == BeginRunResult.Started) return;
+
+				if (mode == RunMode.Competitive) await wait.HoldAsync();
+				if (this == null || View == null) return;
+
+				View.PausePopup.SetRestartBusy(false);
 
 				View.ShowToast(DailyPlayText.StartRefusedLine(result, mode));
 				View.PausePopup.Show();

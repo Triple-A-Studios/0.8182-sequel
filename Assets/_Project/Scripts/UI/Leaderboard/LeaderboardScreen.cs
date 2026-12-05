@@ -252,9 +252,11 @@ namespace Opoint8182.UI
 			SetPanel(Panel.Board);
 		}
 
-		private async void Load()
+		// asked: the player tapped RETRY, so the skeleton stays up for the minimum network wait (backlog #35).
+		private async void Load(bool asked = false)
 		{
 			var token = ++m_loadToken;
+			var wait = NetworkWait.Begin();
 			m_lastRead = null;
 
 			RefreshHeader();
@@ -282,6 +284,7 @@ namespace Opoint8182.UI
 				result = TopScoresResult.Failed;
 			}
 
+			if (asked) await wait.HoldAsync();
 			if (token != m_loadToken) return;
 
 			if (!result.Success)
@@ -383,7 +386,7 @@ namespace Opoint8182.UI
 					FlyNowRequested?.Invoke();
 					break;
 				case StateAction.Retry:
-					Load();
+					Load(true);
 					break;
 			}
 		}

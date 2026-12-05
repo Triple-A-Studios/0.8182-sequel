@@ -165,6 +165,7 @@ namespace Opoint8182.UI
 		public void ApplyControlSettings()
 		{
 			Root.EnableInClassList("hud-root--right-hand", SettingsService.JoystickSide == JoystickSide.Right);
+			m_touchControls.ApplyIdle();
 		}
 
 		public void SetScore(int score)
@@ -271,6 +272,7 @@ namespace Opoint8182.UI
 			DropIn("top-stack", -300f, 0.08f);
 			DropIn("pause-button", -300f, 0.12f);
 			DropIn("touch-boost-button", 500f, 0.12f);
+			DropIn("joystick-idle-anchor", 500f, 0.12f);
 		}
 
 		private void DropIn(string elementName, float fromY, float delay)

@@ -65,11 +65,15 @@ namespace Opoint8182.Player
 
         private void FixedUpdate()
         {
-            m_steerInput = Vector2.ClampMagnitude(m_moveAction.action.ReadValue<Vector2>() + TouchSteer, 1f);
-            if (m_steerInput.magnitude < m_inputDeadZone)
+            // The dead zone here is for keys and sticks only. TouchSteer has its own (HudTouchControls) and grows from zero,
+            // so cutting it again would make the plane jump.
+            var move = m_moveAction.action.ReadValue<Vector2>();
+            if (move.magnitude < m_inputDeadZone)
             {
-                m_steerInput = Vector2.zero;
+                move = Vector2.zero;
             }
+
+            m_steerInput = Vector2.ClampMagnitude(move + TouchSteer, 1f);
 
             // Settings INVERT STEERING: the vertical axis, for touch and keyboard alike. Applied last, so the visual pitch
             // below (derived from m_steerInput) follows.

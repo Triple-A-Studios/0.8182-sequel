@@ -55,6 +55,37 @@
     background-color: #EAE1D0;
 }
 
+/* The joystick at rest (backlog #33): its centre mirrors the boost button's, inside the safe area. HudTouchControls sizes
+   it to the JOYSTICK SIZE setting and centres it on the anchor; these are the M size. */
+.hud-joy-idle-anchor {
+    position: absolute;
+    left: 233px;
+    bottom: 200px;
+    width: 0;
+    height: 0;
+}
+
+.hud-root--right-hand .hud-joy-idle-anchor {
+    left: auto;
+    right: 233px;
+}
+
+.hud-joy-idle {
+    position: absolute;
+    left: -150px;
+    top: -150px;
+    width: 300px;
+    height: 300px;
+    border-width: 7px;
+    border-radius: 150px;
+    border-color: rgba(246, 239, 226, 0.22);
+    background-color: rgba(10, 16, 24, 0.18);
+    align-items: center;
+    justify-content: center;
+}
+
+.hud-joy-idle-handle { background-color: rgba(234, 225, 208, 0.4); }
+
 .hud-safe {
     position: absolute;
     left: 0;

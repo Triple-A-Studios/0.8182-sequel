@@ -129,6 +129,8 @@ namespace Opoint8182.UI
 				m_lookupSource.MarkShown();
 				m_loading.SetContentVisible(false);
 				await m_results.ShowAndWaitAsync(pending.Value);
+				// Backlog #44: the screen has to be hidden itself, not just with the panel, or it is back under the next cover.
+				m_results?.Hide();
 			}
 
 			m_finished = true;
@@ -146,6 +148,7 @@ namespace Opoint8182.UI
 			if (m_loading == null) return;
 
 			m_finished = true;
+			m_results?.Hide();
 			m_loading.SetRotateGate(false);
 			m_loading.SetContentVisible(true);
 			m_loading.SetQuip(LoadingQuips.Pick());

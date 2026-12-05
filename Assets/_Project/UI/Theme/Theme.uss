@@ -277,6 +277,15 @@
 
 .lipbutton:disabled { opacity: 0.35; }
 
+/* Waiting on the network (Shimmer): the loading skeletons' slow pulse on any element, for as long as it carries the class. */
+.shimmer {
+    transition-property: opacity;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-in-out;
+}
+
+.shimmer.shimmer--dim { opacity: 0.35; }
+
 /* ==========================================================================
    TabBar - WEEKLY / ALL-TIME, COMPETITIVE / PRACTICE, shop tabs, settings L/R
    ========================================================================== */

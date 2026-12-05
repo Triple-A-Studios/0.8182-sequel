@@ -125,6 +125,7 @@ namespace Opoint8182.UI
 		private readonly VisualElement m_actions;
 		private readonly LipButton m_primary;
 		private readonly Label m_primaryNote;
+		private readonly Shimmer m_primaryShimmer;
 		private readonly LipButton m_secondaryA;
 		private readonly LipButton m_secondaryB;
 		private readonly Label m_shareTag;
@@ -147,6 +148,7 @@ namespace Opoint8182.UI
 		private float m_totalShownAt;
 		private float m_cascadeTotal;
 		private bool m_swallowClick;
+		private int m_skipPointer = PointerId.invalidPointerId;
 		private float m_slamStart = float.NaN;
 		private bool m_newBestShown;
 
@@ -216,6 +218,7 @@ namespace Opoint8182.UI
 			m_actions = root.Q<VisualElement>("go-actions");
 			m_primary = root.Q<LipButton>("go-primary");
 			m_primaryNote = root.Q<Label>("go-primary-note");
+			m_primaryShimmer = new Shimmer(m_primary);
 			m_secondaryA = root.Q<LipButton>("go-secondary-a");
 			m_secondaryB = root.Q<LipButton>("go-secondary-b");
 			m_shareTag = root.Q<Label>("go-share-tag");
@@ -237,6 +240,8 @@ namespace Opoint8182.UI
 			// Tap to skip: caught on the way down, before anything under the finger sees it.
 			root.RegisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
 			root.RegisterCallback<ClickEvent>(OnClickAfterSkip, TrickleDown.TrickleDown);
+			root.RegisterCallback<PointerUpEvent>(OnPointerLifted, TrickleDown.TrickleDown);
+			root.RegisterCallback<PointerCancelEvent>(OnPointerCancelled, TrickleDown.TrickleDown);
 
 			m_skeletonPulse = root.schedule.Execute(PulseSkeleton).Every(k_SkeletonPulseMs);
 			m_skeletonPulse.Pause();
@@ -262,6 +267,7 @@ namespace Opoint8182.UI
 
 		public void Hide()
 		{
+			m_skipPointer = PointerId.invalidPointerId;
 			StopCascade();
 			Root.style.display = DisplayStyle.None;
 		}
@@ -317,6 +323,13 @@ namespace Opoint8182.UI
 		{
 			if (m_rankPhase != RankPhase.None) FinishRankAnimation();
 			if (m_cascadeActive) FinishCascade();
+		}
+
+		/// <summary>A RETRY waiting for the server: the primary button reads STARTING and pulses until the answer.</summary>
+		public void SetPrimaryBusy(bool busy)
+		{
+			m_primary.text = busy ? DailyPlayText.Starting : ActionText(m_primaryAction);
+			m_primaryShimmer.Active = busy;
 		}
 
 		/// <summary>Dresses the button row from a derived <see cref="GameOverRow"/>.</summary>
@@ -826,6 +839,13 @@ namespace Opoint8182.UI
 
 		private void OnPointerDown(PointerDownEvent evt)
 		{
+			// A touch that starts to move is sent a second press (see HudTouchControls): still the tap that skipped.
+			if (evt.pointerId == m_skipPointer)
+			{
+				evt.StopImmediatePropagation();
+				return;
+			}
+
 			m_swallowClick = false;
 			if (!m_cascadeActive && m_rankPhase == RankPhase.None) return;
 
@@ -836,8 +856,18 @@ namespace Opoint8182.UI
 			if (!m_cascadeActive && IsWithin(target, m_rankChip)) return;
 
 			m_swallowClick = true;
+			m_skipPointer = evt.pointerId;
 			evt.StopImmediatePropagation();
 			SkipEntry();
+		}
+
+		private void OnPointerLifted(PointerUpEvent evt) => ForgetSkipPointer(evt.pointerId);
+
+		private void OnPointerCancelled(PointerCancelEvent evt) => ForgetSkipPointer(evt.pointerId);
+
+		private void ForgetSkipPointer(int pointerId)
+		{
+			if (pointerId == m_skipPointer) m_skipPointer = PointerId.invalidPointerId;
 		}
 
 		private void OnClickAfterSkip(ClickEvent evt)

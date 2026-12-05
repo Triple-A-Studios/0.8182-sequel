@@ -206,10 +206,11 @@ namespace Opoint8182.UI
 
 		private void HandleRankRetryClicked()
 		{
-			SubmitAndShowRank(m_lastScore);
+			SubmitAndShowRank(m_lastScore, true);
 		}
 
-		private async void SubmitAndShowRank(int score)
+		// asked: the player tapped the chip's RETRY, so the RANKING state stays up for the minimum network wait (backlog #35).
+		private async void SubmitAndShowRank(int score, bool asked = false)
 		{
 			// Each run end (or retry) bumps the token so a result that lands after a newer attempt (or after the scene
 			// reloaded under it) is dropped instead of overwriting the chip.
@@ -231,7 +232,9 @@ namespace Opoint8182.UI
 
 			// RANKING skeleton: the chip holds this state until the server answers; the buttons never wait for it.
 			View?.ShowRanking();
+			var wait = NetworkWait.Begin();
 			var result = await service.SubmitScoreAsync(score);
+			if (asked) await wait.HoldAsync();
 			if (this == null || token != m_submitToken || View == null) return;
 
 			// Retry is only offered when it can help: the server refusing the score for good, or there being no ticket to send it with
@@ -256,7 +259,11 @@ namespace Opoint8182.UI
 
 			// A run that did not beat the weekly best was not sent: it shows the last known weekly rank, or nothing when
 			// there is none (a cleared device).
-			if (result.Skipped && result.Rank <= 0) return;
+			if (result.Skipped && result.Rank <= 0)
+			{
+				View.HideRank();
+				return;
+			}
 
 			m_lastRank = result.Rank;
 
@@ -328,9 +335,18 @@ namespace Opoint8182.UI
 			try
 			{
 				var mode = DailyPlay.Mode;
-				var result = await m_gameManager.RestartRunAsync();
-				if (result == BeginRunResult.Started || this == null || View == null) return;
 
+				// A competitive RETRY waits for the server, and the button says so.
+				if (mode == RunMode.Competitive) View?.SetPrimaryBusy(true);
+
+				var wait = NetworkWait.Begin();
+				var result = await m_gameManager.RestartRunAsync();
+				if (result == BeginRunResult.Started) return;
+
+				if (mode == RunMode.Competitive) await wait.HoldAsync();
+				if (this == null || View == null) return;
+
+				View.SetPrimaryBusy(false);
 				View.ShowToast(DailyPlayText.StartRefusedLine(result, mode));
 			}
 			finally

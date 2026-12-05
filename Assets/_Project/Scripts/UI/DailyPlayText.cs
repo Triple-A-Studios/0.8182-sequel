@@ -66,6 +66,24 @@ namespace Opoint8182.UI
 			return $"{hours}h";
 		}
 
+		/// <summary>The attempts chip, tapped: "2 OF 3 ATTEMPTS LEFT TODAY · RESETS IN 7h".</summary>
+		public static string AttemptsInfo(int left, int max, DateTime nextResetUtc, DateTime utcNow)
+		{
+			return left > 0
+				? $"{left} OF {max} ATTEMPTS LEFT TODAY · RESETS IN {ResetHours(nextResetUtc, utcNow)}"
+				: $"NO ATTEMPTS LEFT TODAY · {NewAttemptsIn(nextResetUtc, utcNow)}";
+		}
+
+		/// <summary>The practice clock chip, tapped: "28 MINUTES OF PRACTICE LEFT TODAY · RESETS IN 7h" (whole minutes, rounded down).</summary>
+		public static string PracticeInfo(float seconds, DateTime nextResetUtc, DateTime utcNow)
+		{
+			if (seconds <= 0f) return $"NO PRACTICE TIME LEFT TODAY · RETURNS IN {ResetHours(nextResetUtc, utcNow)}";
+
+			var minutes = Mathf.FloorToInt(seconds / 60f);
+			var amount = minutes < 1 ? "UNDER 1 MINUTE" : minutes == 1 ? "1 MINUTE" : $"{minutes} MINUTES";
+			return $"{amount} OF PRACTICE LEFT TODAY · RESETS IN {ResetHours(nextResetUtc, utcNow)}";
+		}
+
 		/// <summary>Pause popup mode line: "COMPETITIVE · ATTEMPT 2/3".</summary>
 		public static string PauseModeLine(int attemptNumber, int max) => $"COMPETITIVE · ATTEMPT {attemptNumber}/{max}";
 

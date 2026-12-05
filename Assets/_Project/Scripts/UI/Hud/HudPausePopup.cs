@@ -7,7 +7,7 @@ namespace Opoint8182.UI
 {
 	/// <summary>
 	/// Pause popup (mockup S04) and the 3-2-1 resume countdown, built on <see cref="ScreenRouter"/>'s popup layer. The
-	/// three sliders / toggle are bound to the persisted <see cref="SettingsService"/>; the buttons just raise events.
+	/// sliders and switches are bound to the persisted <see cref="SettingsService"/>; the buttons just raise events.
 	/// Functional pause (timeScale, restart / quit flow) is a later pass of the "Pause, settings and audio" milestone,
 	/// which can hook these events. The countdown runs on UITK's scheduler (unscaled time), so it keeps
 	/// ticking while the game would be paused.
@@ -37,6 +37,11 @@ namespace Opoint8182.UI
 		private readonly ThemedSlider m_shake;
 		private readonly Label m_shakeValue;
 		private readonly Toggle m_haptics;
+		private readonly Toggle m_invert;
+		private readonly LipButton m_resumeButton;
+		private readonly LipButton m_quitButton;
+		private readonly Shimmer m_restartShimmer;
+		private bool m_busy;
 		private readonly VisualElement m_countdown;
 		private readonly Label m_countdownNumber;
 		private readonly IVisualElementScheduledItem m_countdownTick;
@@ -91,6 +96,10 @@ namespace Opoint8182.UI
 			m_shake = root.Q<ThemedSlider>("pause-shake");
 			m_shakeValue = root.Q<Label>("pause-shake-value");
 			m_haptics = root.Q<Toggle>("pause-haptics");
+			m_invert = root.Q<Toggle>("pause-invert");
+			m_resumeButton = root.Q<LipButton>("pause-resume");
+			m_quitButton = root.Q<LipButton>("pause-quit");
+			m_restartShimmer = new Shimmer(m_restartButton);
 
 			m_sound.snapStep = 1f;
 			m_shake.snapStep = 1f;
@@ -100,6 +109,8 @@ namespace Opoint8182.UI
 			m_shake.RegisterValueChangedCallback(evt => OnSliderChanged(m_shake, m_shakeValue, evt.newValue, value => SettingsService.ScreenShake = value));
 			m_haptics.RegisterValueChangedCallback(OnHapticsChanged);
 			m_haptics.RegisterCallback<PointerDownEvent>(_ => OnTogglePressed(), TrickleDown.TrickleDown);
+			m_invert.RegisterValueChangedCallback(evt => SettingsService.InvertSteering = evt.newValue);
+			m_invert.RegisterCallback<PointerDownEvent>(_ => OnTogglePressed(), TrickleDown.TrickleDown);
 
 			// Trickle-down sees the press and release before the slider handles them; the scheduled step runs after its
 			// handler, so the saved value and the preview tick are the snapped one.
@@ -108,9 +119,9 @@ namespace Opoint8182.UI
 
 			SetPractice(false);
 
-			root.Q<LipButton>("pause-resume").clicked += OnResumeClicked;
-			root.Q<LipButton>("pause-restart").clicked += OnRestartClicked;
-			root.Q<LipButton>("pause-quit").clicked += OnQuitClicked;
+			m_resumeButton.clicked += OnResumeClicked;
+			m_restartButton.clicked += OnRestartClicked;
+			m_quitButton.clicked += OnQuitClicked;
 			root.Q<LipButton>("leave-yes").clicked += OnLeaveConfirmed;
 			root.Q<LipButton>("leave-no").clicked += CancelLeaveConfirm;
 			root.Q<LipButton>("restart-yes").clicked += OnRestartConfirmed;
@@ -156,6 +167,19 @@ namespace Opoint8182.UI
 			m_restartButton.SetEnabled(enabled);
 		}
 
+		/// <summary>
+		/// A restart waiting for the server: the popup stays up with RESTART RUN reading STARTING and pulsing, and nothing on it
+		/// can be used until the answer.
+		/// </summary>
+		public void SetRestartBusy(bool busy)
+		{
+			m_busy = busy;
+			m_restartButton.text = busy ? DailyPlayText.Starting : "RESTART RUN";
+			m_restartShimmer.Active = busy;
+			m_resumeButton.SetEnabled(!busy);
+			m_quitButton.SetEnabled(!busy);
+		}
+
 		/// <summary>Opens the leave-run confirm in place of the pause popup.</summary>
 		public void ShowLeaveConfirm()
 		{
@@ -182,7 +206,7 @@ namespace Opoint8182.UI
 			if (IsLeaveConfirmOpen) Show();
 		}
 
-		/// <summary>Same as tapping RESUME (popup closes, countdown starts): the back key uses it.</summary>
+		/// <summary>Same as tapping RESUME (popup closes, countdown starts): the back key uses it. Ignored while a restart is pending.</summary>
 		public void RequestResume() => OnResumeClicked();
 
 		public void Hide()
@@ -211,6 +235,8 @@ namespace Opoint8182.UI
 
 		private void OnResumeClicked()
 		{
+			if (m_busy) return;
+
 			StartCountdown();
 			ResumeRequested?.Invoke();
 		}
@@ -218,6 +244,8 @@ namespace Opoint8182.UI
 		// A competitive restart gives the current attempt up and uses the next one, so it asks first; practice restarts straight away.
 		private void OnRestartClicked()
 		{
+			if (m_busy) return;
+
 			if (!m_isPractice)
 			{
 				ShowRestartConfirm();
@@ -236,6 +264,8 @@ namespace Opoint8182.UI
 
 		private void OnQuitClicked()
 		{
+			if (m_busy) return;
+
 			if (!m_isPractice)
 			{
 				ShowLeaveConfirm();
@@ -297,6 +327,7 @@ namespace Opoint8182.UI
 			m_shake.SetValueWithoutNotify(SettingsService.ScreenShake);
 			m_shakeValue.text = Mathf.RoundToInt(SettingsService.ScreenShake).ToString();
 			m_haptics.SetValueWithoutNotify(SettingsService.Haptics);
+			m_invert.SetValueWithoutNotify(SettingsService.InvertSteering);
 		}
 
 		// Switching haptics on buzzes once so the player feels what they just enabled (the setting is already stored, so it passes the gate).

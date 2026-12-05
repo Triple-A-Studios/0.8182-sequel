@@ -93,6 +93,12 @@ namespace Opoint8182.UI
 		private VisualElement m_attemptPips;
 		private bool m_refreshing;
 		private bool m_fetching;
+		// The fetch in flight was asked for with a tap: it shows as busy for the minimum network wait, then answers.
+		private bool m_userFetch;
+		private NetworkWait m_fetchWait;
+		private System.Action<bool> m_fetchAnswered;
+		private Shimmer m_sublabelShimmer;
+		private Shimmer m_countShimmer;
 		private bool m_starting;
 		private bool m_takingOff;
 		private readonly List<Tween> m_slideTweens = new();
@@ -234,6 +240,11 @@ namespace Opoint8182.UI
 			m_popupOverflow = root.Q<VisualElement>("popup-overflow");
 			m_dontAskToggle = root.Q<Toggle>("toggle-dont-ask");
 			m_modeTabs = root.Q<TabBar>("mode-tabs");
+			m_sublabelShimmer = new Shimmer(m_playSublabel);
+			m_countShimmer = new Shimmer(m_statusCount);
+			// A rebuilt tree starts with no tap waiting for an answer.
+			m_userFetch = false;
+			m_fetchAnswered = null;
 
 			// The router only hides the popup it closes; all three start hidden inside the (hidden) layer.
 			m_popupAttempt.style.display = DisplayStyle.None;
@@ -260,7 +271,7 @@ namespace Opoint8182.UI
 			root.schedule.Execute(DailyTick).Every(k_RefreshMilliseconds);
 
 			// The attempts live on the server: show the last known count now and ask again at every menu visit.
-			FetchDailyState(true);
+			FetchDailyState();
 
 			// Game Over's LEADERBOARD / rank chip: land on the leaderboard screen, with the menu one back press behind it.
 			if (OpenLeaderboardOnLoad)
@@ -303,6 +314,11 @@ namespace Opoint8182.UI
 			var profileChip = root.Q<VisualElement>("profile-chip");
 			MakePressable(profileChip);
 			profileChip.RegisterCallback<ClickEvent>(_ => m_router.Show(k_ProfileScreenId));
+
+			// Backlog #34: the attempts / practice clock chip says what is left today and when it resets.
+			var statusChip = root.Q<VisualElement>("status-chip");
+			MakePressable(statusChip);
+			statusChip.RegisterCallback<ClickEvent>(_ => OnStatusChipClicked());
 
 			// Coins are earned, never bought, so the chip has no "+": it opens the shop instead.
 			var currencyChip = root.Q<VisualElement>("currency-chip");
@@ -438,11 +454,14 @@ namespace Opoint8182.UI
 			try
 			{
 				var max = DailyPlay.ATTEMPTS_MAX;
-				var known = DailyPlay.IsServerStateKnown;
+				// A check the player asked for reads as checking until its minimum wait is over, whatever has arrived.
+				var asking = m_fetching && m_userFetch;
+				var known = DailyPlay.IsServerStateKnown && !asking;
 				var left = DailyPlay.AttemptsLeft;
 				var practiceLeft = DailyPlay.PracticeRemainingSeconds;
 				var nextReset = DailyPlay.NextResetUtc;
 				var now = DailyPlay.Clock.UtcNow;
+				var competitive = m_playMode == PlayMode.Competitive;
 
 				m_statusCount.text = known ? DailyPlayText.AttemptsCount(left, max) : DailyPlayText.AttemptsUnknown(max);
 				m_statusClock.text = DailyPlayText.PracticeClock(practiceLeft);
@@ -451,15 +470,18 @@ namespace Opoint8182.UI
 				FillPips(m_attemptPips, max, left);
 				m_attemptBody.text = DailyPlayText.ConfirmBody(left, max);
 
-				var competitive = m_playMode == PlayMode.Competitive;
 				m_statusCompetitive.style.display = competitive ? DisplayStyle.Flex : DisplayStyle.None;
 				m_statusPractice.style.display = competitive ? DisplayStyle.None : DisplayStyle.Flex;
 				m_playPips.style.display = competitive ? DisplayStyle.Flex : DisplayStyle.None;
 
 				// Nothing left, or the server not answering: PLAY is greyed and inert and says so (when it comes back in plain hours, no red,
 				// no countdown). While the attempts are unknown a press of PLAY asks again.
-				var locked = DailyPlay.CanBeginRun(CurrentRunMode) != BeginRunResult.Started || m_starting;
+				var locked = DailyPlay.CanBeginRun(CurrentRunMode) != BeginRunResult.Started || m_starting || (competitive && !known);
 				m_playButton.EnableInClassList("menu-play--locked", locked);
+
+				// The pulse: whatever is waiting on the server (a start, or the attempts being fetched).
+				m_sublabelShimmer.Active = m_starting || (competitive && m_fetching);
+				m_countShimmer.Active = m_fetching;
 				if (m_starting)
 				{
 					m_playSublabel.text = DailyPlayText.Starting;
@@ -485,7 +507,7 @@ namespace Opoint8182.UI
 			if (m_starting || m_takingOff) return;
 
 			// Competitive needs the server's count: until it is known a press asks again instead of starting.
-			if (m_playMode == PlayMode.Competitive && !DailyPlay.IsServerStateKnown)
+			if (m_playMode == PlayMode.Competitive && (!DailyPlay.IsServerStateKnown || (m_fetching && m_userFetch)))
 			{
 				FetchDailyState(true);
 				return;
@@ -516,12 +538,50 @@ namespace Opoint8182.UI
 			StartRun();
 		}
 
-		// Fetches the attempts from the server, one request at a time (the menu shows the last known count meanwhile). A timed retry after
-		// a failure waits k_FetchRetrySeconds; a press of PLAY is not rate limited.
-		private async void FetchDailyState(bool force)
+		// Says how much is left today and when it resets, in whole hours. While the attempts are unknown the tap asks the server
+		// first and then says that, or that it cannot be reached.
+		private void OnStatusChipClicked()
 		{
-			if (m_fetching || m_loadedRoot == null) return;
-			if (!force && Time.unscaledTime < m_nextAutoFetch) return;
+			if (m_takingOff) return;
+
+			if (m_playMode == PlayMode.Competitive && (!DailyPlay.IsServerStateKnown || (m_fetching && m_userFetch)))
+			{
+				FetchDailyState(true, ok => m_toast.Show(ok ? DailyInfoLine() : DailyPlayText.ServerUnreachable));
+				return;
+			}
+
+			m_toast.Show(DailyInfoLine());
+		}
+
+		private string DailyInfoLine()
+		{
+			var nextReset = DailyPlay.NextResetUtc;
+			var now = DailyPlay.Clock.UtcNow;
+			return m_playMode == PlayMode.Competitive
+				? DailyPlayText.AttemptsInfo(DailyPlay.AttemptsLeft, DailyPlay.ATTEMPTS_MAX, nextReset, now)
+				: DailyPlayText.PracticeInfo(DailyPlay.PracticeRemainingSeconds, nextReset, now);
+		}
+
+		// Fetches the attempts from the server, one request at a time (the menu shows the last known count meanwhile). Asked for with
+		// a tap, even one that lands while a fetch is already out, it stays busy for the minimum network wait (backlog #35) and then
+		// reports to answered. A timed retry after a failure waits k_FetchRetrySeconds; a tap is not rate limited.
+		private async void FetchDailyState(bool asked = false, System.Action<bool> answered = null, bool timed = false)
+		{
+			if (m_loadedRoot == null) return;
+			if (timed && Time.unscaledTime < m_nextAutoFetch) return;
+
+			if (asked && !m_userFetch)
+			{
+				m_userFetch = true;
+				m_fetchWait = NetworkWait.Begin();
+			}
+
+			if (answered != null) m_fetchAnswered = answered;
+			if (m_fetching)
+			{
+				RefreshDaily();
+				return;
+			}
 
 			m_fetching = true;
 			RefreshDaily();
@@ -529,23 +589,28 @@ namespace Opoint8182.UI
 			try
 			{
 				ok = await DailyPlay.RefreshFromServerAsync();
+				if (m_userFetch) await m_fetchWait.HoldAsync();
 			}
 			finally
 			{
 				m_fetching = false;
+				m_userFetch = false;
 			}
 
+			var report = m_fetchAnswered;
+			m_fetchAnswered = null;
 			if (this == null || m_loadedRoot == null) return;
 
 			if (!ok) m_nextAutoFetch = Time.unscaledTime + k_FetchRetrySeconds;
 			RefreshDaily();
+			report?.Invoke(ok);
 		}
 
 		// The scheduled refresh: redraws, and asks the server again when the count is unknown (a failed fetch, or the UTC day rolled).
 		private void DailyTick()
 		{
 			RefreshDaily();
-			if (!DailyPlay.IsServerStateKnown) FetchDailyState(false);
+			if (!DailyPlay.IsServerStateKnown) FetchDailyState(timed: true);
 		}
 
 		// SHARE on the Profile screen and on the leaderboard: renders the card and hands it to the platform (Android share sheet, WebGL
@@ -578,9 +643,12 @@ namespace Opoint8182.UI
 			m_starting = true;
 			RefreshDaily();
 			BeginRunResult result;
+			var wait = NetworkWait.Begin();
 			try
 			{
 				result = await DailyPlay.BeginRunAsync(mode);
+				// A refusal at once would look like the press did nothing; a start shows itself.
+				if (result != BeginRunResult.Started) await wait.HoldAsync();
 			}
 			finally
 			{

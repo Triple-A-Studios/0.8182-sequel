@@ -19,6 +19,14 @@
         <ui:VisualElement name="hud-safe" class="hud-safe" picking-mode="Ignore">
             <ui:VisualElement name="hud-content" class="hud-content" picking-mode="Ignore">
 
+                <!-- The joystick at rest (backlog #33): faded, in the thumb's corner, until a touch puts the real one under
+                     the finger. Click-through; the anchor is its centre point. -->
+                <ui:VisualElement name="joystick-idle-anchor" class="hud-joy-idle-anchor" picking-mode="Ignore">
+                    <ui:VisualElement name="touch-joystick-idle" class="hud-joy-idle" picking-mode="Ignore">
+                        <ui:VisualElement name="touch-joystick-idle-handle" class="hud-joy-handle hud-joy-idle-handle" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
                 <ui:VisualElement name="score-block" class="hud-score-block" picking-mode="Ignore">
                     <ui:Label text="SCORE" class="t-baloo-extrabold hud-score-label" picking-mode="Ignore" />
                     <ui:Label name="score-value" text="0" class="t-baloo-extrabold hud-score-value" picking-mode="Ignore" />
@@ -124,6 +132,10 @@
                         <ui:VisualElement class="hud-pause-switch-row">
                             <ui:Label text="HAPTICS" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
                             <ui:Toggle name="pause-haptics" class="switch" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="hud-pause-switch-row">
+                            <ui:Label text="INVERT STEERING" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
+                            <ui:Toggle name="pause-invert" class="switch" />
                         </ui:VisualElement>
                         <ui:Label text="Full list lives in Settings." class="t-nunito-semibold hud-pause-hint" picking-mode="Ignore" />
                     </ui:VisualElement>
