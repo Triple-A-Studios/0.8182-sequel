@@ -16,7 +16,7 @@ This also gives Pass 2 (difficulty ramp curve) a free distance tracker: `SpawnMa
 
 ## Despawn: manager-owned list scan, not per-instance polling
 
-`SpawnManager` holds `List<SpawnedEntity> m_activeEntities` and walks it once per frame in the same `Update()` that handles spawn scheduling — `CullBehindPlane` destroys anything whose `transform.position.z` has fallen more than `m_despawnBehindDistance` behind the plane. This centralizes the "culled vs. destroyed by its own hit logic" distinction in exactly one place: a `Building` that self-destroys on hit is detected via `entity == null` on the next scan and simply dropped from the list (no event); an entity that falls behind unhit goes through `SpawnEvents.RaiseEntityCulled` before being destroyed. `SpawnedEntity` itself stays a dumb marker component with no `Update()` of its own.
+`SpawnManager` holds `List<SpawnedEntity> m_activeEntities` and walks it once per frame in the same `Update()` that handles spawn scheduling — `CullBehindPlane` destroys anything whose `transform.position.z` has fallen more than `m_despawnBehindDistance` behind the plane. This centralizes the "culled vs. destroyed by its own hit logic" distinction in exactly one place: a hit building releases its `SpawnedEntity` at once (`Release()`, because it stays in the scene while it [collapses](building-crash-system.md#collapse-backlog-and-alpha-close-out-pass-3-backlog-52)), and anything released or already destroyed is simply dropped from the list on the next scan (no event); an entity that falls behind unhit goes through `SpawnEvents.RaiseEntityCulled` before being destroyed. `SpawnedEntity` itself stays a dumb marker component with no `Update()` of its own.
 
 ## `SpawnedEntity` marker + `SpawnEvents`
 

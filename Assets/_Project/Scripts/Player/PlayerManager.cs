@@ -37,6 +37,9 @@ namespace Opoint8182.Player
 
         private bool m_isRunEnded;
 
+        /// <summary>This plane's run is over: it was stopped or flew off. Set during the hit that ends it.</summary>
+        public bool IsRunEnded => m_isRunEnded;
+
         private PlaneVfx m_planeVfx;
         private PlaneController m_planeController;
         private Rigidbody m_rigidbody;

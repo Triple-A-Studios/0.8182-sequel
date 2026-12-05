@@ -38,7 +38,7 @@ namespace Opoint8182.Building
             Debug.Log($"[HealBuilding] '{name}' crashed - hitWeakPoint={hitWeakPoint}, quality={quality:0.00}, restoring {amount:0.0}");
             CombatEvents.RaiseRestored(this, amount);
 
-            Destroy(gameObject);
+            BuildingCollapse.Begin(gameObject);
         }
     }
 }

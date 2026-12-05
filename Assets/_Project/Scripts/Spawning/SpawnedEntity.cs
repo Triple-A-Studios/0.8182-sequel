@@ -23,6 +23,11 @@ namespace Opoint8182.Spawning
 	{
 		public SpawnKind Kind { get; private set; }
 
+		/// <summary>Taken out of play by something else (a destroyed building still falling): the spawner just stops tracking it.</summary>
+		public bool IsReleased { get; private set; }
+
+		public void Release() => IsReleased = true;
+
 		public void Initialize(SpawnKind kind)
 		{
 			Kind = kind;

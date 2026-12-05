@@ -51,10 +51,15 @@ namespace Opoint8182.Building
             var canBreak = m_buildingType == BuildingType.Normal || impactVelocity.magnitude >= m_toughBreakSpeed;
             if (!canBreak)
             {
-                Debug.Log($"[Building] '{name}' mistimed tough hit - impact speed {impactVelocity.magnitude:0.0} below tough threshold {m_toughBreakSpeed:0.0}, dealing {m_toughHitDamage:0.0} damage, destroying with base score");
+                Debug.Log($"[Building] '{name}' mistimed tough hit - impact speed {impactVelocity.magnitude:0.0} below tough threshold {m_toughBreakSpeed:0.0}, dealing {m_toughHitDamage:0.0} damage, base score");
                 CombatEvents.RaiseDamageDealt(this, m_toughHitDamage);
                 CombatEvents.RaiseCrashed(this, 0f, countsForCombo: false);
-                Destroy(gameObject);
+
+                // A hit that ends the run leaves the building standing, so the wrecked plane stays against it
+                // instead of burning in mid air.
+                if (other.TryGetComponent<PlayerManager>(out var player) && player.IsRunEnded) return;
+
+                BuildingCollapse.Begin(gameObject);
                 return;
             }
 
@@ -63,7 +68,7 @@ namespace Opoint8182.Building
             Debug.Log($"[Building] '{name}' crashed - hitWeakPoint={hitWeakPoint}, quality={quality:0.00}");
             CombatEvents.RaiseCrashed(this, quality);
 
-            Destroy(gameObject);
+            BuildingCollapse.Begin(gameObject);
         }
     }
 }

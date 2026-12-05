@@ -63,6 +63,16 @@ Damage tuning lives here, on the source, rather than on whatever receives it —
 
 `m_scoreValue` (default `10` on `Building_Normal`, `20` on `Building_Tough`) is a plain per-instance tunable, same "lives on the source" treatment as `m_toughHitDamage`/`m_referenceMaxSpeed` — exposed as `public int ScoreValue`. It's carried on `Crashed` alongside `quality` rather than requiring [`ScoreSystem`](score-system.md) to look it up separately, since a shared `Action<float, int>` subscriber (one handler for every building in an array, see `ScoreSystem.m_buildings`) has no other way to know which specific instance fired without per-instance closures. [`FuelSystem`](fuel-system.md) also had to widen its `HandleCrashed` signature to match even though it only uses `quality` — flagged as exactly the kind of coupling the planned "Core systems refactor" milestone exists to remove.
 
+## Collapse (Backlog and Alpha close-out Pass 3, backlog #52)
+
+A hit building slams into the ground instead of vanishing. `Building.OnTriggerEnter` (both branches) and `HealBuilding.OnTriggerEnter` call `BuildingCollapse.Begin(gameObject)` where they used to call `Destroy`; the "destroys itself" wording above now means this. `Begin` takes the building out of play in the same call: all its colliders are disabled (it cannot be hit twice) and its `SpawnedEntity` is released, so the spawner drops it without an `EntityCulled` (it never counts as missed, see [spawning.md](spawning.md)). It then adds a `BuildingCollapse` that moves the model with scaled time (pause and hit-stop hold it) and destroys the object at the end. The combat events are raised before it starts to move, so listeners still read the weak point where it was hit. No prefab changes.
+
+**Exception, the hit that ends the run:** when a mistimed tough hit empties health (or fuel), the building is left as it is, standing with its collider on, so the stopped, burning plane stays against it instead of hanging in mid air. `Building` asks `PlayerManager.IsRunEnded` after raising `DamageDealt`, which has ended the run by then if it is going to.
+
+Numbers are in `Resources/BuildingCollapseTuning` (`Tools > Building Collapse > Select Tuning`; changes apply at once, in Play too), as tuned by the developer: 28 units down in 1 s, fast off the mark, with a 0.35 sideways judder that fades out. Pass 3 also built a sideways topple to compare; the developer kept the slam and the topple was removed.
+
+Why the start has to be quick: the plane flies straight on at 25 (40 boosting) and the camera trails 10 behind, so whatever is still above the flight line is flown through about 0.4 s (0.25 s) after the hit.
+
 ## Building art (3D art pass, Pass 2)
 
 The cube placeholders are replaced by one pack model shared by all three types. The collider, the weak point and the crash code did not change in kind; the numbers below did. The placeholder colours above (`Mat_Building_Tough` dark red, the green heal material) are superseded by the tint, and red now belongs to `Obstacle_Large`.

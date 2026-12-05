@@ -223,7 +223,7 @@ namespace Opoint8182.Spawning
 		{
 			foreach (var entity in m_activeEntities)
 			{
-				if (entity == null) continue;
+				if (entity == null || entity.IsReleased) continue;
 
 				var sideways = entity.Kind switch
 				{
@@ -384,9 +384,9 @@ namespace Opoint8182.Spawning
 			{
 				var entity = m_activeEntities[i];
 
-				if (entity == null)
+				if (entity == null || entity.IsReleased)
 				{
-					// Destroyed elsewhere (e.g. Building's own hit-destroy) - just stop tracking
+					// Destroyed or released elsewhere (e.g. a hit building, which is still falling) - just stop tracking
 					// it. Not a cull, so no SpawnEvents.EntityCulled here.
 					m_activeEntities.RemoveAt(i);
 					continue;
