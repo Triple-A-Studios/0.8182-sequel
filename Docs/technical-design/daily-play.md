@@ -55,4 +55,4 @@ The healthy-usage structure from the design doc ([Leaderboards & daily attempts]
 
 ## Open / later
 
-- Share to socials: landed in Pass 8 ([share.md](share.md)). The device checks of all of this on release builds, the plausibility-bound tuning from logged runs and the production go-live of the server side were done in Pass 9 ([leaderboard.md](leaderboard.md#environments-and-go-live-daily-play-structure-pass-9b)); the bound is worth re-checking when the combo cap is raised (backlog #36).
+- Share to socials: landed in Pass 8 ([share.md](share.md)). The device checks of all of this on release builds, the plausibility-bound tuning from logged runs and the production go-live of the server side were done in Pass 9 ([leaderboard.md](leaderboard.md#environments-and-go-live-daily-play-structure-pass-9b)); the bound was re-checked after the x10 cap and kept (backlog #36, closed).

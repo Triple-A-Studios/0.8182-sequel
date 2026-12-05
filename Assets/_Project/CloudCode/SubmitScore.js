@@ -21,9 +21,9 @@ const KEY = "daily";
 const WEEKLY_BOARD = "weekly_scores";
 const ALLTIME_BOARD = "alltime_scores";
 
-// Tuned in Pass 9c from the logged { score, elapsedSec } pairs (Cloud Code logs in the dashboard): five device runs peaked at
-// about 73 points per second with the combo multiplier capped at x4. 500 leaves room for a skilled player and for the cap
-// going up to about x10 (the rate scales with it); re-check when the cap changes.
+// Checked against the logged { score, elapsedSec } pairs (Cloud Code logs in the dashboard) with the x10 combo cap and the
+// end-of-run bonus in (2026-12-05): ranked runs peaked at about 35 points per second, a practice run at about 73. A flawless
+// late game is estimated from the spawn numbers at about 340, so 500 stays. Re-check when scoring or spawn pacing changes.
 const MAX_SCORE_PER_SECOND = 500;
 const SCORE_SLACK = 5000;
 const MAX_RUN_AGE_MS = 3 * 60 * 60 * 1000;
