@@ -8,18 +8,19 @@ namespace Opoint8182.UI
 	{
 		public static readonly string[] All =
 		{
-			"Structural engineers hate this one weak point.",
-			"Buildings are just tall suggestions.",
-			"Fuel is a state of mind. Mostly it is a number.",
-			"Every skyline is a refuel station if you are brave enough.",
-			"Aim for the shiny bit.",
-			"Insurance does not cover this. Fly anyway.",
-			"The ground is optional. The crash is not.",
-			"Reminder: brakes are for other games.",
-			"Gravity called. It wants a word.",
-			"Perfect crashes pay the most. Allegedly.",
-			"Somewhere, a demolition crew is jealous.",
-			"Please keep your arms inside the plane.",
+			"Buildings are meant to be avoided??",
+			"Out of Fuel?? Go to a filling station... OH RIGHT, you're in AIR",
+			// "Every skyline is a refuel station if you are brave enough.",
+			"The only place where you get rewarded for crashing",
+			"There are no brakes, only boost",
+			"Gravity, is just a suggestion ig...",
+			"Avoid the Red ones, or dont, your call",
+			"I donk know man, think of a funny joke yourself, I am tired",
+			"Is it a bird? Is it a plane? Its superman... uhhh no it was a plane, and it crashed",
+			"When Captain America throws his mighty shield, all those who choose to oppose his shield must yield... unless you're a plane",
+			"Who thought planes could be used in such a way...",
+			"Most people get only 1 attempt, you get 3, be grateful...",
+			"Make everyone think, \'Who gave this guy a license?\'",
 		};
 
 		/// <summary>The first quip is the mockup's sample line; used when no randomness is wanted.</summary>

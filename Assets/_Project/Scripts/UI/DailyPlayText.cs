@@ -46,7 +46,7 @@ namespace Opoint8182.UI
 		/// <summary>The attempt-confirm popup body.</summary>
 		public static string ConfirmBody(int left, int max)
 		{
-			return $"This run counts toward this week's leaderboard. You have {left} of {max} attempts left today.";
+			return $"You get {max} attempts each day. This run consumes 1 from the {left} attempts left today.";
 		}
 
 		/// <summary>"28:14" from seconds (rounded down).</summary>

@@ -23,8 +23,8 @@ namespace Opoint8182.UI
 		private const long k_GlowPulseMs = 900;
 		private const string k_EditHint = "3-16 letters, numbers, _ or -";
 		private const string k_EditHintWeb = "Tap the name to type · 3-16 letters, numbers, _ or -";
-		private const string k_TooShortHint = "Use at least 3 letters or numbers";
-		private const string k_NotAllowedHint = "That name isn't available, try another";
+		private const string k_TooShortHint = "Min 3 letters or numbers";
+		private const string k_NotAllowedHint = "Username unavailable, try another";
 		private const float k_KeyboardMargin = 24f;
 		private const long k_KeyboardPollMs = 100;
 		private const float k_StatValueSize = 72f;

@@ -80,14 +80,14 @@
             <!-- Health restored: green edges that fade out; hidden while the ground warning owns the frame. -->
             <ui:VisualElement name="heal-vignette" class="hud-heal-vignette" picking-mode="Ignore" />
             <ui:VisualElement name="ground-vignette" class="hud-vignette-red" picking-mode="Ignore" />
-            <ui:Label name="ground-text" text="PULL UP!" class="t-baloo-extrabold hud-ground-text" picking-mode="Ignore" />
+            <ui:Label name="ground-text" text="THIS AINT A CAR!" class="t-baloo-extrabold hud-ground-text" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <!-- Edge layer (full panel, not safe-area inset): taped banners that own the screen edges (states e, f). -->
         <ui:VisualElement name="hud-edge" class="hud-edge" picking-mode="Ignore">
             <ui:VisualElement name="ceiling-banner" class="hud-tape hud-ceiling-banner" picking-mode="Ignore">
                 <ui:VisualElement class="hud-tape-plate hud-ceiling-plate" picking-mode="Ignore">
-                    <ui:Label text="TOO HIGH &#8211; DESCEND!" class="t-baloo-extrabold hud-tape-text hud-ceiling-text" picking-mode="Ignore" />
+                    <ui:Label text="DONT RUN AWAY &#8211; DESCEND!" class="t-baloo-extrabold hud-tape-text hud-ceiling-text" picking-mode="Ignore" />
                     <ui:VisualElement class="hud-ceiling-count" picking-mode="Ignore">
                         <ui:Label name="ceiling-count" text="3" class="t-baloo-extrabold hud-ceiling-count-label" picking-mode="Ignore" />
                     </ui:VisualElement>

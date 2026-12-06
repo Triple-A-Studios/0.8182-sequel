@@ -13,38 +13,38 @@ namespace Opoint8182.Badges
 	{
 		public static readonly BadgeDefinition[] All =
 		{
-			BadgeDefinition.Tiered("flattened", "DEMO\nCREW", "Buildings you have flattened",
+			BadgeDefinition.Tiered("flattened", "THE\nFLATTER", "Buildings you have Flattened (and yes FLATTER is a word)",
 				new long[] { 100, 500, 2500 }, () => PlayerStats.BuildingsDestroyed, Count, "buildings flattened"),
 
-			BadgeDefinition.Tiered("streak", "HOT\nSTREAK", "Buildings crashed in a row without a mistake",
+			BadgeDefinition.Tiered("streak", "STREAK\nKING", "Buildings crashed in a streak without a mistake",
 				new long[] { 10, 15, 30 }, () => PlayerStats.BestCombo, Count, "buildings in a row", true),
 
-			BadgeDefinition.Tiered("perfect", "PERFECT\nPILOT", "Perfect crashes on a weak point",
+			BadgeDefinition.Tiered("perfect", "PERFECT\nPILOT", "Total perfect crashes on a weak point",
 				new long[] { 50, 250, 1000 }, () => PlayerStats.PerfectCrashes, Count, "perfect crashes"),
 
 			BadgeDefinition.Tiered("bigrun", "BIG\nRUN", "Best score in a single ranked run",
 				new long[] { 3000, 8000, 20000 }, () => PlayerBest.Current, Count, "points in one run", true),
 
-			BadgeDefinition.Tiered("roadtrip", "ROAD\nTRIP", "Distance flown in total",
+			BadgeDefinition.Tiered("roadtrip", "LONG\nTRIP", "Are you a commercial pilot? Total distance flown",
 				new long[] { 25000, 100000, 300000 }, () => (long)PlayerStats.DistanceMeters, Kilometers, "flown"),
 
-			BadgeDefinition.Tiered("heavy", "HEAVY\nHITTER", "Tough buildings you have broken",
+			BadgeDefinition.Tiered("heavy", "WINGS OF\nSTEEL", "Crashed headfirst into tough building in total",
 				new long[] { 25, 100, 500 }, () => PlayerStats.ToughBroken, Count, "tough buildings broken"),
 
-			BadgeDefinition.Tiered("endurance", "LONG\nHAUL", "Time in the air in a single run",
+			BadgeDefinition.Tiered("endurance", "NEVER\nTIRED", "Time in the air in a single run. How do you even manage to fly this long?",
 				new long[] { 90, 180, 300 }, () => (long)PlayerStats.LongestRunSeconds, Clock, "in one run", true),
 
-			BadgeDefinition.Tiered("precision", "DEAD\nEYE", "Perfect crashes in a row",
+			BadgeDefinition.Tiered("precision", "HAWK\nEYE", "Continuous perfect crashes in a single run",
 				new long[] { 5, 10, 20 }, () => PlayerStats.BestPerfectStreak, Count, "perfect crashes in a row", true),
 
 			BadgeDefinition.Tiered("hoarder", "POINT\nHOARDER", "Points scored over all your runs",
 				new long[] { 25000, 150000, 1000000 }, () => PlayerStats.TotalScore, Count, "points scored"),
 
-			BadgeDefinition.Tiered("medic", "MEDIC", "Heal buildings you have used",
+			BadgeDefinition.Tiered("medic", "MEDIC", "Healing yourself but destroying others? Total heal buildings used",
 				new long[] { 10, 25, 100 }, () => PlayerStats.HealsUsed, Count, "heal buildings used"),
 
 			// Counts the lifetime total earned, so spending coins never lowers it.
-			BadgeDefinition.Tiered("coins", "COIN\nSTASH", "Coins you have collected in total",
+			BadgeDefinition.Tiered("coins", "COIN\nCOLLECTOR", "Are you a Dragon?? Coins you have collected in total",
 				new long[] { 5000, 25000, 100000 }, () => PlayerStats.CoinsCollected, Count, "coins collected"),
 
 			// Hidden: not counted in the Profile's x / y, shown only once earned.

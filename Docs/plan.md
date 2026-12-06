@@ -311,6 +311,11 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
 - **Pass 3** — Building collapse: a destroyed building falls or sinks instead of vanishing (#52)
 - **Pass 4** — Tuning from real runs made after Pass 1: badge tiers (#39) and the server score bound (#36)
 - **Pass 5** — Release and close-out: real links, credits and share link, release against `production` after a check for old test scores (#51), docs refresh, Android and WebGL checks, go/no-go for Beta
+  - **5a Credits, links and share text** — coded 2026-12-06: `CreditsContent` filled in (studio name, itch.io / Instagram / YouTube / X, thanks, the two biggest art packs plus the Unity Asset Store, the music line dropped because the game has no music), SUPPORT THE DEV opens the game page, and the game page is on every share text (`ShareCardData.GAME_URL`).
+  - **5b Production server** (developer, dashboard and Deployment window) — the go-live checklist in [leaderboard.md](technical-design/leaderboard.md#environments-and-go-live-daily-play-structure-pass-9b), and clear old test scores from both `production` boards first (the all-time board never resets, and scores from before the x10 cap and the end-of-run bonus do not compare).
+  - **5c Release builds** (developer) — a release Android APK (package id, signing, version code) and a release WebGL build (compression for the itch.io page), both with Development Build off so they use `production`; and the itch.io page's generative AI disclosure form (the developer's answers).
+  - **5d Device checks** (developer) — the release-build list in [leaderboard.md](technical-design/leaderboard.md#device-checks-daily-play-structure-pass-9c) plus what this milestone changed: the score bonus and Game Over cards, tap to skip, the touch fixes and resting joystick on WebGL too, the building collapse (frame rate with buildings still falling), the retuned badges.
+  - **5e Docs refresh and go/no-go** — a docs sweep (`CLAUDE.md`'s "only partly scoped" line, `plan.md`, `current-state.md`, `design-doc.md`, the freeze of this milestone's table in `progress.md`), then the go/no-go for starting Beta.
 
 ## Phase: Beta
 

@@ -8,15 +8,15 @@ namespace Opoint8182.UI
 	public static class ShopPlaceholderData
 	{
 		public const string FOOTNOTE =
-			"Earn coins with perfect crashes (tough buildings pay more) and coin pickups. Nothing here is buyable with real money.";
+			"Earn coins in practice and competitive runs, come back here for new gear (Skins available only for apps)";
 
 		public const string BETA_TITLE = "COMING IN BETA";
-		public const string BETA_BODY = "Keep stacking coins, you'll need them";
+		public const string BETA_BODY = "Hoard your coins, shop will open soon";
 
 		/// <summary>Teaser cards next to the equipped one.</summary>
 		public const int TEASER_COUNT = 3;
-		public const string TEASER_NAME = "MYSTERY PLANE";
-		public const string TEASER_LINE = "Still in the hangar";
-		public const string TEASER_PILL = "COMING IN BETA";
+		public const string TEASER_NAME = "enter name here";
+		public const string TEASER_LINE = "enter teaser line here";
+		public const string TEASER_PILL = "patience is a virtue";
 	}
 }

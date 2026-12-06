@@ -58,7 +58,7 @@
                     <ui:Label text="OPOINT8182" class="t-logo menu-logo-label menu-logo-shadow-mid" />
                     <ui:Label text="OPOINT8182" class="t-logo menu-logo-label menu-logo-front" />
                     <ui:VisualElement class="menu-tagline" picking-mode="Ignore">
-                        <ui:Label text="CRASH &#183; REFUEL &#183; REPEAT" class="t-nunito-extrabold menu-tagline-label" />
+                        <ui:Label text="CRASH INTO BUILDINGS (not irl tho)" class="t-nunito-extrabold menu-tagline-label" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
@@ -105,7 +105,7 @@
 
             <op:LipBox name="popup-attempt" class="popup menu-popup-attempt">
                 <ui:Label text="SPEND AN ATTEMPT?" class="popup__title" />
-                <ui:Label name="attempt-body" text="This run counts toward this week's leaderboard. You have 3 of 3 attempts left today." class="popup__body" />
+                <ui:Label name="attempt-body" text="You get 3 attempts daily, this run would consume 1 of them" class="popup__body" />
                 <ui:VisualElement class="menu-attempt-row">
                     <ui:VisualElement name="attempt-pips" class="pips" />
                     <ui:Label name="attempt-practice-link" text="or fly it in Practice instead" class="t-body-secondary menu-attempt-link" />

@@ -41,13 +41,13 @@ The leaderboard's data comes from the board on show: `LeaderboardScreen.TryBuild
 
 ## Share text
 
-One line per card, no link (a store page can be added later in one place, `ShareCardData.Text`). Only glyphs the fonts bake in.
+One line per card, ending in the game's page (`ShareCardData.GAME_URL`, the one place to change it; added to every text by `ShareCardData.Text`, from Backlog and Alpha close-out Pass 5a). Only glyphs the fonts bake in.
 
 | Card | Text |
 |---|---|
-| Run, ranked | I scored 184,920 in Opoint8182 and I'm #7 this week! |
-| Run, unranked | I scored 96,310 in Opoint8182! |
-| Run, practice | I scored 51,240 in a practice run on Opoint8182! |
+| Run, ranked | Can you beat my 184,920 score in Opoint8182!! and check this out I'm #7 this week! (then the link, on every row) |
+| Run, unranked | Can you beat my 96,310 score in Opoint8182!! |
+| Run, practice | Can you beat my 51,240 score in Opoint8182! FAAAHHH It was a practice run |
 | Rank, this week / all-time | I'm #7 on this week's Opoint8182 board! / I'm #248 on the all-time Opoint8182 board! |
 | Rank, last week | I finished #31 on last week's Opoint8182 board! |
 | Rank, earlier week | I finished #31 on the Opoint8182 weekly board (Sep 29 – Oct 5)! |
@@ -106,6 +106,6 @@ Decided with the developer in 8d: the run card and the real Game Over screen use
 
 ## Open / later
 
-- A game link in the share text (one place, `ShareCardData.Text`).
+- A game link on the image itself: the WebGL download carries no text, so a shared image has no link (the share text with the link goes to the Android share sheet only).
 - The run card's score is the final one, and its DISTANCE, FLATTENED, BEST COMBO and PERFECT STREAK are the run's real values (Player profile & run stats Pass 2; PERFECT STREAK since Backlog and Alpha close-out Pass 1) (`ShareCardData.ForRun(..., stats)`; without `stats` the samples and galleries fall back to the placeholders); EARNED is the run's coins since Coin economy Pass 2 ([coins.md](coins.md#where-coins-show-pass-2)). The player name is the saved display name (`UiProfileState.DisplayName`).
 - Optional: save to the gallery on Android (needs a storage permission on Android 8-9), a Web Share API path on WebGL.

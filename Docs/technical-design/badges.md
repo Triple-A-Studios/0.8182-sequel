@@ -12,23 +12,23 @@
 
 | Id | Tile | Measures | Tiers (3 / 2 / 1) | Kind |
 |---|---|---|---|---|
-| `flattened` | DEMO CREW | buildings flattened, total | 100 / 500 / 2,500 | total |
-| `streak` | HOT STREAK | best streak of buildings in a row (`BestCombo`) | 10 / 15 / 30 | best |
+| `flattened` | THE FLATTER | buildings flattened, total | 100 / 500 / 2,500 | total |
+| `streak` | STREAK KING | best streak of buildings in a row (`BestCombo`) | 10 / 15 / 30 | best |
 | `perfect` | PERFECT PILOT | perfect crashes, total | 50 / 250 / 1,000 | total |
 | `bigrun` | BIG RUN | best score of a ranked run (`HighScore`) | 3,000 / 8,000 / 20,000 | best |
-| `roadtrip` | ROAD TRIP | distance flown, total | 25 / 100 / 300 km | total |
-| `heavy` | HEAVY HITTER | tough buildings broken properly | 25 / 100 / 500 | total |
-| `endurance` | LONG HAUL | longest single run (time in the air) | 1:30 / 3:00 / 5:00 | best |
-| `precision` | DEAD EYE | most perfect crashes in a row in a run | 5 / 10 / 20 | best |
+| `roadtrip` | LONG TRIP | distance flown, total | 25 / 100 / 300 km | total |
+| `heavy` | WINGS OF STEEL | tough buildings broken properly | 25 / 100 / 500 | total |
+| `endurance` | NEVER TIRED | longest single run (time in the air) | 1:30 / 3:00 / 5:00 | best |
+| `precision` | HAWK EYE | most perfect crashes in a row in a run | 5 / 10 / 20 | best |
 | `hoarder` | POINT HOARDER | points scored, all runs | 25,000 / 150,000 / 1,000,000 | total |
 | `medic` | MEDIC | heal buildings used | 10 / 25 / 100 | total |
-| `coins` | COIN STASH (COINS COLLECTOR) | coins collected, total earned | 5,000 / 25,000 / 100,000 | total |
+| `coins` | COIN COLLECTOR | coins collected, total earned | 5,000 / 25,000 / 100,000 | total |
 | `allstar` (hidden) | ALL STAR | every counted badge has at least tier 3 | n/a | condition |
 | `skylegend` (hidden) | SKY LEGEND | every counted badge has all three tiers | n/a | condition |
 
-**COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its tile text is the stand-in COIN STASH (nine letters do not fit a tile).
+**COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its tile text is COIN COLLECTOR.
 
-**Thresholds** were first picked without run data and retuned from the developer's clean-install runs in Backlog and Alpha close-out Pass 4 (HOT STREAK, PERFECT PILOT, HEAVY HITTER, DEAD EYE, MEDIC and COIN STASH changed; the rest stayed). Each is one array of three values in `BadgeCatalog`. Raising one does not take an earned tier away. The tile titles are short two-line stand-ins for the badge names (FLATTENED, STREAK, PERFECT, BIG RUN, ROAD TRIP, HEAVY HITTER, ENDURANCE, PRECISION, POINT HOARDER, MEDIC, "unlock all"): rename in the same table. To add a hidden badge: add a `BadgeDefinition.Secret(id, title, description, condition)` entry (condition null for an egg that calls `BadgeService.Unlock(id)`); never change an id once released.
+**Thresholds** were first picked without run data and retuned from the developer's clean-install runs in Backlog and Alpha close-out Pass 4 (STREAK KING, PERFECT PILOT, WINGS OF STEEL, HAWK EYE, MEDIC and COIN COLLECTOR changed; the rest stayed). Each is one array of three values in `BadgeCatalog`. Raising one does not take an earned tier away. The tile titles are the developer's own wording since Backlog and Alpha close-out Pass 5a (THE FLATTER, STREAK KING, PERFECT PILOT, BIG RUN, LONG TRIP, WINGS OF STEEL, NEVER TIRED, HAWK EYE, POINT HOARDER, MEDIC, COIN COLLECTOR), and the descriptions are jokes in the same voice; rename in the same table. At 4:3 with six picks and both hidden badges, the longest words are cut with an ellipsis. To add a hidden badge: add a `BadgeDefinition.Secret(id, title, description, condition)` entry (condition null for an egg that calls `BadgeService.Unlock(id)`); never change an id once released.
 
 ## Stats added for the badges ([player-stats.md](player-stats.md))
 
@@ -68,7 +68,7 @@ Status: **planned (6a), not built.** Decided with the developer on 2026-11-02. N
 ### Rules
 
 - **Picked set:** earned counted badges only, **catalog order** on the Profile (not pick order). Before the player has ever pressed DONE, the Profile shows the **first 6 earned** in catalog order (derived live). After the first DONE the set is stored and **never changes by itself**: a badge earned later appears only once picked; fewer than 6 picked leaves no placeholder slots (only real tiles are drawn). Hidden earned badges are always shown and never count toward the 6.
-- **Names:** the tile and the row heading both use the current stand-in titles (DEMO CREW, HOT STREAK...), single line in the list; the descriptive names stay in the catalog notes.
+- **Names:** the tile and the row heading both use the current titles (THE FLATTER, STREAK KING...), single line in the list; the descriptive names stay in the catalog notes.
 - **Storage:** `PlayerPrefs` like the rest (a `badge.picked` string of ids plus a "has picked" flag); local only.
 - **Chevron** is drawn as a shape (rotated border corner), not a glyph, because only baked glyphs may be used.
 - **Ellipsis:** UI Toolkit ellipsises only a single non-wrapping line, so a tile title becomes two labels (one per line), each `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`.

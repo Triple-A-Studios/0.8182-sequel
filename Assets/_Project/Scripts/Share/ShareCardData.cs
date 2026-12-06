@@ -145,8 +145,13 @@ namespace Opoint8182.Share
 			}
 		}
 
-		/// <summary>The one-line message shared with the card. No link; a store page can be added later in one place.</summary>
-		public string Text
+		/// <summary>The game's page, added to every shared message. The one place to change when the game moves or gets a store page.</summary>
+		public const string GAME_URL = "https://studio-triple-a.itch.io/opoint8182-sequel";
+
+		/// <summary>The one-line message shared with the card, ending in <see cref="GAME_URL"/>.</summary>
+		public string Text => Body + " " + GAME_URL;
+
+		private string Body
 		{
 			get
 			{
@@ -175,10 +180,10 @@ namespace Opoint8182.Share
 
 		private string RunText()
 		{
-			if (IsPractice) return "I scored " + Format(Score) + " in a practice run on Opoint8182!";
+			if (IsPractice) return "Can you beat my " + Format(Score) + " score in Opoint8182! FAAAHHH It was a practice run";
 			return WeeklyRank > 0
-				? "I scored " + Format(Score) + " in Opoint8182 and I'm #" + Format(WeeklyRank) + " this week!"
-				: "I scored " + Format(Score) + " in Opoint8182!";
+				? "Can you beat my " + Format(Score) + " score in Opoint8182!! and check this out I'm #" + Format(WeeklyRank) + " this week!"
+				: "Can you beat my " + Format(Score) + " score in Opoint8182!!";
 		}
 
 		private string RankText()

@@ -208,12 +208,12 @@ namespace Opoint8182.UI
 			var current = m_tab == LeaderboardTab.Weekly && m_weeksBack == 0;
 			if (m_tab == LeaderboardTab.Weekly && m_weeksBack > 0)
 			{
-				ShowState(string.Empty, "NO RUNS THAT WEEK", "Nobody posted a score on this board.", StateAction.None);
+				ShowState(string.Empty, "NO RUNS THAT WEEK", "No one crashed that week, you missed an easy chance to place on leaderboard. If only you had a time machine, or API key to manipulate the leaderboard XDXD", StateAction.None);
 				return;
 			}
 
-			ShowState(string.Empty, "NOBODY HAS CRASHED YET",
-				current ? "This week's board is wide open. First submitted run takes the top spot." : "The all-time board is wide open. First submitted run takes the top spot.",
+			ShowState(string.Empty, "NO CRASHES YET",
+				current ? "Hurry, claim the first spot and clip it, share with your friends to absolutely mog them" : "You might have a golden, once-in-a-lifetime opportunity to be the first on the all time leaderboard... dont miss it fam",
 				StateAction.FlyNow);
 		}
 
