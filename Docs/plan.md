@@ -324,7 +324,16 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
 *(2026-12-01: earning and saving coins moved to Alpha, see [Coin economy](#milestone-coin-economy); the shop and unlocks stay here.)* Unlockable planes, crash effects and skins funded by the in-game currency; the attempt and practice caps stay un-monetized. To decide here: server-saved coins, and whether balances earned before the shop carry over.
 
 ### Milestone: Cloud save and optional sign-in
-*(not yet scoped; comes before any public release)* Why: a web player's coins and progress sit in the browser with the anonymous player, so a WebGL update could lose them and they could never move to the paid app. Optional account linking for the anonymous UGS player, so progress and the attempt counter follow the player across devices. To settle when scoped: what is saved (stats, badges and picks, coin balance and lifetime total, name, equipped plane, settings, practice time), where (Cloud Save), the account provider on both WebGL and Android, the conflict flow when two devices both have progress, whether coins are trusted from the client or credited by Cloud Code, and the privacy policy an account needs. Needs the "no accounts, no cloud saves" lines in [design-doc.md](design-doc.md) updated as it lands. Before the page goes public: deploy the current scripts and policy to `production`, clear test entries from both boards, fill in the itch.io generative AI disclosure if it is not done, and repeat the release-build checks.
+*(scoped 2026-12-14; comes before any public release)* An optional account and cloud save, so progress survives a wiped browser and follows the player between web and Android. Why: a web player's coins and progress sit in the browser with the anonymous player, so a WebGL update could lose them and they could never move to the paid app. Branch `beta-ms17/cloud-save-and-sign-in`. No backlog items folded in. Rules in [design-doc.md](design-doc.md#accounts-and-cloud-save-decided-2026-12-14-not-built-yet).
+
+- **Pass 1** — Spike in `dev`: web storage across two itch.io uploads (and the fix if it is lost), Username/Password on an anonymous player and a second device, Cloud Save package and write lock in WebGL, masked text fields on a phone browser; results in `technical-design/cloud-save.md`
+- **Pass 2** — Local save snapshot: one versioned export / import / clear over the synced data, and clearing of the account-bound caches (stored board bests, last-week version, name sync, server attempt state)
+- **Pass 3** — Account and sync service: create, sign in, sign out, upload and download, write lock, offline retry, conflict detection
+- **Pass 4** — Account UI: ACCOUNT card on the Profile, create and sign-in forms, the pick-a-save screen
+- **Pass 5** — Delete account (save data and board entries too) and the privacy policy
+- **Pass 6** — Hardening, release checks and close: web and Android cross-device checks, progress survives a new upload, the go-live steps below
+
+Before the page goes public (Pass 6; making it public is the developer's call): deploy the current scripts and policy to `production`, enable the Username/Password provider there, clear test entries from both boards, fill in the itch.io generative AI disclosure if it is not done, and repeat the release-build checks.
 
 ### Milestone: Android paid build
 *(not yet scoped)* Android APK sold as a paid app, WebGL stays free; the paid build unlocks extra cosmetics only, no gameplay, attempt or leaderboard difference. See design-doc section 11.

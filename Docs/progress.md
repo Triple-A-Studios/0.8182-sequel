@@ -340,8 +340,12 @@ Done when the chosen backlog items are fixed or closed, and the builds pass the 
 
 Milestone complete (scoped 2026-12-04, closed 2026-12-14) — verified in the Editor and, on 0.4.0 builds, on device and in the browsers: all 10 checklist sections pass, with a stable 50 fps on the development APK. **Go/no-go:** no public release; the Alpha stays a closed testing build, without `production`, and work moves on to Beta. Coins and progress live only on the device, so a web player would lose them on a WebGL update and could not carry them to the paid app; the public release waits for Beta's [Cloud save and optional sign-in](plan.md#milestone-cloud-save-and-optional-sign-in). **Decisions:** the score bound stays at 500 per second; the slam over a topple; badge tiers already earned are never taken back; SUPPORT THE DEV and the share texts point at the game page, so a paid app can be linked there without a rebuild. **Left open:** the first explosion stutters in WebGL (#40).
 
-## Phase: Beta — Upcoming
-See [plan.md](plan.md#phase-beta) for scope.
+## Phase: Beta — In Progress
+
+### Milestone: Cloud save and optional sign-in — In Progress
+See [current-state.md](current-state.md) for live pass status.
+
+The other Beta milestones are upcoming; see [plan.md](plan.md#phase-beta) for scope.
 
 ## Phase: Full Launch — Upcoming
 See [plan.md](plan.md#phase-full-launch) for scope.
