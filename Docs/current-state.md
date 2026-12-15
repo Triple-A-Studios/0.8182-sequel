@@ -15,7 +15,7 @@
 
 | Pass | Status | Notes / Features | Target |
 |---|---|---|---|
-| 1 | Verified — Complete (uncommitted) | Web save kept across itch.io uploads; username sign-in across web and Android, wrong-password fallback, cloud save and its write lock work; `dev` needed an Allow rule for player cloud save writes, see [cloud-save.md](technical-design/cloud-save.md#spike-checks-pass-1) | Spike in `dev`: web storage across two itch.io uploads (fix if lost), Username/Password, Cloud Save write lock in WebGL, masked text fields on a phone browser |
+| 1 | Verified — Complete (`ee02fa2`) | Web save kept across itch.io uploads; username sign-in across web and Android, wrong-password fallback, cloud save and its write lock work; `dev` needed an Allow rule for player cloud save writes, see [cloud-save.md](technical-design/cloud-save.md#spike-checks-pass-1) | Spike in `dev`: web storage across two itch.io uploads (fix if lost), Username/Password, Cloud Save write lock in WebGL, masked text fields on a phone browser |
 | 2 | Not Started | — | Local save snapshot (export / import / clear) and account-bound cache clearing |
 | 3 | Not Started | — | Account and sync service |
 | 4 | Not Started | — | Account UI and the pick-a-save screen |
