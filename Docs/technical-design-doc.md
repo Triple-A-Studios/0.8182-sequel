@@ -14,6 +14,7 @@ Index of documented systems. Read the relevant file(s) before working in that sy
 - [Score System](technical-design/score-system.md)
 - [Spawning](technical-design/spawning.md)
 - [Leaderboard](technical-design/leaderboard.md)
+- [Accounts and cloud save](technical-design/cloud-save.md)
 - [Share to socials](technical-design/share.md)
 - [Player stats](technical-design/player-stats.md)
 - [Display name](technical-design/profile-name.md)
