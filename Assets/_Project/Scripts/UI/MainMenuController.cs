@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Alchemy.Inspector;
+using Opoint8182.Account;
 using Opoint8182.Badges;
 using Opoint8182.Coins;
 using Opoint8182.Daily;
@@ -273,12 +274,28 @@ namespace Opoint8182.UI
 			// The attempts live on the server: show the last known count now and ask again at every menu visit.
 			FetchDailyState();
 
+			// With an account, bring this device and the cloud save together (at most every two minutes); a save from another device shows at once.
+			SyncAccount();
+
 			// Game Over's LEADERBOARD / rank chip: land on the leaderboard screen, with the menu one back press behind it.
 			if (OpenLeaderboardOnLoad)
 			{
 				OpenLeaderboardOnLoad = false;
 				m_router.Show(k_LeaderboardScreenId);
 			}
+		}
+
+		private Label m_currencyLabel;
+
+		private async void SyncAccount()
+		{
+			var outcome = await AccountService.SyncIfStaleAsync();
+			if (outcome != SyncOutcome.Downloaded || m_profileNameLabel == null || m_profileNameLabel.panel == null) return;
+
+			// The save from the cloud replaced the progress after this screen was built: show the new name, coins and badge pip.
+			m_profileNameLabel.text = UiProfileState.DisplayName;
+			m_currencyLabel.text = RunStatsFormat.Count(CoinWallet.Balance);
+			RefreshProfilePip();
 		}
 
 		private void PopulateStaticData(VisualElement root)
@@ -289,7 +306,8 @@ namespace Opoint8182.UI
 			m_profilePip = root.Q<VisualElement>("profile-pip");
 			RefreshProfilePip();
 			// A run ends in the game scene and the menu is built again afterwards, so reading the balance here is enough.
-			root.Q<Label>("currency-value").text = RunStatsFormat.Count(CoinWallet.Balance);
+			m_currencyLabel = root.Q<Label>("currency-value");
+			m_currencyLabel.text = RunStatsFormat.Count(CoinWallet.Balance);
 		}
 
 		private static void FillPips(VisualElement container, int max, int left)

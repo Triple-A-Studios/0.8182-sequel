@@ -155,6 +155,18 @@ namespace Opoint8182.UI
 			NameChanged?.Invoke();
 		}
 
+		/// <summary>
+		/// Forgets what the service last accepted (and the tag), so the next <see cref="SyncToServiceAsync"/> pushes the current name again. For
+		/// when the signed-in player changes: the new player's service name is not the one this device remembers.
+		/// </summary>
+		public static void ForgetSyncState()
+		{
+			PlayerPrefs.DeleteKey(k_SyncedNameKey);
+			PlayerPrefs.DeleteKey(k_TagKey);
+			PlayerPrefs.Save();
+			m_s_tagFetched = false;
+		}
+
 		/// <summary>Forgets the saved name and what the service last accepted, so the next read generates a new one (Editor test menu).</summary>
 		public static void ResetName()
 		{

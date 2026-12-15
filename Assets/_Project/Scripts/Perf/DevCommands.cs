@@ -32,8 +32,8 @@ namespace Opoint8182.Perf
 					PerfOverlay.Close();
 					feedback = "DEV: PERF OVERLAY OFF";
 					return true;
-				case "cloud_on": // Cloud save spike (Pass 1); goes away with the spike panel
-					feedback = CloudSpikeOverlay.Open() ? "DEV: CLOUD SPIKE OPEN" : "DEV: NO CLOUD SPIKE IN THIS SCENE SETUP";
+				case "cloud_on": // account dev panel (Pass 3); goes away with the account UI in Pass 4
+					feedback = AccountDevPanel.Open() ? "DEV: ACCOUNT PANEL OPEN" : "DEV: NO ACCOUNT PANEL IN THIS SCENE SETUP";
 					return true;
 				case "cap_60": return SetCap(60, out feedback);
 				case "cap_61": return SetCap(61, out feedback);

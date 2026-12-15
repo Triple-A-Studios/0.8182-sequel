@@ -91,7 +91,8 @@ namespace Opoint8182.Account
 		/// <summary>
 		/// Drops everything this device remembered about the signed-in player that is not progress: the stored weekly and all-time bests
 		/// (they decide which scores get sent, so a stale one would keep a new account's scores from ever being submitted), the last week's
-		/// results marker, the leaderboard reads (their rows mark the old player as "self") and the server's attempt count and run ticket.
+		/// results marker, the leaderboard reads (their rows mark the old player as "self"), the server's attempt count and run ticket, and what
+		/// the service last accepted as the display name.
 		/// </summary>
 		public static void ClearAccountCaches()
 		{
@@ -103,6 +104,9 @@ namespace Opoint8182.Account
 			if (leaderboard != null) leaderboard.ClearAccountCaches();
 
 			DailyPlay.ClearServerState();
+
+			// The name belongs to the player on the service too: the new player has not been given this device's name yet.
+			UiProfileState.ForgetSyncState();
 		}
 	}
 }
