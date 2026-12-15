@@ -55,6 +55,32 @@ From Unity's documentation and the installed `com.unity.services.authentication`
 | Typing in both fields with the phone keyboard | Phone browser and Android | Text arrives, password masked | Passed. Android: the keyboard did not open at first because the phone's secure keyboard for passwords was on; with it off the keyboard opens and the password is masked. Pass 4's form should expect this (a hint is optional) |
 | Upload the same build twice | itch.io draft | Same player ID, "save copied from ..." | Passed (same player ID) |
 
+## Local save snapshot (Pass 2)
+
+`Scripts/Account/LocalSave.cs` and `SaveSnapshot.cs`. No UI and nothing calls them yet: Pass 3 does.
+
+- **`LocalSave.Export()`** reads the progress on the device into a `SaveSnapshot`; **`Import(snapshot)`** replaces it (never merges: the player picks one save); **`ClearProgress()`** returns the device to a new player; **`ClearAccountCaches()`** drops what was remembered for the previous player. `Import` and `ClearProgress` both call it, because both end with a different player on the device.
+- **What a snapshot holds:** `version`, the lifetime stats (`StatsTotals`, which includes the lifetime coin total), `coinBalance`, the earned badges (`BadgeEntry`: id, tiers, whether a hidden one was opened), the picked badges (`hasPickedBadges` false while the set is still derived), `displayName` and `equippedPlane` (the id the player chose, empty for the catalog default). Settings and practice time are not in it.
+- **Each store owns its own keys.** `PlayerStats`, `CoinWallet`, `BadgeService`, `BadgePicks`, `UiProfileState` and `PlaneSelection` each got a capture and restore (or `Restore*`) method; `LocalSave` never writes a pref of its own except removing the last-week marker.
+- **Format and versions:** JSON through `JsonUtility`, so fields are public and a field added later reads as its default from an older save. `LocalSave.FORMAT_VERSION` (now 1) is raised only for a change an older build could not read. `Import` refuses a newer version (`ImportResult.TooNew`) and an empty, missing or version-less one (`Invalid`), and changes nothing in either case.
+- **Clean-up on import:** negative numbers and a NaN become 0, unknown badge ids are dropped, badge tiers are clamped to the badge's tier count, an invalid or too short name is replaced by a generated one, an unknown plane means the default. Importing queues no unlock announcement. A restored name is marked not yet synced, so the next menu visit pushes it to the player's service name.
+- **Distances and times are `double` in the snapshot.** `JsonUtility` writes a `float` with about seven digits, which would nudge the value on every trip; a float widened to a double comes back exactly (checked).
+- **`SaveSnapshot.IsEmpty`:** no run flown, no coins held or earned and no badge. A fresh anonymous player is empty (its generated name and default plane do not count). Pass 3 uses it to skip the pick-a-save screen when one side has nothing.
+- **Account-bound caches cleared by `ClearAccountCaches()`:** the stored weekly and all-time bests and rank (`LeaderboardService.ClearStoredBests`), the last-week results marker (`lb_last_shown_version`), the leaderboard's live and archived board reads and name tag (`LeaderboardService.ClearAccountCaches`; the weekly version info is the same for everyone and stays) and the server's attempt count and run ticket (`DailyPlay.ClearServerState`). Practice time and "don't ask again today" are per device and stay. The `PlayerPrefs` name sync state (`profile.name_synced`, tag) is cleared by the name store itself.
+- **Not covered here:** the Unity player name on the service (set again by the name sync), the run in progress (an account change happens from the menu, never mid-run), and the badge-evaluation `Evaluate()` call (after an import it finds nothing new when the stats match the badges).
+
+### Check
+
+`Tools > Account > Run Local Save Round-Trip Check` (`LocalSaveMenu.RunRoundTripCheck()`, also callable from `unity command eval_file`) builds a known state across all six stores, clears, imports and compares the JSON; then checks a second import replaces rather than merges, that a newer, empty or garbage snapshot is refused with nothing changed, and that odd values are cleaned. It puts the original progress back when it ends (the stored leaderboard bests are not put back; a missing best costs one redundant submit). `Tools > Account > Log Local Save` prints the current snapshot.
+
+| Check | Where | Expect | Result |
+|---|---|---|---|
+| Round trip over all six stores, replace-not-merge, refused and cleaned input | Editor | `[LocalSave] round-trip check: PASS` | Passed (2026-12-15) |
+| A float with no short decimal form (12345.678, 0.1, 987654.3) comes back exactly | Editor | Identical values | Passed |
+| Compiles with no errors or warnings | Editor | 0 / 0 | Passed |
+
 ## For later passes
 
-- `LeaderboardService` keeps local bests that decide whether a score is sent. Clear them when the account changes.
+- Pass 3 calls `LocalSave.ClearAccountCaches()` (or `Import`, `ClearProgress`) whenever the signed-in player changes: create (same player ID, so nothing to clear), sign in to another account, sign out. Create-account keeps the same player, so it needs no clear.
+- Pass 3 deletes the spike panel (`CloudSpikeOverlay`, the `cloud_on` command, `PerfOverlay.PanelRoot` if nothing else uses it).
+- The snapshot has no "changed at" or revision field. Pass 3 decides how to tell "both devices changed" from "one changed" (a revision stored beside the save, or comparing against the last synced snapshot's JSON, which is stable since an export is canonical).

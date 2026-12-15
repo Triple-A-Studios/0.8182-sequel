@@ -53,6 +53,28 @@ namespace Opoint8182
 			}
 		}
 
+		/// <summary>
+		/// The id the player chose, or an empty string when none was chosen (or the saved one is not in the catalog), unlike
+		/// <see cref="EquippedId"/> which falls back to the catalog default. This is what a save snapshot keeps.
+		/// </summary>
+		public static string ChosenId
+		{
+			get
+			{
+				var catalog = Catalog;
+				if (catalog == null) return string.Empty;
+
+				EnsureLoaded();
+				return catalog.TryGet(m_s_equippedId, out _) ? m_s_equippedId : string.Empty;
+			}
+		}
+
+		/// <summary>Puts back a saved choice: an empty or unknown id leaves the catalog default equipped.</summary>
+		public static void Restore(string id)
+		{
+			if (string.IsNullOrEmpty(id) || !Equip(id)) Reset();
+		}
+
 		/// <summary>Equips a plane from the catalog. False (nothing changes) for an unknown id.</summary>
 		public static bool Equip(string id)
 		{

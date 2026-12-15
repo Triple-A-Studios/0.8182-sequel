@@ -361,6 +361,32 @@ namespace Opoint8182.Leaderboard
 		/// </summary>
 		public static int StoredAllTimeBest => PlayerPrefs.GetInt(k_AllTimeBestKey, 0);
 
+		/// <summary>
+		/// Forgets the stored bests and rank (and the old daily board's keys). They belong to the signed-in player and gate which scores are
+		/// sent, so they must go when the player changes: left behind they would stop a new account's scores from ever being submitted.
+		/// </summary>
+		public static void ClearStoredBests()
+		{
+			PlayerPrefs.DeleteKey(k_WeeklyBestKey);
+			PlayerPrefs.DeleteKey(k_WeeklyVersionKey);
+			PlayerPrefs.DeleteKey(k_WeeklyRankKey);
+			PlayerPrefs.DeleteKey(k_AllTimeBestKey);
+			PlayerPrefs.DeleteKey(k_OldRankKey);
+			PlayerPrefs.DeleteKey(k_OldDateKey);
+			PlayerPrefs.Save();
+		}
+
+		/// <summary>
+		/// Drops what this session read for the previous player: the live and archived board reads (their rows mark "self") and the name tag.
+		/// The weekly versions are the same for everyone and stay.
+		/// </summary>
+		public void ClearAccountCaches()
+		{
+			m_topCache.Clear();
+			m_archiveCache.Clear();
+			PlayerNameTag = string.Empty;
+		}
+
 		/// <summary>True when a score can improve the stored best, so a submit is worth a call.</summary>
 		public static bool ShouldSubmit(int score, int storedBest) => score > storedBest;
 

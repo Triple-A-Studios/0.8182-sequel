@@ -137,6 +137,24 @@ namespace Opoint8182.UI
 			}
 		}
 
+		/// <summary>
+		/// Puts back a saved name (a restored save snapshot). A name that is not valid is ignored and a generated one is used. The service
+		/// has not accepted it yet, so the next <see cref="SyncToServiceAsync"/> pushes it. Raises <see cref="NameChanged"/>.
+		/// </summary>
+		public static void RestoreName(string name)
+		{
+			var clean = DisplayNameRules.Sanitize(name ?? string.Empty);
+			if (DisplayNameRules.Check(clean) != NameCheck.Ok) clean = GenerateName();
+
+			m_s_name = clean;
+			PlayerPrefs.SetString(k_NameKey, clean);
+			PlayerPrefs.DeleteKey(k_SyncedNameKey);
+			PlayerPrefs.DeleteKey(k_TagKey);
+			PlayerPrefs.Save();
+			m_s_tagFetched = false;
+			NameChanged?.Invoke();
+		}
+
 		/// <summary>Forgets the saved name and what the service last accepted, so the next read generates a new one (Editor test menu).</summary>
 		public static void ResetName()
 		{

@@ -17,6 +17,15 @@ namespace Opoint8182.Badges
 		}
 	}
 
+	/// <summary>One earned badge in a save snapshot: its id, the tiers earned and, for a hidden badge, whether the player has opened it.</summary>
+	[Serializable]
+	public struct BadgeEntry
+	{
+		public string id;
+		public int tiers;
+		public bool seen;
+	}
+
 	/// <summary>
 	/// The player's badge progress (Player profile & run stats Pass 5): how many tiers of each badge are earned, saved locally in
 	/// <see cref="PlayerPrefs"/> (<c>badge.&lt;id&gt;</c>) like the stats the tiers read. Earning only ever goes up, so a stat reset does not
@@ -141,6 +150,59 @@ namespace Opoint8182.Badges
 		/// <summary>Forgets every earned badge (Editor test menu).</summary>
 		public static void Reset()
 		{
+			ClearEarned();
+			BadgePicks.Reset(); // a pick of badges that are no longer earned means nothing
+		}
+
+		/// <summary>The earned badges in catalog order, for a save snapshot. Badges with no tier are left out.</summary>
+		public static List<BadgeEntry> Capture()
+		{
+			var entries = new List<BadgeEntry>();
+			foreach (var badge in BadgeCatalog.All)
+			{
+				var tiers = EarnedTiers(badge);
+				if (tiers == 0) continue;
+
+				entries.Add(new BadgeEntry
+				{
+					id = badge.Id,
+					tiers = tiers,
+					seen = badge.Hidden && PlayerPrefs.GetInt(k_KeyPrefix + badge.Id + k_SeenSuffix, 0) != 0,
+				});
+			}
+
+			return entries;
+		}
+
+		/// <summary>
+		/// Replaces every earned badge with <paramref name="entries"/>: unknown ids are ignored, tiers are clamped to what the badge has, and
+		/// nothing is announced (no unlock is queued or raised). The picks are not touched, restore them after this.
+		/// </summary>
+		public static void Restore(IEnumerable<BadgeEntry> entries)
+		{
+			ClearEarned();
+
+			if (entries != null)
+			{
+				foreach (var entry in entries)
+				{
+					var badge = BadgeCatalog.Find(entry.id);
+					if (badge == null) continue;
+
+					var tiers = Mathf.Clamp(entry.tiers, 0, badge.TierCount);
+					if (tiers == 0) continue;
+
+					m_S_Earned[badge.Id] = tiers;
+					PlayerPrefs.SetInt(k_KeyPrefix + badge.Id, tiers);
+					if (badge.Hidden && entry.seen) PlayerPrefs.SetInt(k_KeyPrefix + badge.Id + k_SeenSuffix, 1);
+				}
+			}
+
+			PlayerPrefs.Save();
+		}
+
+		private static void ClearEarned()
+		{
 			foreach (var badge in BadgeCatalog.All)
 			{
 				PlayerPrefs.DeleteKey(k_KeyPrefix + badge.Id);
@@ -150,7 +212,6 @@ namespace Opoint8182.Badges
 			PlayerPrefs.Save();
 			m_S_Earned.Clear();
 			m_S_Pending.Clear();
-			BadgePicks.Reset(); // a pick of badges that are no longer earned means nothing
 		}
 
 		private static void Earn(BadgeDefinition badge, List<BadgeUnlock> fresh)

@@ -31,6 +31,15 @@ namespace Opoint8182.Coins
 			Changed?.Invoke();
 		}
 
+		/// <summary>Sets the balance to a saved value (a restored save snapshot; below zero counts as zero) and saves. Raises <see cref="Changed"/>.</summary>
+		public static void Restore(int balance)
+		{
+			m_s_loaded = true;
+			m_s_balance = Mathf.Max(0, balance);
+			Save();
+			Changed?.Invoke();
+		}
+
 		/// <summary>Empties the balance (Editor test menu, and the future "delete my data" path).</summary>
 		public static void Reset()
 		{

@@ -57,6 +57,28 @@ namespace Opoint8182.Stats
 	}
 
 	/// <summary>
+	/// The lifetime stats as plain numbers, the part of a save snapshot that <see cref="PlayerStats"/> owns. The two times and distances are
+	/// <c>double</c> on purpose: <c>JsonUtility</c> writes a <c>float</c> with about seven digits, which would change a stored value a little
+	/// on every trip, while a float widened to a double comes back exactly.
+	/// </summary>
+	[Serializable]
+	public struct StatsTotals
+	{
+		public int highScore;
+		public double distanceMeters;
+		public int buildingsDestroyed;
+		public int bestCombo;
+		public int runsFlown;
+		public int perfectCrashes;
+		public int toughBroken;
+		public int healsUsed;
+		public int bestPerfectStreak;
+		public double longestRunSeconds;
+		public int totalScore;
+		public int coinsCollected;
+	}
+
+	/// <summary>
 	/// The player's lifetime stats (the Profile screen's six tiles), persisted locally in <see cref="PlayerPrefs"/> like
 	/// <see cref="SettingsService"/>: no cloud, soft (clearing storage resets them). Static, so it needs no scene object.
 	/// Values load lazily and are clamped, so a corrupt pref cannot produce a bad state. <see cref="RecordRun"/> is the only
@@ -180,6 +202,50 @@ namespace Opoint8182.Stats
 			Save();
 			Changed?.Invoke();
 		}
+
+		/// <summary>The current stats as plain numbers (for a save snapshot).</summary>
+		public static StatsTotals Capture()
+		{
+			EnsureLoaded();
+			return new StatsTotals
+			{
+				highScore = m_s_highScore,
+				distanceMeters = m_s_distanceMeters,
+				buildingsDestroyed = m_s_buildingsDestroyed,
+				bestCombo = m_s_bestCombo,
+				runsFlown = m_s_runsFlown,
+				perfectCrashes = m_s_perfectCrashes,
+				toughBroken = m_s_toughBroken,
+				healsUsed = m_s_healsUsed,
+				bestPerfectStreak = m_s_bestPerfectStreak,
+				longestRunSeconds = m_s_longestRunSeconds,
+				totalScore = m_s_totalScore,
+				coinsCollected = m_s_coinsCollected,
+			};
+		}
+
+		/// <summary>Replaces every stat with <paramref name="totals"/> (negative or non-finite values become 0) and saves. Raises <see cref="Changed"/>.</summary>
+		public static void Restore(StatsTotals totals)
+		{
+			m_s_loaded = true;
+			m_s_highScore = Mathf.Max(0, totals.highScore);
+			m_s_distanceMeters = NonNegative(totals.distanceMeters);
+			m_s_buildingsDestroyed = Mathf.Max(0, totals.buildingsDestroyed);
+			m_s_bestCombo = Mathf.Max(0, totals.bestCombo);
+			m_s_runsFlown = Mathf.Max(0, totals.runsFlown);
+			m_s_perfectCrashes = Mathf.Max(0, totals.perfectCrashes);
+			m_s_toughBroken = Mathf.Max(0, totals.toughBroken);
+			m_s_healsUsed = Mathf.Max(0, totals.healsUsed);
+			m_s_bestPerfectStreak = Mathf.Max(0, totals.bestPerfectStreak);
+			m_s_longestRunSeconds = NonNegative(totals.longestRunSeconds);
+			m_s_totalScore = Mathf.Max(0, totals.totalScore);
+			m_s_coinsCollected = Mathf.Max(0, totals.coinsCollected);
+
+			Save();
+			Changed?.Invoke();
+		}
+
+		private static float NonNegative(double value) => double.IsFinite(value) && value > 0d ? (float)Math.Min(value, float.MaxValue) : 0f;
 
 		/// <summary>Clears only the lifetime coin total (the Editor coin menu, so a coin reset keeps the other stats).</summary>
 		public static void ResetCoinsCollected()

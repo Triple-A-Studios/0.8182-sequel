@@ -101,6 +101,26 @@ namespace Opoint8182.Badges
 			return kept.Count;
 		}
 
+		/// <summary>The stored pick for a save snapshot: false and no ids while the set is still derived, else true and the picked ids in catalog order.</summary>
+		public static bool Capture(List<string> ids)
+		{
+			ids.Clear();
+			if (!HasPicked) return false;
+
+			foreach (var badge in Current()) ids.Add(badge.Id);
+			return true;
+		}
+
+		/// <summary>
+		/// Puts back a saved pick: <paramref name="hasPicked"/> false leaves the set derived again, true stores <paramref name="ids"/> (with the
+		/// rules of <see cref="Save"/>, so restore the badges first). Raises <see cref="Changed"/>.
+		/// </summary>
+		public static void Restore(bool hasPicked, IEnumerable<string> ids)
+		{
+			if (!hasPicked || ids == null) Reset();
+			else Save(ids);
+		}
+
 		/// <summary>Forgets the stored pick, so the set is derived again (Editor test menu; also called when the badges are reset).</summary>
 		public static void Reset()
 		{

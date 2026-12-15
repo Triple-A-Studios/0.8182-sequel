@@ -320,6 +320,20 @@ namespace Opoint8182.Daily
 			Changed?.Invoke();
 		}
 
+		/// <summary>
+		/// Forgets what the server said about today's attempts and the run ticket: they belong to the signed-in player, so they go when the
+		/// player changes (the next menu visit asks the server again). Practice time and "don't ask again today" stay: they are per device.
+		/// Raises <see cref="Changed"/>.
+		/// </summary>
+		public static void ClearServerState()
+		{
+			m_s_serverUsed = -1;
+			m_s_serverDay = -1;
+			m_s_serverNextResetMs = 0;
+			CurrentTicketId = null;
+			Changed?.Invoke();
+		}
+
 		/// <summary>Drops the in-memory copy so the next read loads from <see cref="PlayerPrefs"/> again (for checks and dev tools).</summary>
 		public static void ReloadFromPrefs()
 		{
