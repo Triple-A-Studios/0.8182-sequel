@@ -1,6 +1,6 @@
 # Accounts and cloud save
 
-Optional username and password sign-in and a cloud save, for Beta's [Cloud save and optional sign-in](../plan.md#milestone-cloud-save-and-optional-sign-in) milestone. The rules are in [design-doc.md](../design-doc.md#accounts-and-cloud-save-decided-2026-12-14-not-built-yet). Nothing player-facing is built yet (the account screens are Pass 4); this file holds the Pass 1 spike results, the local save snapshot (Pass 2) and the account and sync service (Pass 3).
+Optional username and password sign-in and a cloud save, for Beta's [Cloud save and optional sign-in](../plan.md#milestone-cloud-save-and-optional-sign-in) milestone. The rules are in [design-doc.md](../design-doc.md#accounts-and-cloud-save-decided-2026-12-14-not-built-yet). Nothing player-facing is built yet (the account screens are Pass 4); this file holds the Pass 1 spike results, the local save snapshot (Pass 2), the account and sync service (Pass 3) and the account screens (Pass 4).
 
 ## Web saves across uploads
 
@@ -36,10 +36,6 @@ From Unity's documentation and the installed `com.unity.services.authentication`
 - No password reset in the client; only an Admin API call.
 - Deleting an account does not delete its Cloud Save data or board entries.
 - The provider has to be enabled per project (Project Settings > Services > Authentication, or the dashboard).
-
-## Dev panel (until Pass 4)
-
-`Scripts/Account/AccountDevPanel.cs` (the Pass 1 spike panel, rewritten in Pass 3 to sit on the real `AccountService`), development builds only: type `cloud_on` into the Profile name field. It shows the environment, player ID, account, whether this device has synced before, the last sync outcome, a summary of this device's progress (and of both saves while a conflict is pending), the web-save marker and when the save was first written. Buttons: CREATE, SIGN IN, SIGN OUT, SYNC NOW, KEEP DEVICE, KEEP CLOUD, +100 COINS (a progress change, to watch the automatic upload) and CLOSE. The password is masked and never logged. The real account screens (Pass 4) replace it, then it is deleted together with the `cloud_on` command (`PerfOverlay.PanelRoot` stays if anything else uses it).
 
 ## Spike checks (Pass 1)
 
@@ -81,7 +77,7 @@ From Unity's documentation and the installed `com.unity.services.authentication`
 
 ## Account and sync service (Pass 3)
 
-`Scripts/Account/AccountService.cs` (static, no scene object), `SyncPlanner.cs` and `AccountRules.cs`. No UI of its own: Pass 4 puts screens on it.
+`Scripts/Account/AccountService.cs` (static, no scene object), `SyncPlanner.cs` and `AccountRules.cs`. No UI of its own: the Account screens (Pass 4, below) sit on it.
 
 ### State
 
@@ -138,26 +134,55 @@ Not covered by the Editor checks (they need a real account): create, sign in, wr
 
 ### Two-device checks (open, developer, `dev`)
 
-Use the dev panel (`cloud_on`) on two of: Editor, Android development build, web (itch.io draft). "A" and "B" are two devices.
+Use the Account screen (Profile > ACCOUNT) on two of: Editor, Android development build, web (itch.io draft). "A" and "B" are two devices. The Pass 3 dev panel these were first written for is gone.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | A: fly a run or two, then CREATE with a new username and a valid password | `ok, sync Uploaded`; status shows the account and "synced before true" |
-| 2 | B (fresh, empty): SIGN IN with it | `ok, sync Downloaded`; B shows A's name, runs and coins |
-| 3 | B: +100 COINS, wait 5 s | last sync `Uploaded` |
-| 4 | A: SYNC NOW | `Downloaded`, coins match B |
-| 5 | A and B both change (+100 COINS each, with one offline or not synced in between), then sync both | The second one to sync shows a CONFLICT line with both summaries; sync does nothing until KEEP DEVICE or KEEP CLOUD; the pick ends `Uploaded` or `Downloaded` |
-| 6 | C with its own progress: SIGN IN to the account | `Conflict` (both have progress); either pick works |
-| 7 | SIGN IN with a wrong password | `WrongCredentials`; the player ID is the same as before |
-| 8 | CREATE with a username that is taken | `UsernameUnavailable` (note the message in the log: Unity's wording for a taken name is not known yet) |
-| 9 | Offline, fly a run, go online, SYNC NOW | `Uploaded` |
-| 10 | SIGN OUT while offline | `Offline`, nothing cleared |
-| 11 | SIGN OUT online | The progress is uploaded, then the device is empty, a new anonymous player with 3 attempts; SIGN IN again brings it back |
+| 1 | A: fly a run or two, then CREATE with a new username and a valid password | Toast "ACCOUNT CREATED · PROGRESS SAVED"; the Account screen reads SIGNED IN and ALL SAVED |
+| 2 | B (fresh, empty): SIGN IN with it | Toast "SIGNED IN · PROGRESS LOADED"; B shows A's name, runs and coins (menu chips and Profile too) |
+| 3 | B: fly a run, wait about 5 s | A's next SYNC NOW (or menu visit) shows B's progress |
+| 4 | A: SYNC NOW | "NEWER SAVE LOADED", coins match B |
+| 5 | A and B both change (a run each, one offline or not synced in between), then sync both | The second one to sync opens PICK A SAVE with both saves; nothing syncs until a pick |
+| 6 | C with its own progress: SIGN IN to the account | PICK A SAVE (both have progress); either pick works |
+| 7 | SIGN IN with a wrong password | "Wrong username or password."; the player ID is the same as before |
+| 8 | CREATE with a username that is taken | "That username can't be used. Try another one." (note the real message in the log: Unity's wording for a taken name is not known yet) |
+| 9 | Offline, fly a run, go online, SYNC NOW | ALL SAVED |
+| 10 | SIGN OUT while offline | "Can't sign out without a connection..."; nothing cleared |
+| 11 | SIGN OUT online (confirm) | Progress uploaded, then the device is empty, a new anonymous player with 3 attempts; SIGN IN again brings it back |
+
+## Account UI (Pass 4)
+
+`Scripts/UI/Account/` (`AccountScreen`, `PickSaveScreen`), `UI/Account.uxml` + `.uss`, `UI/PickSave.uxml` + `.uss`, the ACCOUNT card in `Profile.uxml`, two popups in `MainMenu.uxml` (`popup-confirm`, `popup-carryover`) and the wiring in `MainMenuController`. Look and layout rules: [ui.md](ui.md#account-and-pick-a-save-cloud-save-pass-4).
+
+- **Decision (2026-12-15): accounts stay open on web and Android.** Gating them behind the paid app was considered and dropped: a save is a few KB, the web is where a save is most fragile (cleared storage, new uploads), and a paid-only backup reads as holding the player's data hostage. The paid app's pull is the carry-over below, not a lock.
+- **Entry points.** Profile > ACCOUNT card (one big button: "Save your progress online" signed out, the username signed in, a coral pip while two saves wait) opens the Account screen. The menu's Profile chip shows its pip for a pending conflict too.
+- **Account screen, signed out.** A CREATE / SIGN IN tab bar, USERNAME and PASSWORD fields (password masked, a SHOW / HIDE button), one submit button. On the right: CREATE shows the rules as a checklist that ticks as the player types (the button stays disabled until they all hold); SIGN IN shows what will happen. The "NO PASSWORD RESET" warning is on both tabs. A hint line on Android ("turn off your phone's secure keyboard for passwords", the Pass 1 finding) and on the web ("Tap a field to bring up the keyboard"). Enter in the username goes to the password, Enter in the password submits. While a phone keyboard is up the whole screen slides so the focused field sits above it (the Profile rename's method).
+- **Account screen, signed in.** The username (private, with a note that it is not the display name), how the save stands (ALL SAVED / SYNCING / OFFLINE · SAVES WHEN YOU'RE BACK / COULDN'T SAVE · TRY SYNC NOW / SAVED GAME NEEDS A NEWER VERSION / TWO SAVES DIFFER · PICK ONE), SYNC NOW (PICK A SAVE while a conflict waits) and SIGN OUT. A side card lists what is saved in the account and what stays on each device. Delete account comes in Pass 5.
+- **Results.** Every call waits at least `NetworkWait.MIN_SECONDS` before showing its answer, with a pulsing button label meanwhile. Success is a toast ("ACCOUNT CREATED · PROGRESS SAVED", "SIGNED IN · PROGRESS LOADED", "SIGNED OUT · PROGRESS IS SAFE IN YOUR ACCOUNT"); a refusal is one line under the button: `AccountScreen.ErrorText` has the wording for each `AccountError` (a taken username and a wrong password are still the assumed `InvalidParameters` mappings of Pass 3; the log line `[Account] create failed: ...` has the service's own text).
+- **Sign out** asks first (`popup-confirm`): the progress is saved to the account, then cleared from the device. It is refused with the reason when offline, while a conflict waits or when the cloud save is from a newer build, and nothing is cleared.
+- **Pick-a-save screen.** Two cards, THIS DEVICE and YOUR ACCOUNT: name, high score, runs flown, buildings down, distance, coins and badges of each, a small MORE RUNS tag on the side with more runs (a hint, not a rule) and a KEEP button under each. A KEEP asks "are you sure" (`popup-confirm`; the other save is replaced for good), then `AccountService.ResolveConflictAsync`. Back leaves the conflict pending and syncing paused (the Profile card and chip keep their pip). The screen opens by itself once per app session after a menu sync finds a conflict, and right after a sign-in that ends in one; it never opens over a screen the player moved to.
+- **Refreshing what was built before a download.** `AccountService.SaveApplied` fires after any download or a pick of the cloud save; the menu then reads the chips (name, coins, pip) again and reopens the Profile, Achievements or Shop screen if it is the visible one. Leaving the Account screen back to the menu also re-reads the chips (after a sign out the coins are the new player's).
+- **"Played before?" (the carry-over).** On a fresh install of the app (not the web build) with no progress and no account, the menu asks once, about a second after it shows: SIGN IN (opens the Account screen on the SIGN IN tab) or NOT NOW. `AccountPrompt` keeps the "asked" flag (`account.carry_asked`, a device pref outside the save); it is set when the question is shown and again at sign out. Nothing else nags the player to sign up.
+- **Share card.** `ProfileScreen.PrepareForShare` hides the ACCOUNT card (it shows the username) and every chevron.
+- **Removed:** `AccountDevPanel`, the `cloud_on` command and `PerfOverlay.PanelRoot`. The Profile's ID line now says "signed in" or "no account" for real (the id itself is still the placeholder).
+
+### Checks (Pass 4, Editor)
+
+| Check | Result |
+|---|---|
+| Compiles with no errors | Passed |
+| Profile with the ACCOUNT card, signed out and signed in (and the pip while a conflict waits) | Looks right (16:10 Game view) |
+| Account screen: CREATE with the rules ticking, SIGN IN tab, signed-in card | Looks right; the rules tick live; the button enables only when every rule holds |
+| SYNC NOW against `dev` (as an anonymous player with the throwaway key `progress_ui_check`, removed afterwards) | Busy, then ALL SAVED |
+| Pick-a-save screen with two sample saves, and the confirm popup | Looks right |
+| "Played before?" popup (shown by hand; the Editor's own progress is not empty) | Looks right |
+| Layout at a 1029 reference-px panel height and an 1800 px panel width (the safe area constrained in the Editor, because a fixed Game view size did not stick) | No overlap or clipping on the form, the signed-in card or the pick screen |
+
+Not checked: create, sign in, wrong password and sign out against a real account (needs credentials), the keyboard slide on a phone, the web build, and the carry-over prompt on a really fresh install. They are the developer's two-device checks above plus: type in the form on Android and on the web, and install the app fresh.
 
 ## For later passes
 
-- **Pass 4:** the account card and forms (rules from `AccountRules`, the "cannot be reset" warning, a hint that Android's secure keyboard can hide the keyboard for the password field), the pick-a-save screen over `PendingConflict`, and refreshing the open screens when a save arrives (only the main menu refreshes its name, coins and pip today; the rest read the stores when built). Then delete `AccountDevPanel` and the `cloud_on` command. Map real service messages for a taken username and a wrong password to the error kinds (both come back as `InvalidParameters` today and are assumed).
-- **Pass 5:** delete account.
+- **Pass 5:** delete account (the Account screen has room for the button under SIGN OUT, behind its own confirm) and the privacy policy link.
 - **Pass 6:** `production` must let a player write their own cloud save; check a minified WebGL build; compare JSON from WebGL, Android and the Editor for the same progress (the sync compares strings, so a platform that formats a number differently would show a conflict for identical progress).
 - A sync costs a read before every write. If Cloud Save quotas matter, write directly with the lock held from the last sync and read only after a refusal.
 - Known edge: a sign-in or account request that times out is abandoned and may still finish later.

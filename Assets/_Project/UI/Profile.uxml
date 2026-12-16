@@ -20,6 +20,16 @@
                     <ui:VisualElement name="profile-portrait-slot" class="profile-portrait__slot" picking-mode="Ignore" />
                 </op:LipBox>
 
+                <!-- The way into the Account screen (Cloud save and optional sign-in, Pass 4); left out of the share card. -->
+                <op:LipBox name="profile-account" class="card profile-account">
+                    <ui:VisualElement class="profile-account__text" picking-mode="Ignore">
+                        <ui:Label text="ACCOUNT" class="profile-label" picking-mode="Ignore" />
+                        <ui:Label name="profile-account-state" text="Save your progress online" class="profile-account__state" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="profile-account-pip" class="profile-account__pip" picking-mode="Ignore" />
+                    <ui:VisualElement class="profile-badges__chevron profile-account__chevron" picking-mode="Ignore" />
+                </op:LipBox>
+
                 <op:LipBox class="card profile-name-card">
                     <ui:Label text="DISPLAY NAME" class="profile-label" picking-mode="Ignore" />
                     <ui:VisualElement class="profile-name-field" picking-mode="Ignore">

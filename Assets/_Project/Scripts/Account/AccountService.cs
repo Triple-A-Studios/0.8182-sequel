@@ -152,6 +152,12 @@ namespace Opoint8182.Account
 		/// <summary>Raised when the account, the busy state, a pending conflict or the last sync outcome changed.</summary>
 		public static event Action Changed;
 
+		/// <summary>
+		/// Raised after the cloud save replaced the progress on this device (a download, or the player's pick of the cloud save). Screens that
+		/// were built before it show stale numbers: this is their cue to read the stores again.
+		/// </summary>
+		public static event Action SaveApplied;
+
 		/// <summary>True when this device is signed in to an account (cloud save is on).</summary>
 		public static bool HasAccount => PlayerPrefs.GetInt(k_HasKey, 0) != 0;
 
@@ -199,6 +205,7 @@ namespace Opoint8182.Account
 			LastSyncOutcome = SyncOutcome.Skipped;
 			SaveKey = DEFAULT_SAVE_KEY;
 			Changed = null;
+			SaveApplied = null;
 
 			PlayerStats.Changed += OnProgressChanged;
 			CoinWallet.Changed += OnProgressChanged;
@@ -350,6 +357,9 @@ namespace Opoint8182.Account
 			{
 				StopUploadTimer();
 				m_s_applying = true;
+
+				// The emptied device must not ask "played before?" right after the player chose to sign out.
+				AccountPrompt.MarkAsked();
 				LocalSave.ClearProgress();
 				ForgetAccount();
 
@@ -640,6 +650,7 @@ namespace Opoint8182.Account
 
 			WriteBase(cloud.ToJson());
 			_ = UiProfileState.SyncToServiceAsync();
+			SaveApplied?.Invoke();
 		}
 
 		private static async Task<bool> EnsureSignedInAsync()

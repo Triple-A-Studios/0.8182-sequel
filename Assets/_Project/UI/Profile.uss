@@ -79,6 +79,51 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* ---- Account card: one tappable row (signed out: an invitation, signed in: the username) ---- */
+
+.profile-account { flex-shrink: 0; margin-bottom: 22px; }
+
+.profile-account.card > .lipbox__face {
+    flex-direction: row;
+    align-items: center;
+    min-height: 104px;
+    padding: 14px 30px;
+}
+
+.profile-account__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.profile-account__state {
+    margin-top: -2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -unity-font-definition: url("../Art/Fonts/Baloo2-ExtraBold.ttf");
+    font-size: 38px;
+    color: var(--ink);
+}
+
+/* The chevron class of the badges header is reused: it carries margin-left: auto, which a flex row honours. */
+.profile-account__chevron { flex-shrink: 0; }
+
+/* Two saves wait for a pick: a coral pip next to the chevron. */
+.profile-account__pip {
+    display: none;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    margin-left: 16px;
+    margin-right: 30px;
+    border-radius: 13px;
+    border-width: 4px;
+    border-color: var(--ink);
+    background-color: var(--coral);
+}
+
+.profile-account__pip.is-on { display: flex; }
+
 /* ---- Display name card ---- */
 
 .profile-name-card { flex-shrink: 0; margin-bottom: 12px; }

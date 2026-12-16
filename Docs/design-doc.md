@@ -164,6 +164,7 @@ If monetization is added later (before full launch), current thinking — **not 
 - **Two saves:** when signing in, or when two devices both changed since the last sync, both are shown and the player picks one; the other is discarded. If only one side changed, it wins without asking.
 - **Sign out:** uploads first (refused while offline), then clears local progress and starts a fresh anonymous player, who gets 3 new daily attempts. Accepted: clearing browser data already does this.
 - **Coins:** the cloud save stores what the game reports. Coins buy only cosmetics and never touch the boards; revisit in the Shop milestone.
+- **Open on web and Android (decided 2026-12-15):** anyone can create an account on either build. Making accounts a paid-app feature was considered and dropped: a save is a few KB, the web is where a save is most fragile, and a paid-only backup would read as holding the player's data hostage. The paid app's pull is the carry-over instead: on a fresh install of the app (never on the web) the menu asks once, "played before?", and signing in brings the progress over. Whether coins carried from the web count in full once the shop exists is left to the Shop milestone.
 - **Delete account:** in the game, removing the save data and board entries as well as the sign-in, with a privacy policy published before any public release.
 
 ## 12. Success Criteria & Definition of Done — ✅ Resolved

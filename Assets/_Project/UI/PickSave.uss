@@ -1,0 +1,102 @@
+/* Pick-a-save screen (Cloud save and optional sign-in, Pass 4). Cards, header and the card title come from Theme/Theme.uss. Flow layout
+   inside the menu's safe-area padding. */
+
+.pick-screen {
+    flex-grow: 1;
+    padding: 16px 24px 24px 24px;
+}
+
+.pick-intro {
+    flex-shrink: 0;
+    margin-top: 6px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 30px;
+    color: var(--ink-70);
+}
+
+.pick-columns {
+    flex-direction: row;
+    flex-grow: 1;
+    margin-top: 18px;
+}
+
+.pick-card {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    margin-left: 36px;
+    margin-bottom: 14px;
+}
+
+.pick-card--first { margin-left: 0; }
+
+.pick-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.pick-title { margin-bottom: 0; }
+
+/* The side with more runs flown gets a small amber tag: a hint, not a rule. */
+.pick-tag {
+    padding: 4px 18px;
+    border-radius: 14px;
+    background-color: var(--amber);
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--ink-dark);
+}
+
+.pick-rows {
+    flex-grow: 1;
+    flex-shrink: 0;
+    margin-top: 16px;
+}
+
+.pick-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 62px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(246, 239, 226, 0.12);
+}
+
+.pick-row__label {
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--ink-55);
+}
+
+.pick-row__value {
+    flex-shrink: 1;
+    margin-left: 20px;
+    margin-top: -14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -unity-font-definition: url("../Art/Fonts/Baloo2-ExtraBold.ttf");
+    font-size: 40px;
+    color: var(--ink);
+}
+
+.pick-keep {
+    flex-shrink: 0;
+    height: 112px;
+    margin-top: 18px;
+}
+
+.pick-message {
+    flex-shrink: 0;
+    min-height: 36px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 28px;
+    color: var(--danger-text);
+}

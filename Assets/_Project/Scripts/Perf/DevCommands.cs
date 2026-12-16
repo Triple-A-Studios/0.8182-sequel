@@ -1,4 +1,3 @@
-using Opoint8182.Account;
 using Opoint8182.Common;
 using UnityEngine;
 
@@ -31,9 +30,6 @@ namespace Opoint8182.Perf
 				case "perf_off":
 					PerfOverlay.Close();
 					feedback = "DEV: PERF OVERLAY OFF";
-					return true;
-				case "cloud_on": // account dev panel (Pass 3); goes away with the account UI in Pass 4
-					feedback = AccountDevPanel.Open() ? "DEV: ACCOUNT PANEL OPEN" : "DEV: NO ACCOUNT PANEL IN THIS SCENE SETUP";
 					return true;
 				case "cap_60": return SetCap(60, out feedback);
 				case "cap_61": return SetCap(61, out feedback);

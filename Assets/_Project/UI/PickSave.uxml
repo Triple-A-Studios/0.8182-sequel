@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:op="Opoint8182.UI">
+    <Style src="PickSave.uss" />
+    <!-- Pick-a-save screen (Cloud save and optional sign-in, Pass 4). Instanced into MainMenu.uxml as a ScreenRouter screen; logic in
+         PickSaveScreen.cs. Two cards, built from the two snapshots of AccountService.PendingConflict; the rows are added in code. -->
+    <ui:VisualElement name="picksave-root" class="pick-screen" picking-mode="Ignore">
+
+        <ui:VisualElement class="screen-header" picking-mode="Ignore">
+            <op:LipButton name="pick-back" class="screen-header__back" text="&#8249;" />
+            <ui:Label text="PICK A SAVE" class="screen-title screen-title--tilt" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:Label text="This device and your account both hold progress. Keep one: the other is replaced for good." class="pick-intro" picking-mode="Ignore" />
+
+        <ui:VisualElement class="pick-columns" picking-mode="Ignore">
+
+            <op:LipBox name="pick-local" class="card pick-card pick-card--first">
+                <ui:VisualElement class="pick-head" picking-mode="Ignore">
+                    <ui:Label text="THIS DEVICE" class="card__title pick-title" picking-mode="Ignore" />
+                    <ui:Label name="pick-local-tag" text="MORE RUNS" class="pick-tag" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pick-local-rows" class="pick-rows" picking-mode="Ignore" />
+                <op:LipButton name="pick-local-keep" text="KEEP THIS DEVICE" variant="Primary" class="pick-keep" />
+            </op:LipBox>
+
+            <op:LipBox name="pick-cloud" class="card pick-card">
+                <ui:VisualElement class="pick-head" picking-mode="Ignore">
+                    <ui:Label text="YOUR ACCOUNT" class="card__title pick-title" picking-mode="Ignore" />
+                    <ui:Label name="pick-cloud-tag" text="MORE RUNS" class="pick-tag" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pick-cloud-rows" class="pick-rows" picking-mode="Ignore" />
+                <op:LipButton name="pick-cloud-keep" text="KEEP ACCOUNT SAVE" variant="Primary" class="pick-keep" />
+            </op:LipBox>
+
+        </ui:VisualElement>
+
+        <ui:Label name="pick-message" text="" class="pick-message" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -344,6 +344,7 @@
 
 .menu-popup-attempt { width: 1020px; }
 .menu-popup-quit { width: 900px; }
+.menu-popup-confirm { width: 1020px; }
 
 /* Badge popup (Player profile & run stats Pass 5): the badge's tiers, what is done and what is next. */
 .menu-popup-badge { width: 1060px; }

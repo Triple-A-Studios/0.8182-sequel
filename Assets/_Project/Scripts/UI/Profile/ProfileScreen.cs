@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Opoint8182.Account;
 using Opoint8182.Badges;
 using Opoint8182.Coins;
 using Opoint8182.Stats;
@@ -47,6 +48,9 @@ namespace Opoint8182.UI
 		private IVisualElementScheduledItem m_glowPulse;
 		private bool m_glowOn;
 		private readonly VisualElement m_nameField;
+		private readonly VisualElement m_accountCard;
+		private readonly Label m_accountState;
+		private readonly VisualElement m_accountPip;
 		private IVisualElementScheduledItem m_keyboardPoll;
 		private PlanePortraitRig m_portrait;
 		private float m_keyboardShift;
@@ -67,6 +71,9 @@ namespace Opoint8182.UI
 
 		/// <summary>SHARE was tapped: the owner shares a render of this screen.</summary>
 		public event Action ShareRequested;
+
+		/// <summary>The ACCOUNT card was tapped: the owner opens the Account screen.</summary>
+		public event Action AccountRequested;
 
 		public bool IsEditing => m_editing;
 
@@ -92,6 +99,9 @@ namespace Opoint8182.UI
 			m_badgeHeader = root.Q<VisualElement>("profile-badges-header");
 			m_badgeRow = root.Q<VisualElement>("profile-badge-row");
 			m_nameField = root.Q<VisualElement>(className: "profile-name-field");
+			m_accountCard = root.Q<VisualElement>("profile-account");
+			m_accountState = root.Q<Label>("profile-account-state");
+			m_accountPip = root.Q<VisualElement>("profile-account-pip");
 
 			m_nameInput.maxLength = UiProfileState.MAX_NAME_LENGTH;
 
@@ -108,6 +118,10 @@ namespace Opoint8182.UI
 			// The whole header row is the way into the Achievements screen.
 			m_badgeHeader.AddManipulator(new PressedClassManipulator());
 			m_badgeHeader.RegisterCallback<ClickEvent>(_ => AchievementsRequested?.Invoke());
+
+			// The ACCOUNT card is one big button.
+			m_accountCard.AddManipulator(new PressedClassManipulator());
+			m_accountCard.RegisterCallback<ClickEvent>(_ => AccountRequested?.Invoke());
 
 			// Trickle so Enter is seen before the text field's own handling of the key.
 			m_nameInput.RegisterCallback<KeyDownEvent>(OnNameKeyDown, TrickleDown.TrickleDown);
@@ -142,7 +156,10 @@ namespace Opoint8182.UI
 			SetDisplay(m_root.Q<VisualElement>("profile-back"), false);
 			SetDisplay(m_root.Q<VisualElement>("profile-share"), false);
 			SetDisplay(m_editButton, false);
-			SetDisplay(m_root.Q<VisualElement>(className: "profile-badges__chevron"), false);
+
+			// The account is private (its username would show), and the account card is a button.
+			SetDisplay(m_accountCard, false);
+			foreach (var chevron in m_root.Query<VisualElement>(className: "profile-badges__chevron").ToList()) SetDisplay(chevron, false);
 			foreach (var pip in m_root.Query<VisualElement>(className: "badge__new").ToList()) SetDisplay(pip, false);
 		}
 
@@ -167,6 +184,15 @@ namespace Opoint8182.UI
 			PlayerNameText.Apply(m_nameLabel, UiProfileState.DisplayName, UiProfileState.NameTag);
 			BindLifetimeStats();
 			foreach (var name in m_S_StatValueNames) FitStatValue(m_root.Q<Label>(name));
+			RefreshAccount();
+		}
+
+		// Signed out the card invites; signed in it shows the username (private: the share card leaves it out) and a pip while two saves wait.
+		private void RefreshAccount()
+		{
+			m_accountState.text = AccountService.HasAccount ? AccountService.Username : "Save your progress online";
+			m_accountPip.EnableInClassList("is-on", AccountService.PendingConflict != null);
+			if (!m_editing) m_idLabel.text = ProfilePlaceholderData.IdLine;
 		}
 
 		/// <summary>Leaves edit mode without saving. False when nothing was being edited (so Escape can go back instead).</summary>
@@ -265,7 +291,7 @@ namespace Opoint8182.UI
 			SetDisplay(m_nameInput, editing);
 			SetDisplay(m_diceButton, editing);
 			SetDisplay(m_confirmButton, editing);
-			m_idLabel.text = editing ? EditHint() : ProfilePlaceholderData.ID_LINE;
+			m_idLabel.text = editing ? EditHint() : ProfilePlaceholderData.IdLine;
 
 			if (editing)
 			{
@@ -315,7 +341,7 @@ namespace Opoint8182.UI
 
 		private void BindStats()
 		{
-			SetText("profile-id", ProfilePlaceholderData.ID_LINE);
+			SetText("profile-id", ProfilePlaceholderData.IdLine);
 			BindLifetimeStats();
 			BindEquippedPlane();
 			SetText("profile-fx", k_CrashFxName);

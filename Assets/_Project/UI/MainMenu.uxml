@@ -7,6 +7,8 @@
     <Template name="ShopScreen" src="Shop.uxml" />
     <Template name="CreditsScreen" src="Credits.uxml" />
     <Template name="AchievementsScreen" src="Achievements.uxml" />
+    <Template name="AccountScreen" src="Account.uxml" />
+    <Template name="PickSaveScreen" src="PickSave.uxml" />
     <ui:VisualElement name="root" class="theme menu-root">
         <ui:VisualElement class="screen-bg" picking-mode="Ignore" />
         <ui:VisualElement class="screen-stripes" picking-mode="Ignore" />
@@ -97,6 +99,8 @@
             <ui:Instance template="ShopScreen" name="screen-shop" class="screen-instance" />
             <ui:Instance template="CreditsScreen" name="screen-credits" class="screen-instance" />
             <ui:Instance template="AchievementsScreen" name="screen-achievements" class="screen-instance" />
+            <ui:Instance template="AccountScreen" name="screen-account" class="screen-instance" />
+            <ui:Instance template="PickSaveScreen" name="screen-picksave" class="screen-instance" />
 
         </ui:VisualElement>
 
@@ -136,6 +140,26 @@
                 <ui:Label name="badge-popup-total" text="Total: 1,234 buildings flattened" class="badge-total" />
                 <ui:VisualElement class="popup__actions menu-attempt-actions">
                     <op:LipButton name="badge-popup-close" text="CLOSE" variant="Secondary" class="menu-popup-secondary" />
+                </ui:VisualElement>
+            </op:LipBox>
+
+            <!-- One confirm for the account's destructive steps (sign out, pick a save): title, body and the yes button's words are set in code. -->
+            <op:LipBox name="popup-confirm" class="popup menu-popup-confirm">
+                <ui:Label name="confirm-title" text="SIGN OUT?" class="popup__title" />
+                <ui:Label name="confirm-body" text="" class="popup__body" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions">
+                    <op:LipButton name="confirm-yes" text="SIGN OUT" variant="Danger" class="menu-popup-primary" />
+                    <op:LipButton name="confirm-no" text="CANCEL" variant="Secondary" class="menu-popup-secondary" />
+                </ui:VisualElement>
+            </op:LipBox>
+
+            <!-- The one-time "played before?" question on a fresh install of the app (AccountPrompt). -->
+            <op:LipBox name="popup-carryover" class="popup menu-popup-confirm">
+                <ui:Label text="PLAYED BEFORE?" class="popup__title" />
+                <ui:Label text="Sign in to bring your progress from the web or another device. You can also do it later from Profile." class="popup__body" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions">
+                    <op:LipButton name="carryover-yes" text="SIGN IN" variant="Primary" class="menu-popup-primary" />
+                    <op:LipButton name="carryover-no" text="NOT NOW" variant="Secondary" class="menu-popup-secondary" />
                 </ui:VisualElement>
             </op:LipBox>
 

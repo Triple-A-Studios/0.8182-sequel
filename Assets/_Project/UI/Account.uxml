@@ -1,0 +1,114 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:op="Opoint8182.UI">
+    <Style src="Account.uss" />
+    <!-- Account screen (Cloud save and optional sign-in, Pass 4). Instanced into MainMenu.uxml as a ScreenRouter screen; logic in
+         AccountScreen.cs. Signed out: the create / sign-in form on the left, the rules on the right. Signed in: the account card on the left,
+         what is saved on the right. -->
+    <ui:VisualElement name="account-root" class="account-screen" picking-mode="Ignore">
+
+        <ui:VisualElement class="screen-header" picking-mode="Ignore">
+            <op:LipButton name="account-back" class="screen-header__back" text="&#8249;" />
+            <ui:Label text="ACCOUNT" class="screen-title screen-title--tilt" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="account-columns" picking-mode="Ignore">
+
+            <ui:VisualElement class="account-main" picking-mode="Ignore">
+
+                <!-- Signed out -->
+                <op:LipBox name="account-form" class="card account-card">
+                    <op:TabBar name="account-tabs" choices="CREATE,SIGN IN" class="account-tabs" />
+
+                    <ui:Label text="USERNAME" class="account-field-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="account-field" picking-mode="Ignore">
+                        <ui:TextField name="account-username" class="account-input" />
+                    </ui:VisualElement>
+
+                    <ui:Label text="PASSWORD" class="account-field-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="account-field" picking-mode="Ignore">
+                        <ui:TextField name="account-password" class="account-input" />
+                        <op:LipButton name="account-show" text="SHOW" variant="Secondary" lip-size="Small" class="account-show" />
+                    </ui:VisualElement>
+
+                    <op:LipButton name="account-submit" text="CREATE ACCOUNT" variant="Primary" class="account-submit" />
+                    <ui:Label name="account-message" text="" class="account-message" picking-mode="Ignore" />
+                </op:LipBox>
+
+                <!-- Signed in -->
+                <op:LipBox name="account-signed" class="card account-card">
+                    <ui:Label text="SIGNED IN" class="card__title" picking-mode="Ignore" />
+                    <ui:Label name="account-user" text="pilot_name" class="account-user" picking-mode="Ignore" />
+                    <ui:Label text="Your username is private: only you see it, and it is not your display name." class="account-note" picking-mode="Ignore" />
+                    <ui:VisualElement class="account-sync-row" picking-mode="Ignore">
+                        <ui:VisualElement name="account-sync-dot" class="account-dot" picking-mode="Ignore" />
+                        <ui:Label name="account-sync-text" text="ALL SAVED" class="account-sync-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="account-actions" picking-mode="Ignore">
+                        <op:LipButton name="account-pick" text="PICK A SAVE" variant="Primary" class="account-action account-action--first" />
+                        <op:LipButton name="account-sync" text="SYNC NOW" variant="Secondary" class="account-action account-action--first" />
+                        <op:LipButton name="account-signout" text="SIGN OUT" variant="Danger" class="account-action" />
+                    </ui:VisualElement>
+                    <ui:Label name="account-signed-message" text="" class="account-message" picking-mode="Ignore" />
+                </op:LipBox>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="account-side" picking-mode="Ignore">
+
+                <!-- Create: the rules, ticked off as the player types -->
+                <op:LipBox name="account-rules" class="card account-card">
+                    <ui:Label text="USERNAME" class="card__title" picking-mode="Ignore" />
+                    <ui:VisualElement name="rule-user" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="3-20 letters, numbers or . - _ @" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label text="PASSWORD" class="card__title account-title-gap" picking-mode="Ignore" />
+                    <ui:VisualElement name="rule-length" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="8-30 characters" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rule-lower" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="A lowercase letter" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rule-upper" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="An uppercase letter" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rule-digit" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="A number" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rule-symbol" class="account-rule" picking-mode="Ignore">
+                        <ui:VisualElement class="account-rule__dot" picking-mode="Ignore" />
+                        <ui:Label text="A symbol, like ! # ? or %" class="account-rule__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </op:LipBox>
+
+                <!-- Sign in: what happens -->
+                <op:LipBox name="account-signin-note" class="card account-card">
+                    <ui:Label text="WELCOME BACK" class="card__title" picking-mode="Ignore" />
+                    <ui:Label text="Use the username and password you made. Your progress comes down from your account. If this device already has progress, you pick which save to keep." class="account-body" picking-mode="Ignore" />
+                </op:LipBox>
+
+                <!-- No reset: said on both tabs -->
+                <ui:VisualElement name="account-warning" class="account-warning" picking-mode="Ignore">
+                    <ui:Label text="NO PASSWORD RESET" class="account-warning__title" picking-mode="Ignore" />
+                    <ui:Label text="If you forget it, nobody can get this account back. Keep it somewhere safe." class="account-warning__text" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:Label name="account-keyboard-hint" text="" class="field-hint account-keyboard-hint" picking-mode="Ignore" />
+
+                <!-- Signed in: what travels with the account -->
+                <op:LipBox name="account-saved" class="card account-card">
+                    <ui:Label text="SAVED IN YOUR ACCOUNT" class="card__title" picking-mode="Ignore" />
+                    <ui:Label text="Stats and high score" class="account-list" picking-mode="Ignore" />
+                    <ui:Label text="Badges and your picks" class="account-list" picking-mode="Ignore" />
+                    <ui:Label text="Coins" class="account-list" picking-mode="Ignore" />
+                    <ui:Label text="Display name and plane" class="account-list" picking-mode="Ignore" />
+                    <ui:Label text="STAYS ON EACH DEVICE" class="card__title account-title-gap" picking-mode="Ignore" />
+                    <ui:Label text="Settings and practice time" class="account-list" picking-mode="Ignore" />
+                </op:LipBox>
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

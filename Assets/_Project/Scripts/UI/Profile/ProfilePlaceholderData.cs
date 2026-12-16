@@ -9,6 +9,7 @@ namespace Opoint8182.UI
 	/// </summary>
 	public static class ProfilePlaceholderData
 	{
-		public const string ID_LINE = "ID #2VULYCQUJ · no account";
+		/// <summary>The placeholder id, then whether this device has an account (that part is real since Cloud save and optional sign-in Pass 4).</summary>
+		public static string IdLine => "ID #2VULYCQUJ · " + (Opoint8182.Account.AccountService.HasAccount ? "signed in" : "no account");
 	}
 }

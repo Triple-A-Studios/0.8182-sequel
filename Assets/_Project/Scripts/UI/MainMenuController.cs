@@ -41,14 +41,20 @@ namespace Opoint8182.UI
 		private const string k_ShopScreenId = "shop";
 		private const string k_CreditsScreenId = "credits";
 		private const string k_AchievementsScreenId = "achievements";
+		private const string k_AccountScreenId = "account";
+		private const string k_PickSaveScreenId = "picksave";
 		private const string k_ComingSoonMessage = "COMING SOON";
+		private const long k_CarryOverDelayMs = 900;
 
 		// The screens that show the 3D stage behind them; any other screen keeps the flat backdrop.
 		private static readonly HashSet<string> m_S_StageScreenIds = new()
 		{
 			k_MenuScreenId, k_SettingsScreenId, k_LeaderboardScreenId, k_ProfileScreenId, k_ShopScreenId, k_CreditsScreenId,
-			k_AchievementsScreenId,
+			k_AchievementsScreenId, k_AccountScreenId, k_PickSaveScreenId,
 		};
+
+		// A pending conflict opens the pick-a-save screen by itself once per app session; after that the Profile's pip says it is waiting.
+		private static bool m_s_pickShownThisSession;
 
 		// The counters can roll over at UTC midnight while the menu is open: reading them applies the new day, and this
 		// refresh makes sure something reads them now and then.
@@ -80,6 +86,11 @@ namespace Opoint8182.UI
 		private ShopScreen m_shopScreen;
 		private CreditsScreen m_creditsScreen;
 		private AchievementsScreen m_achievementsScreen;
+		private AccountScreen m_accountScreen;
+		private PickSaveScreen m_pickSaveScreen;
+		private VisualElement m_popupConfirm;
+		private VisualElement m_popupCarryOver;
+		private System.Action m_confirmAction;
 		private Label m_profileNameLabel;
 
 		private VisualElement m_statusCompetitive;
@@ -131,11 +142,15 @@ namespace Opoint8182.UI
 		{
 			m_panelRenderer.RegisterUIReloadCallback(OnUIReload);
 			DailyPlay.Changed += OnDailyChanged;
+			AccountService.SaveApplied += OnSaveApplied;
+			AccountService.Changed += OnAccountChanged;
 		}
 
 		private void OnDisable()
 		{
 			DailyPlay.Changed -= OnDailyChanged;
+			AccountService.SaveApplied -= OnSaveApplied;
+			AccountService.Changed -= OnAccountChanged;
 			m_panelRenderer.UnregisterUIReloadCallback(OnUIReload);
 
 			// A skipped takeoff unloads the menu mid-slide: a tween must not write to an element of a dead panel.
@@ -145,6 +160,10 @@ namespace Opoint8182.UI
 			m_leaderboardScreen?.Close();
 			m_profileScreen?.Close();
 			m_achievementsScreen?.Close();
+			m_accountScreen?.Close();
+			m_accountScreen = null;
+			m_pickSaveScreen = null;
+			m_confirmAction = null;
 			m_router = null;
 			m_settingsScreen = null;
 			m_leaderboardScreen = null;
@@ -197,6 +216,8 @@ namespace Opoint8182.UI
 			m_router.Register(k_ShopScreenId, root.Q<VisualElement>("screen-shop"));
 			m_router.Register(k_CreditsScreenId, root.Q<VisualElement>("screen-credits"));
 			m_router.Register(k_AchievementsScreenId, root.Q<VisualElement>("screen-achievements"));
+			m_router.Register(k_AccountScreenId, root.Q<VisualElement>("screen-account"));
+			m_router.Register(k_PickSaveScreenId, root.Q<VisualElement>("screen-picksave"));
 			m_router.SetRoot(k_MenuScreenId);
 
 			m_settingsScreen = new SettingsScreen(root.Q<VisualElement>("screen-settings"));
@@ -212,6 +233,20 @@ namespace Opoint8182.UI
 			m_profileScreen.ShareRequested += OnProfileShare;
 			m_profileScreen.BadgeRequested += OnBadgeRequested;
 			m_profileScreen.AchievementsRequested += () => m_router.Show(k_AchievementsScreenId);
+			m_profileScreen.AccountRequested += () => m_router.Show(k_AccountScreenId);
+
+			m_accountScreen = new AccountScreen(root.Q<VisualElement>("screen-account"));
+			m_accountScreen.BackRequested += () => m_router.Back();
+			m_accountScreen.PickSaveRequested += () => m_router.Show(k_PickSaveScreenId);
+			m_accountScreen.SignOutRequested += OnSignOutRequested;
+			m_accountScreen.MessageRequested += message => m_toast.Show(message);
+
+			m_pickSaveScreen = new PickSaveScreen(root.Q<VisualElement>("screen-picksave"));
+			m_pickSaveScreen.BackRequested += () => m_router.Back();
+			m_pickSaveScreen.KeepRequested += OnKeepRequested;
+			m_pickSaveScreen.MessageRequested += message => m_toast.Show(message);
+			// Leaving from inside the screen's own Open (nothing left to pick) must wait for the router to finish showing it.
+			m_pickSaveScreen.Resolved += () => root.schedule.Execute(() => { if (m_router != null && m_router.CurrentScreenId == k_PickSaveScreenId) m_router.Back(); });
 
 			m_achievementsScreen = new AchievementsScreen(root.Q<VisualElement>("screen-achievements"));
 			m_achievementsScreen.BackRequested += () => m_router.Back();
@@ -256,6 +291,11 @@ namespace Opoint8182.UI
 			m_popupBadge.style.display = DisplayStyle.None;
 			m_badgePopup = new BadgePopup(m_popupBadge);
 
+			m_popupConfirm = root.Q<VisualElement>("popup-confirm");
+			m_popupConfirm.style.display = DisplayStyle.None;
+			m_popupCarryOver = root.Q<VisualElement>("popup-carryover");
+			m_popupCarryOver.style.display = DisplayStyle.None;
+
 			m_toast = new UiToast(root.Q<VisualElement>("root"));
 
 			PopulateStaticData(root);
@@ -276,6 +316,7 @@ namespace Opoint8182.UI
 
 			// With an account, bring this device and the cloud save together (at most every two minutes); a save from another device shows at once.
 			SyncAccount();
+			ScheduleCarryOverPrompt(root);
 
 			// Game Over's LEADERBOARD / rank chip: land on the leaderboard screen, with the menu one back press behind it.
 			if (OpenLeaderboardOnLoad)
@@ -289,13 +330,97 @@ namespace Opoint8182.UI
 
 		private async void SyncAccount()
 		{
+			var root = m_loadedRoot;
 			var outcome = await AccountService.SyncIfStaleAsync();
-			if (outcome != SyncOutcome.Downloaded || m_profileNameLabel == null || m_profileNameLabel.panel == null) return;
+			if (m_loadedRoot != root || m_router == null) return;
 
-			// The save from the cloud replaced the progress after this screen was built: show the new name, coins and badge pip.
+			// A download is shown by OnSaveApplied. Two saves that differ open the pick screen once per session, from the menu only (never
+			// over a screen the player went to meanwhile); after that the Profile's pip and the Account card say it is waiting.
+			if (outcome == SyncOutcome.Conflict && !m_s_pickShownThisSession && m_router.CurrentScreenId == k_MenuScreenId && !m_router.HasOpenPopup)
+			{
+				m_s_pickShownThisSession = true;
+				m_router.Show(k_PickSaveScreenId);
+			}
+		}
+
+		// The cloud save replaced the progress after this screen was built: every number the menu keeps is read again.
+		private void OnSaveApplied()
+		{
+			if (m_loadedRoot == null || m_router == null) return;
+
+			RefreshMenuFromStores();
+			switch (m_router.CurrentScreenId)
+			{
+				case k_ProfileScreenId:
+					m_profileScreen.Open();
+					break;
+				case k_AchievementsScreenId:
+					m_achievementsScreen.Open();
+					break;
+				case k_ShopScreenId:
+					m_shopScreen.Open();
+					break;
+			}
+		}
+
+		// The chips on the menu: the name, the coins and the cue on the Profile chip.
+		private void RefreshMenuFromStores()
+		{
+			if (m_profileNameLabel == null || m_profileNameLabel.panel == null) return;
+
 			m_profileNameLabel.text = UiProfileState.DisplayName;
 			m_currencyLabel.text = RunStatsFormat.Count(CoinWallet.Balance);
 			RefreshProfilePip();
+		}
+
+		// A pending conflict turns the Profile chip's pip on and off.
+		private void OnAccountChanged()
+		{
+			if (m_loadedRoot == null || m_router == null) return;
+
+			RefreshProfilePip();
+		}
+
+		// "Played before?" on a fresh install of the app, once, a moment after the menu shows; never over a run starting or another popup.
+		private void ScheduleCarryOverPrompt(VisualElement root)
+		{
+			if (!AccountPrompt.ShouldAsk()) return;
+
+			root.schedule.Execute(() =>
+			{
+				if (m_loadedRoot != root || m_router == null || m_starting || m_takingOff) return;
+				if (m_router.CurrentScreenId != k_MenuScreenId || m_router.HasOpenPopup) return;
+				if (!AccountPrompt.ShouldAsk()) return;
+
+				AccountPrompt.MarkAsked();
+				m_router.ShowPopup(m_popupCarryOver);
+			}).StartingIn(k_CarryOverDelayMs);
+		}
+
+		private void OnSignOutRequested()
+		{
+			ShowConfirm("SIGN OUT?", "Your progress is saved to your account first, then cleared from this device. Sign in again any time to get it back.", "SIGN OUT", () => m_accountScreen.SignOutAsync());
+		}
+
+		private void OnKeepRequested(bool keepCloud)
+		{
+			if (keepCloud)
+			{
+				ShowConfirm("USE YOUR ACCOUNT'S SAVE?", "This device's progress is replaced by the save from your account. It can't be brought back.", "USE ACCOUNT SAVE", () => m_pickSaveScreen.ResolveAsync(true));
+			}
+			else
+			{
+				ShowConfirm("USE THIS DEVICE'S SAVE?", "Your account's save is replaced by this device's progress. It can't be brought back.", "USE THIS DEVICE", () => m_pickSaveScreen.ResolveAsync(false));
+			}
+		}
+
+		private void ShowConfirm(string title, string body, string yes, System.Action action)
+		{
+			m_loadedRoot.Q<Label>("confirm-title").text = title;
+			m_loadedRoot.Q<Label>("confirm-body").text = body;
+			m_loadedRoot.Q<LipButton>("confirm-yes").text = yes;
+			m_confirmAction = action;
+			m_router.ShowPopup(m_popupConfirm);
 		}
 
 		private void PopulateStaticData(VisualElement root)
@@ -373,7 +498,7 @@ namespace Opoint8182.UI
 		// The cue for an earned hidden badge nobody has opened yet; a run's end evaluates the badges before the menu is shown again.
 		private void RefreshProfilePip()
 		{
-			m_profilePip?.EnableInClassList("is-on", BadgeService.HasUnseenHidden());
+			m_profilePip?.EnableInClassList("is-on", BadgeService.HasUnseenHidden() || AccountService.PendingConflict != null);
 		}
 
 		private void OnBadgeRequested(string badgeId)
@@ -398,6 +523,22 @@ namespace Opoint8182.UI
 			root.Q<LipButton>("quit-yes").clicked += QuitGame;
 			root.Q<LipButton>("quit-no").clicked += () => m_router.ClosePopup();
 			root.Q<LipButton>("badge-popup-close").clicked += () => m_router.ClosePopup();
+
+			root.Q<LipButton>("confirm-yes").clicked += () =>
+			{
+				var action = m_confirmAction;
+				m_confirmAction = null;
+				m_router.ClosePopup();
+				action?.Invoke();
+			};
+			root.Q<LipButton>("confirm-no").clicked += () => m_router.ClosePopup();
+			root.Q<LipButton>("carryover-yes").clicked += () =>
+			{
+				m_router.ClosePopup();
+				m_accountScreen.RequestMode(AccountScreen.FormMode.SignIn);
+				m_router.Show(k_AccountScreenId);
+			};
+			root.Q<LipButton>("carryover-no").clicked += () => m_router.ClosePopup();
 
 			WireOverflowRow(root, "overflow-settings", () => m_router.Show(k_SettingsScreenId));
 			WireOverflowRow(root, "overflow-howto", () => ShowComingLater());
@@ -434,13 +575,18 @@ namespace Opoint8182.UI
 			if (screenId == k_AchievementsScreenId) m_achievementsScreen.Open();
 			else m_achievementsScreen.Close();
 
+			if (screenId == k_AccountScreenId) m_accountScreen.Open();
+			else m_accountScreen.Close();
+
+			if (screenId == k_PickSaveScreenId) m_pickSaveScreen.Open();
+
 			// The profile screen may have renamed the player; the chip follows when the menu is shown again. A name the leaderboards
 			// have not accepted yet (renamed offline, or the first launch) is sent now; a no-op once it is.
 			if (screenId == k_MenuScreenId)
 			{
-				m_profileNameLabel.text = UiProfileState.DisplayName;
+				// Also after the Account screen: a sign out cleared the progress, so the coins read again too.
+				RefreshMenuFromStores();
 				_ = UiProfileState.SyncToServiceAsync();
-				RefreshProfilePip();
 			}
 		}
 

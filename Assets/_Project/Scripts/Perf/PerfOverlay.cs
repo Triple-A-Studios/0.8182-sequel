@@ -51,9 +51,6 @@ namespace Opoint8182.Perf
 
 		private static PerfOverlay m_s_instance;
 
-		/// <summary>The dev layer above every screen (null in release builds or without Bootstrap), for other dev panels.</summary>
-		public static VisualElement PanelRoot => m_s_instance != null ? m_s_instance.m_loadedRoot : null;
-
 		private void Awake()
 		{
 			m_panelRenderer = GetComponent<PanelRenderer>();

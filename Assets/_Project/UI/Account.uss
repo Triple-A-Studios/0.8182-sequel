@@ -1,0 +1,253 @@
+/* Account screen (Cloud save and optional sign-in, Pass 4). Cards, header, tabs and hints come from Theme/Theme.uss; this file lays out the two
+   columns, the form fields, the rule list and the signed-in card. Flow layout inside the menu's safe-area padding, like Settings. */
+
+.account-screen {
+    flex-grow: 1;
+    padding: 16px 24px 24px 24px;
+}
+
+.account-columns {
+    flex-direction: row;
+    flex-grow: 1;
+    margin-top: 12px;
+}
+
+.account-main {
+    flex-grow: 3;
+    flex-basis: 0;
+    flex-shrink: 1;
+    margin-right: 36px;
+}
+
+.account-side {
+    flex-grow: 2;
+    flex-basis: 0;
+    flex-shrink: 1;
+}
+
+.account-card {
+    flex-shrink: 0;
+    margin-bottom: 22px;
+}
+
+.account-tabs {
+    align-self: flex-start;
+    flex-shrink: 0;
+    padding: 2px;
+}
+
+.account-tabs .tabbar__tab { padding: 8px 40px; }
+
+/* ---- The form ---- */
+
+.account-field-label {
+    margin-top: 18px;
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--ink-55);
+}
+
+.account-field {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 104px;
+    margin-top: 8px;
+    padding: 8px 12px 8px 24px;
+    border-width: 3px;
+    border-radius: 18px;
+    border-color: rgba(240, 169, 59, 0.5);
+    background-color: var(--panel-inner);
+}
+
+.account-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+
+.account-input .unity-base-text-field__input {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-font-definition: url("../Art/Fonts/Baloo2-ExtraBold.ttf");
+    font-size: 44px;
+    color: var(--ink);
+    -unity-text-align: middle-left;
+}
+
+.account-show {
+    width: 150px;
+    height: 86px;
+    margin-left: 12px;
+    flex-shrink: 0;
+}
+
+.account-show > .lipbox__face { border-radius: 16px; }
+
+.account-show > .lipbox__lip { border-radius: 16px; }
+
+.account-show .lipbox__label {
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 28px;
+}
+
+.account-submit {
+    flex-shrink: 0;
+    height: 118px;
+    margin-top: 26px;
+}
+
+.account-message {
+    flex-shrink: 0;
+    min-height: 40px;
+    margin-top: 14px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 28px;
+    color: var(--ink-70);
+}
+
+.account-message--error { color: var(--danger-text); }
+
+/* ---- Signed in ---- */
+
+.account-user {
+    margin-top: 22px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -unity-font-definition: url("../Art/Fonts/Baloo2-ExtraBold.ttf");
+    font-size: 60px;
+    color: var(--ink);
+}
+
+.account-note {
+    margin-top: 4px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 26px;
+    color: var(--ink-55);
+}
+
+.account-sync-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.account-dot {
+    width: 28px;
+    height: 28px;
+    margin-right: 16px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background-color: var(--green);
+}
+
+.account-dot--wait { background-color: var(--amber); }
+.account-dot--bad { background-color: var(--coral); }
+
+.account-sync-text {
+    flex-shrink: 1;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: var(--ink);
+}
+
+.account-actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-top: 28px;
+}
+
+.account-action {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 112px;
+}
+
+.account-action--first { margin-right: 20px; }
+
+/* ---- Rules (create) and the other side cards ---- */
+
+.account-title-gap { margin-top: 28px; }
+
+.account-rule {
+    flex-direction: row;
+    align-items: center;
+    min-height: 50px;
+    margin-top: 4px;
+}
+
+.account-rule__dot {
+    width: 28px;
+    height: 28px;
+    margin-right: 18px;
+    flex-shrink: 0;
+    border-width: 4px;
+    border-radius: 14px;
+    border-color: var(--ink-35);
+}
+
+.account-rule.is-ok .account-rule__dot {
+    border-color: var(--green);
+    background-color: var(--green);
+}
+
+.account-rule__text {
+    flex-shrink: 1;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 28px;
+    color: var(--ink-70);
+}
+
+.account-rule.is-ok .account-rule__text { color: var(--ink); }
+
+.account-body {
+    margin-top: 22px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 28px;
+    color: var(--ink-70);
+}
+
+.account-list {
+    margin-top: 12px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 28px;
+    color: var(--ink);
+}
+
+.account-warning {
+    flex-shrink: 0;
+    margin-bottom: 14px;
+    padding: 18px 28px 20px 28px;
+    border-width: 4px;
+    border-radius: 22px;
+    border-color: var(--danger-border);
+    background-color: var(--danger-face);
+}
+
+.account-warning__title {
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--danger-text);
+}
+
+.account-warning__text {
+    margin-top: 4px;
+    white-space: normal;
+    -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
+    font-size: 26px;
+    color: var(--ink);
+}
+
+.account-keyboard-hint { margin-top: 0; }
