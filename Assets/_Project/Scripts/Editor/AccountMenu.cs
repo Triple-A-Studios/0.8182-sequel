@@ -83,6 +83,23 @@ namespace Opoint8182.AccountEditor
 			Plan(failures, "cloud save from a newer build", aJson, a, newer.ToJson(), SyncAction.Blocked);
 			Plan(failures, "cloud save from a newer build, no base", null, empty, newer.ToJson(), SyncAction.Blocked);
 
+			// How a refused create or sign in reads to the player (AccountService.Failure, private: reached by reflection).
+			var failure = typeof(AccountService).GetMethod("Failure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+			AccountError Map(Exception e, bool creating) => ((AccountResult)failure.Invoke(null, new object[] { e, creating })).Error;
+			Exception Service(int code) => new Unity.Services.Core.RequestFailedException(code, "check");
+			Expect(failures, Map(Service(Unity.Services.Authentication.AuthenticationErrorCodes.InvalidParameters), false) == AccountError.WrongCredentials, "sign in, InvalidParameters -> wrong credentials");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.Unknown), false) == AccountError.WrongCredentials, "sign in, unmapped service refusal -> wrong credentials");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.InvalidToken), false) == AccountError.WrongCredentials, "sign in, InvalidToken -> wrong credentials");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.TransportError), false) == AccountError.Offline, "sign in, transport error -> offline");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.TooManyRequests), false) == AccountError.TooManyRequests, "sign in, 429 -> too many requests");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.Timeout), false) == AccountError.Failed, "sign in, service timeout -> failed");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.ServiceUnavailable), false) == AccountError.Failed, "sign in, service unavailable -> failed");
+			Expect(failures, Map(Service(Unity.Services.Authentication.AuthenticationErrorCodes.BannedUser), false) == AccountError.Failed, "sign in, banned -> failed");
+			Expect(failures, Map(new TimeoutException("x"), false) == AccountError.Failed, "sign in, our own timeout -> failed");
+			Expect(failures, Map(Service(Unity.Services.Authentication.AuthenticationErrorCodes.InvalidParameters), true) == AccountError.UsernameUnavailable, "create, InvalidParameters -> username unavailable");
+			Expect(failures, Map(Service(Unity.Services.Authentication.AuthenticationErrorCodes.AccountAlreadyLinked), true) == AccountError.UsernameUnavailable, "create, AccountAlreadyLinked -> username unavailable");
+			Expect(failures, Map(Service(Unity.Services.Core.CommonErrorCodes.Unknown), true) == AccountError.Failed, "create, unmapped refusal stays failed");
+
 			// A conflict keeps both sides for the pick screen.
 			var conflict = SyncPlanner.Decide(aJson, b, c.ToJson());
 			Expect(failures, conflict.Local != null && conflict.Cloud != null && conflict.Cloud.coinBalance == 999, "a conflict plan holds both snapshots");

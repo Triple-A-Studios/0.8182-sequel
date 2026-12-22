@@ -690,13 +690,27 @@ namespace Opoint8182.Account
 
 		private static AccountResult Failure(Exception e, bool creating)
 		{
-			Debug.LogWarning(k_LogPrefix + $"{(creating ? "create" : "sign in")} failed: {e.GetType().Name}: {e.Message}");
+			var code = e is RequestFailedException logged ? $" (code {logged.ErrorCode})" : string.Empty;
+			Debug.LogWarning(k_LogPrefix + $"{(creating ? "create" : "sign in")} failed: {e.GetType().Name}{code}: {e.Message}");
 			if (e is RequestFailedException request)
 			{
 				if (request.ErrorCode == CommonErrorCodes.TooManyRequests) return new AccountResult(AccountError.TooManyRequests, detail: e.Message);
 				if (request.ErrorCode == CommonErrorCodes.TransportError) return new AccountResult(AccountError.Offline, detail: e.Message);
-				if (request.ErrorCode == AuthenticationErrorCodes.InvalidParameters || request.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
-					return new AccountResult(creating ? AccountError.UsernameUnavailable : AccountError.WrongCredentials, detail: e.Message);
+				if (request.ErrorCode == CommonErrorCodes.Timeout || request.ErrorCode == CommonErrorCodes.ServiceUnavailable)
+					return new AccountResult(AccountError.Failed, detail: e.Message);
+
+				if (creating)
+				{
+					if (request.ErrorCode == AuthenticationErrorCodes.InvalidParameters || request.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
+						return new AccountResult(AccountError.UsernameUnavailable, detail: e.Message);
+				}
+				else if (request.ErrorCode != AuthenticationErrorCodes.BannedUser)
+				{
+					// The service answered and refused the sign in. Its error code for a wrong username or password is not documented (a
+					// wrong password did not come back as InvalidParameters), and nothing else in a sign in can be wrong with the player's
+					// input, so every answered refusal reads as wrong credentials. A network or service problem was handled above.
+					return new AccountResult(AccountError.WrongCredentials, detail: e.Message);
+				}
 			}
 
 			return new AccountResult(AccountError.Failed, detail: e.Message);
