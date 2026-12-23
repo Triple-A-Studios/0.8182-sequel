@@ -136,6 +136,78 @@ namespace Opoint8182.AccountEditor
 			if (!ok) failures.Add(message);
 		}
 
+		// ---- Delete account check ----
+
+		[MenuItem("Tools/Account/Run Delete Account Check (Play Mode, dev server)")]
+		private static void RunDeleteMenu()
+		{
+			if (!EditorUtility.DisplayDialog("Delete account check", "This permanently deletes the Editor's anonymous test player on the dev server (its cloud data and its sign-in) and starts a new one. Local progress is kept. Run it?", "Delete the test player", "Cancel")) return;
+
+			StartLiveDeleteCheck();
+		}
+
+		/// <summary>
+		/// Runs <see cref="AccountService.DeleteAccountAsync"/> for real against the <c>dev</c> server (Play Mode, started from Bootstrap): it marks
+		/// the anonymous Editor player as "has an account", writes a cloud item, deletes the account, and expects a clean result, no account, and a
+		/// different, signed-in player. Refuses outside <c>dev</c>. Local progress is put back at the end. Poll <see cref="LiveStatus"/>.
+		/// </summary>
+		public static void StartLiveDeleteCheck()
+		{
+			if (!Application.isPlaying)
+			{
+				Debug.LogError("[Account] the delete check needs Play Mode (start from Bootstrap).");
+				return;
+			}
+
+			if (LiveStatus == "running") return;
+
+			LiveStatus = "running";
+			_ = RunDeleteAsync();
+		}
+
+		private static async Task RunDeleteAsync()
+		{
+			var failures = new List<string>();
+			var original = LocalSave.Export();
+			var hadHas = PlayerPrefs.GetInt(k_HasKey, 0);
+			try
+			{
+				var service = Opoint8182.Leaderboard.LeaderboardService.TryGetInstance();
+				if (service == null) throw new InvalidOperationException("no LeaderboardService in the scene (play from Bootstrap)");
+				if (service.EnvironmentName != "dev") throw new InvalidOperationException("this check only runs against the dev environment, not " + service.EnvironmentName);
+
+				await service.EnsureReadyAsync();
+				var auth = Unity.Services.Authentication.AuthenticationService.Instance;
+				var oldId = auth.PlayerId;
+
+				PlayerPrefs.SetInt(k_HasKey, 1);
+				PlayerPrefs.SetString("account.name", "delete_check");
+				PlayerPrefs.Save();
+				await CloudSaveService.Instance.Data.Player.SaveAsync(new Dictionary<string, SaveItem> { { "delete_check", new SaveItem("x", null) } });
+
+				var result = await AccountService.DeleteAccountAsync();
+				Debug.Log("[Account] delete check: result " + result);
+				Expect(failures, result.Ok, "DeleteAccountAsync failed: " + result);
+				Expect(failures, !AccountService.HasAccount, "the account is still marked as present");
+				Expect(failures, auth.IsSignedIn, "no anonymous player was started afterwards");
+				Expect(failures, auth.PlayerId != oldId, "the player id did not change");
+				Expect(failures, AccountService.PendingConflict == null, "a conflict is left");
+			}
+			catch (Exception e)
+			{
+				failures.Add($"threw {e.GetType().Name}: {e.Message}");
+			}
+
+			AccountService.ForgetAccount();
+			LocalSave.Import(original);
+			if (hadHas != 0) PlayerPrefs.SetInt(k_HasKey, hadHas);
+			PlayerPrefs.Save();
+
+			LiveStatus = failures.Count == 0 ? "PASS" : "FAIL: " + string.Join(" | ", failures);
+			if (failures.Count == 0) Debug.Log("[Account] delete check: PASS");
+			else Debug.LogError("[Account] delete check: " + LiveStatus);
+		}
+
 		// ---- Live check ----
 
 		/// <summary>

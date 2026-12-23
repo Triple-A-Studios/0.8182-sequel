@@ -173,6 +173,33 @@
 
 .account-action--first { margin-right: 20px; }
 
+/* Delete account: a smaller, quieter danger button under the message line, away from SYNC NOW and SIGN OUT. */
+.account-delete {
+    flex-shrink: 0;
+    align-self: flex-start;
+    height: 96px;
+    min-width: 440px;
+    margin-top: 10px;
+}
+
+/* A plain text link (the privacy policy): 80 px tall hit area. */
+.account-link {
+    flex-shrink: 0;
+    align-self: center;
+    margin-left: auto;
+    min-height: 80px;
+    padding: 0 28px;
+    border-radius: 22px;
+    background-color: var(--panel);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--amber);
+}
+
+.account-link.is-pressed { opacity: 0.6; }
+
 /* ---- Rules (create) and the other side cards ---- */
 
 .account-title-gap { margin-top: 28px; }

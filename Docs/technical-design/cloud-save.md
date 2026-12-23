@@ -157,7 +157,7 @@ Use the Account screen (Profile > ACCOUNT) on two of: Editor, Android developmen
 - **Decision (2026-12-15): accounts stay open on web and Android.** Gating them behind the paid app was considered and dropped: a save is a few KB, the web is where a save is most fragile (cleared storage, new uploads), and a paid-only backup reads as holding the player's data hostage. The paid app's pull is the carry-over below, not a lock.
 - **Entry points.** Profile > ACCOUNT card (one big button: "Save your progress online" signed out, the username signed in, a coral pip while two saves wait) opens the Account screen. The menu's Profile chip shows its pip for a pending conflict too.
 - **Account screen, signed out.** A CREATE / SIGN IN tab bar, USERNAME and PASSWORD fields (password masked, a SHOW / HIDE button), one submit button. On the right: CREATE shows the rules as a checklist that ticks as the player types (the button stays disabled until they all hold); SIGN IN shows what will happen. The "NO PASSWORD RESET" warning is on both tabs. A hint line on Android ("turn off your phone's secure keyboard for passwords", the Pass 1 finding) and on the web ("Tap a field to bring up the keyboard"). Enter in the username goes to the password, Enter in the password submits. While a phone keyboard is up the whole screen slides so the focused field sits above it (the Profile rename's method).
-- **Account screen, signed in.** The username (private, with a note that it is not the display name), how the save stands (ALL SAVED / SYNCING / OFFLINE · SAVES WHEN YOU'RE BACK / COULDN'T SAVE · TRY SYNC NOW / SAVED GAME NEEDS A NEWER VERSION / TWO SAVES DIFFER · PICK ONE), SYNC NOW (PICK A SAVE while a conflict waits) and SIGN OUT. A side card lists what is saved in the account and what stays on each device. Delete account comes in Pass 5.
+- **Account screen, signed in.** The username (private, with a note that it is not the display name), how the save stands (ALL SAVED / SYNCING / OFFLINE · SAVES WHEN YOU'RE BACK / COULDN'T SAVE · TRY SYNC NOW / SAVED GAME NEEDS A NEWER VERSION / TWO SAVES DIFFER · PICK ONE), SYNC NOW (PICK A SAVE while a conflict waits) and SIGN OUT. A side card lists what is saved in the account and what stays on each device. Delete account is the next section.
 - **Results.** Every call waits at least `NetworkWait.MIN_SECONDS` before showing its answer, with a pulsing button label meanwhile. Success is a toast ("ACCOUNT CREATED · PROGRESS SAVED", "SIGNED IN · PROGRESS LOADED", "SIGNED OUT · PROGRESS IS SAFE IN YOUR ACCOUNT"); a refusal is one line under the button: `AccountScreen.ErrorText` has the wording for each `AccountError` (a taken username comes back as `InvalidParameters` or `AccountAlreadyLinked` and reads "can't be used", verified on devices; a wrong password did **not** come back as `InvalidParameters` (the player saw "something went wrong"), so since 2026-12-22 every answered refusal of a sign in reads as wrong credentials, except a network or service problem, 429, a ban or our own timeout; the log line `[Account] sign in failed: ... (code N)` has the service's code and text).
 - **Sign out** asks first (`popup-confirm`): the progress is saved to the account, then cleared from the device. It is refused with the reason when offline, while a conflict waits or when the cloud save is from a newer build, and nothing is cleared.
 - **Pick-a-save screen.** Two cards, THIS DEVICE and YOUR ACCOUNT: name, high score, runs flown, buildings down, distance, coins and badges of each, a small MORE RUNS tag on the side with more runs (a hint, not a rule) and a KEEP button under each. A KEEP asks "are you sure" (`popup-confirm`; the other save is replaced for good), then `AccountService.ResolveConflictAsync`. Back leaves the conflict pending and syncing paused (the Profile card and chip keep their pip). The screen opens by itself once per app session after a menu sync finds a conflict, and right after a sign-in that ends in one; it never opens over a screen the player moved to.
@@ -180,9 +180,45 @@ Use the Account screen (Profile > ACCOUNT) on two of: Editor, Android developmen
 
 **Developer checks (2026-12-22): all six groups passed** (the two-device flows, the form on Android and the web, the keyboard slide, the pick-a-save screen, the "played before?" prompt on a fresh install, the layouts), **except one partial:** a wrong username or password showed "Something went wrong" instead of the wrong-credentials line. Fixed the same day by the mapping above; `Tools > Account > Run Planner And Rules Check` now also covers 12 error mappings (passes). The developer then tried a wrong password in the Editor and saw the wrong-credentials line.
 
+## Delete account (Pass 5)
+
+`AccountService.DeleteAccountAsync()`, the `DeleteAccountData` Cloud Code script (`Assets/_Project/CloudCode/DeleteAccountData.js`), `DailyServer.DeleteAccountDataAsync()`, a DELETE ACCOUNT button on the signed-in Account screen behind `popup-confirm`, and the privacy policy [`Docs/privacy-policy.md`](../privacy-policy.md).
+
+**What the research found (2026-12-22): a leaderboard entry cannot be deleted from Cloud Code.** The JavaScript Leaderboards SDK (1.1 and 2.0) has no delete or reset method, and Unity documents no way to change an archived week. Unity's Admin API has `deleteLeaderboardPlayerScore` (service-account key, scope `live_ops.leaderboards.scores.delete`, rate limited to 10 requests a second and 1,000 per 30 minutes, "don't call the Admin API on a per-player basis"), but Cloud Code has no documented secrets store, so the key would have to live in the script source. Decided with the developer: **anonymise, and remove by hand on request.** Deleting an account renames the player to `DeletedPilot` first (the boards read the player's current name), then deletes everything else. The rows stay as entries of a player that no longer exists; the weekly one leaves the live board at the reset, the all-time one stays. The privacy policy says so and how to ask for a hand removal (dashboard: Leaderboards, the board's entries). The boards show "DeletedPilot" in place of a deleted account (developer's check, 2026-12-23).
+
+**Order and what is repeatable.**
+
+| Step | What | If it fails |
+|---|---|---|
+| 1 | Rename the player to `DeletedPilot` (`LeaderboardService.SetPlayerNameAsync`) | Everything stops, nothing deleted |
+| 2 | Delete the player's Default Cloud Save data (`Data.Player.DeleteAllAsync`): the `progress` save | Stops; the account is intact |
+| 3 | `DeleteAccountData` script: deletes the private `daily` item (attempt counter and ticket) | Logged and skipped: it holds nothing personal |
+| 4 | `AuthenticationService.DeleteAccountAsync()` (the sign-in and the player; this also clears the session) | Stops; the player may try again (steps 1 to 3 repeat safely) |
+| 5 | On success: forget the account, clear the account caches (`LocalSave.ClearAccountCaches`), sign in as a new anonymous player (3 new attempts) | Logged; the next launch does it |
+
+A failure after step 1 asks the next menu visit to push the real display name back (`UiProfileState.ForgetSyncState`). Uploads are paused for the whole call. **The progress on the device stays** (an anonymous player's again). Refused while offline, busy or signed out.
+
+**The script.** No parameters; it only ever deletes the caller's own item (`context.playerId`). It calls `DataApi.deletePrivateCustomItem(projectId, playerId, "daily")`, a name taken from the SDK's naming pattern that the docs could not confirm: if the deployed SDK names it differently it returns `{ ok: false, code: "NO_DELETE_METHOD", methods: [...] }` and logs the method list. A missing item (404) is fine. **Deploy it** (Window > Services > Deployment, reimport the scripts first, see [leaderboard.md](leaderboard.md#server-scripts-daily-play-structure-pass-7)) to `dev` now and to `production` with the rest at go-live.
+
+**UI.** DELETE ACCOUNT (a danger button under SYNC NOW and SIGN OUT, away from them) opens "DELETE YOUR ACCOUNT?" (the account, the cloud save, nameless scores, the device keeps its progress, cannot be undone). While it runs the status reads DELETING; success is a toast, a refusal one line (`AccountScreen.DeleteErrorText`). A PRIVACY POLICY link sits on the Account screen and in Credits, both reading `AccountLinks.PRIVACY_POLICY_URL`: for now the policy file as the public repository shows it on `main` (decided 2026-12-23), so it gives a 404 until this branch is merged and pushed. **Move it to the developer's website before the full launch.**
+
+**Known edge.** A second device still signed in to a deleted account is not told: its next sync fails (the session is gone) and it shows COULDN'T SAVE until the player signs out of it. Backlog #59.
+
+### Checks (Pass 5)
+
+| Check | Result |
+|---|---|
+| Compiles | Passed |
+| Account screen with the DELETE ACCOUNT button, the confirm popup and the Credits chip (Editor, 16:9) | Looks right |
+| `Tools > Account > Run Delete Account Check (Play Mode, dev server)`: deletes the Editor's anonymous test player on `dev` (a dialog asks first, and it refuses outside `dev`) and expects a clean result, no account, a different signed-in player | Passed (developer, 2026-12-23) |
+| `DeleteAccountData.js` deployed to `dev` | Done (developer, 2026-12-23) |
+| Delete a real account: the boards show "DeletedPilot"; offline is refused; Cancel changes nothing | Passed (developer, 2026-12-23) |
+| Privacy policy reviewed, contact filled in, link set | Done (2026-12-23) |
+
+**The developer's checks** were: deploy the script, run the menu check, delete a throwaway account that had board entries (progress stays, 3 new attempts, the old save gone from the dashboard, the deleted username refused), offline and Cancel.
+
 ## For later passes
 
-- **Pass 5:** delete account (the Account screen has room for the button under SIGN OUT, behind its own confirm) and the privacy policy link.
 - **Pass 6:** `production` must let a player write their own cloud save; check a minified WebGL build; compare JSON from WebGL, Android and the Editor for the same progress (the sync compares strings, so a platform that formats a number differently would show a conflict for identical progress).
 - A sync costs a read before every write. If Cloud Save quotas matter, write directly with the lock held from the last sync and read only after a refusal.
 - Known edge: a sign-in or account request that times out is abandoned and may still finish later.

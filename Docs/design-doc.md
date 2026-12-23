@@ -30,8 +30,8 @@ The player flies a plane with limited fuel and deliberately crashes into buildin
 ## 4. Player Experience, Emotion & Fantasy — ✅ Resolved
 Cartoonish, over-the-top destruction — chunky debris, screen shake, silly rather than gritty. The feeling should be satisfying/comedic impact, not tense realism.
 
-## 5. Target Audience & Market Context — *not discussed, left open*
-No questions asked here given the hobby-project scope — flag if you want to define this later.
+## 5. Target Audience & Market Context — *partly decided*
+**Decided 2026-12-23:** players aged 13 and over (16 and over where the law requires it); not directed at younger children. Distribution is itch.io; **no Google Play release is planned**. Market context was not discussed.
 
 ## 6. Narrative, Setting & Tone — ✅ Resolved
 Mechanics-first, no story required.
@@ -165,7 +165,7 @@ If monetization is added later (before full launch), current thinking — **not 
 - **Sign out:** uploads first (refused while offline), then clears local progress and starts a fresh anonymous player, who gets 3 new daily attempts. Accepted: clearing browser data already does this.
 - **Coins:** the cloud save stores what the game reports. Coins buy only cosmetics and never touch the boards; revisit in the Shop milestone.
 - **Open on web and Android (decided 2026-12-15):** anyone can create an account on either build. Making accounts a paid-app feature was considered and dropped: a save is a few KB, the web is where a save is most fragile, and a paid-only backup would read as holding the player's data hostage. The paid app's pull is the carry-over instead: on a fresh install of the app (never on the web) the menu asks once, "played before?", and signing in brings the progress over. Whether coins carried from the web count in full once the shop exists is left to the Shop milestone.
-- **Delete account:** in the game, removing the save data and board entries as well as the sign-in, with a privacy policy published before any public release.
+- **Delete account:** in the game, removing the cloud save, the server-side attempt record and the sign-in, with a privacy policy published before any public release. **Leaderboard entries are anonymised, not removed (decided 2026-12-22):** a script cannot delete a board entry (only Unity's Admin API can, with a service-account key that has nowhere safe to live), so the player is renamed to a neutral name first and a full removal is done by hand on request. The progress on the device stays.
 
 ## 12. Success Criteria & Definition of Done — ✅ Resolved
 "Done" is defined per milestone rather than a single vibe check — see the Design Spec section below. Prototype is considered done after Milestone 2; MVP is considered done after Milestone 5.

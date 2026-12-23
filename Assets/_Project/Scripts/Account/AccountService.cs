@@ -381,6 +381,96 @@ namespace Opoint8182.Account
 			}
 		}
 
+		/// <summary>The name the player's leaderboard rows carry once the account is deleted (the rows themselves stay, see <see cref="DeleteAccountAsync"/>).</summary>
+		public const string DELETED_PLAYER_NAME = "DeletedPilot";
+
+		/// <summary>
+		/// Deletes the account for good (Cloud save and optional sign-in, Pass 5): the cloud save, the server's attempt record and the sign-in
+		/// itself, then starts a new anonymous player. The progress on this device stays (it simply is an anonymous player's again).
+		/// <para><b>Leaderboard rows are not removed.</b> Cloud Code has no way to delete a board entry (only Unity's Admin API can), so the
+		/// player is renamed to <see cref="DELETED_PLAYER_NAME"/> first: the boards show their current name, so the old rows become nameless
+		/// scores of a player that no longer exists. A refusal to rename stops everything before anything is deleted.</para>
+		/// <para>Order: rename, delete the Default cloud data, run the <c>DeleteAccountData</c> script (the private attempt record; best
+		/// effort, it holds nothing personal), delete the Authentication player. Everything before the last step can be repeated, so a failure
+		/// leaves the account intact and the player may try again (the display name is then pushed to the service again).</para>
+		/// </summary>
+		public static async Task<AccountResult> DeleteAccountAsync()
+		{
+			if (m_s_busy) return new AccountResult(AccountError.Busy);
+			if (!HasAccount) return new AccountResult(AccountError.NotSignedIn);
+			if (IsOffline()) return new AccountResult(AccountError.Offline);
+
+			SetBusy(true);
+			StopUploadTimer();
+			m_s_applying = true; // nothing uploads while the account is being taken apart
+			var renamed = false;
+			var deleted = false;
+			try
+			{
+				if (!await EnsureSignedInAsync()) return new AccountResult(AccountError.ServiceUnavailable);
+
+				var leaderboard = LeaderboardService.TryGetInstance();
+				if (leaderboard == null) return new AccountResult(AccountError.ServiceUnavailable);
+
+				var rename = await leaderboard.SetPlayerNameAsync(DELETED_PLAYER_NAME);
+				if (rename != NameSyncResult.Synced)
+				{
+					Debug.LogWarning(k_LogPrefix + $"delete: the player could not be renamed ({rename}), so nothing was deleted");
+					return new AccountResult(AccountError.Failed, detail: "rename " + rename);
+				}
+
+				renamed = true;
+
+				var timed = await WithTimeout(() => CloudSaveService.Instance.Data.Player.DeleteAllAsync(new Unity.Services.CloudSave.Models.Data.Player.DeleteAllOptions()));
+				if (!timed) return new AccountResult(AccountError.Failed, detail: "deleting the cloud save timed out");
+
+				if (!await Opoint8182.Server.DailyServer.DeleteAccountDataAsync())
+					Debug.LogWarning(k_LogPrefix + "delete: the DeleteAccountData script did not run (not deployed to this environment?); only the attempt record is left behind");
+
+				timed = await WithTimeout(() => AuthenticationService.Instance.DeleteAccountAsync());
+				if (!timed) return new AccountResult(AccountError.Failed, detail: "deleting the account timed out");
+
+				deleted = true;
+				Debug.Log(k_LogPrefix + "account deleted");
+			}
+			catch (Exception e)
+			{
+				Debug.LogWarning(k_LogPrefix + $"delete failed: {e.GetType().Name}: {e.Message}");
+				if (e is RequestFailedException request)
+				{
+					if (request.ErrorCode == CommonErrorCodes.TooManyRequests) return new AccountResult(AccountError.TooManyRequests, detail: e.Message);
+					if (request.ErrorCode == CommonErrorCodes.TransportError) return new AccountResult(AccountError.Offline, detail: e.Message);
+				}
+
+				return new AccountResult(AccountError.Failed, detail: e.Message);
+			}
+			finally
+			{
+				m_s_applying = false;
+				if (renamed && !deleted) UiProfileState.ForgetSyncState(); // the next menu visit puts the real display name back
+				SetBusy(false);
+			}
+
+			// The account is gone: the device keeps its progress as an anonymous player's, and everything remembered for the old player goes.
+			ForgetAccount();
+			LocalSave.ClearAccountCaches();
+			LastSyncOutcome = SyncOutcome.Skipped;
+			AccountPrompt.MarkAsked();
+			Changed?.Invoke();
+
+			try
+			{
+				await AuthenticationService.Instance.SignInAnonymouslyAsync();
+			}
+			catch (Exception e)
+			{
+				// The next launch signs in as a new anonymous player.
+				Debug.LogWarning(k_LogPrefix + $"deleted, but the new anonymous player could not start: {e.GetType().Name}: {e.Message}");
+			}
+
+			return new AccountResult(AccountError.None);
+		}
+
 		// ---- Sync ----
 
 		/// <summary>

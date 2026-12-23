@@ -47,6 +47,7 @@ namespace Opoint8182.UI
 			new("Instagram", "https://www.instagram.com/studio_triple_a/"),
 			new("YouTube", "https://www.youtube.com/@Studio_Triple_A"),
 			new("X", "https://x.com/Studio_Triple_A"),
+			new("PRIVACY POLICY", Opoint8182.Account.AccountLinks.PRIVACY_POLICY_URL),
 			new("SUPPORT THE DEV", ShareCardData.GAME_URL, CreditsLinkKind.Support),
 		};
 

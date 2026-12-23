@@ -181,6 +181,17 @@ namespace Opoint8182.Server
 			return IsOk(reply);
 		}
 
+		/// <summary>
+		/// Account deletion (Cloud save and optional sign-in, Pass 5): the <c>DeleteAccountData</c> script removes the caller's private attempt
+		/// record, which only the server can. True when it ran and said ok; a false is not fatal (the record holds nothing personal).
+		/// </summary>
+		public static async Task<bool> DeleteAccountDataAsync()
+		{
+			var reply = await CallAsync("DeleteAccountData");
+			if (!IsOk(reply)) Debug.LogWarning("[DailyServer] DeleteAccountData: " + (reply == null ? "no reply" : reply.ToString(Newtonsoft.Json.Formatting.None)));
+			return IsOk(reply);
+		}
+
 		/// <summary>Replaces the Cloud Code call (a test seam: the checks feed timeouts and replies without a server). Null uses the service.</summary>
 		public static Func<string, Task<JToken>> Caller { get; set; }
 

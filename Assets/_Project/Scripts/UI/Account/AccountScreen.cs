@@ -46,6 +46,8 @@ namespace Opoint8182.UI
 		private readonly LipButton m_pickButton;
 		private readonly LipButton m_syncButton;
 		private readonly LipButton m_signOutButton;
+		private readonly LipButton m_deleteButton;
+		private readonly Label m_privacyLink;
 		private readonly Label m_signedMessage;
 		private readonly Shimmer m_submitShimmer;
 		private readonly Shimmer m_syncShimmer;
@@ -56,6 +58,7 @@ namespace Opoint8182.UI
 		private bool m_submitting;
 		private bool m_syncing;
 		private bool m_signingOut;
+		private bool m_deleting;
 		private TextField m_focused;
 		private IVisualElementScheduledItem m_keyboardPoll;
 		private float m_keyboardShift;
@@ -68,6 +71,12 @@ namespace Opoint8182.UI
 
 		/// <summary>SIGN OUT was tapped: the owner asks "are you sure" and then calls <see cref="SignOutAsync"/>.</summary>
 		public event Action SignOutRequested;
+
+		/// <summary>DELETE ACCOUNT was tapped: the owner asks "are you sure" and then calls <see cref="DeleteAccountAsync"/>.</summary>
+		public event Action DeleteRequested;
+
+		/// <summary>The privacy policy link was tapped (it only exists once <see cref="AccountLinks.PRIVACY_POLICY_URL"/> is set).</summary>
+		public event Action PrivacyPolicyRequested;
 
 		/// <summary>A short result to show as a toast (the owner owns the toast).</summary>
 		public event Action<string> MessageRequested;
@@ -94,6 +103,8 @@ namespace Opoint8182.UI
 			m_pickButton = root.Q<LipButton>("account-pick");
 			m_syncButton = root.Q<LipButton>("account-sync");
 			m_signOutButton = root.Q<LipButton>("account-signout");
+			m_deleteButton = root.Q<LipButton>("account-delete");
+			m_privacyLink = root.Q<Label>("account-privacy");
 			m_signedMessage = root.Q<Label>("account-signed-message");
 			m_submitShimmer = new Shimmer(m_submit);
 			m_syncShimmer = new Shimmer(m_syncText);
@@ -114,6 +125,11 @@ namespace Opoint8182.UI
 			m_pickButton.clicked += () => PickSaveRequested?.Invoke();
 			m_syncButton.clicked += SyncNow;
 			m_signOutButton.clicked += () => SignOutRequested?.Invoke();
+			m_deleteButton.clicked += () => DeleteRequested?.Invoke();
+
+			m_privacyLink.style.display = AccountLinks.PRIVACY_POLICY_URL.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+			m_privacyLink.AddManipulator(new PressedClassManipulator());
+			m_privacyLink.RegisterCallback<ClickEvent>(_ => PrivacyPolicyRequested?.Invoke());
 
 			m_username.RegisterValueChangedCallback(_ => OnTextChanged());
 			m_password.RegisterValueChangedCallback(_ => OnTextChanged());
@@ -304,7 +320,7 @@ namespace Opoint8182.UI
 
 		private void RefreshSigned()
 		{
-			var busy = m_syncing || m_signingOut || AccountService.IsBusy;
+			var busy = m_syncing || m_signingOut || m_deleting || AccountService.IsBusy;
 			var conflict = AccountService.PendingConflict != null;
 
 			m_userLabel.text = AccountService.Username;
@@ -313,12 +329,13 @@ namespace Opoint8182.UI
 			m_pickButton.SetEnabled(!busy);
 			m_syncButton.SetEnabled(!busy);
 			m_signOutButton.SetEnabled(!busy);
+			m_deleteButton.SetEnabled(!busy);
 
 			var dot = "account-dot";
 			string text;
 			if (busy)
 			{
-				text = m_signingOut ? "SIGNING OUT" : "SYNCING";
+				text = m_deleting ? "DELETING" : m_signingOut ? "SIGNING OUT" : "SYNCING";
 				dot += " account-dot--wait";
 			}
 			else if (conflict)
@@ -424,6 +441,26 @@ namespace Opoint8182.UI
 			if (m_root.panel != null) Refresh();
 		}
 
+		/// <summary>Deletes the account after the owner's confirmation (see <see cref="AccountService.DeleteAccountAsync"/>): the cloud save, the sign-in, a nameless leaderboard row; the progress on this device stays.</summary>
+		public async void DeleteAccountAsync()
+		{
+			if (m_deleting || AccountService.IsBusy) return;
+
+			m_deleting = true;
+			SetMessage(m_signedMessage, string.Empty, false);
+			Refresh();
+
+			var wait = NetworkWait.Begin();
+			var result = await AccountService.DeleteAccountAsync();
+			await wait.HoldAsync();
+			m_deleting = false;
+
+			if (result.Ok) MessageRequested?.Invoke("ACCOUNT DELETED · PROGRESS ON THIS DEVICE STAYS");
+			else SetMessage(m_signedMessage, DeleteErrorText(result.Error), true);
+
+			if (m_root.panel != null) Refresh();
+		}
+
 		// After a create or a sign in: what the sync that followed did, as a toast (or the pick screen).
 		private void AnnounceSync(SyncOutcome sync, string lead)
 		{
@@ -488,6 +525,19 @@ namespace Opoint8182.UI
 				case AccountError.CloudSaveTooNew: return "This account's save is from a newer version of the game. Update first.";
 				case AccountError.Busy: return "Still working, one moment.";
 				default: return "Couldn't save your progress, so you are still signed in. Try again.";
+			}
+		}
+
+		/// <summary>The wording for a refused delete: the account is still there (a failure after the cloud save went leaves nothing the player needs).</summary>
+		public static string DeleteErrorText(AccountError error)
+		{
+			switch (error)
+			{
+				case AccountError.Offline: return "Can't delete without a connection. Try again when you're back online.";
+				case AccountError.ServiceUnavailable: return "Can't reach the server right now. Your account is still there. Try again in a bit.";
+				case AccountError.TooManyRequests: return "Too many tries. Wait a minute, then try again.";
+				case AccountError.Busy: return "Still working, one moment.";
+				default: return "Couldn't finish deleting, so your account is still there. Try again.";
 			}
 		}
 

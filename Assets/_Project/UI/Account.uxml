@@ -8,6 +8,8 @@
         <ui:VisualElement class="screen-header" picking-mode="Ignore">
             <op:LipButton name="account-back" class="screen-header__back" text="&#8249;" />
             <ui:Label text="ACCOUNT" class="screen-title screen-title--tilt" picking-mode="Ignore" />
+            <!-- In the header so no column can push it off a phone screen. Hidden while AccountLinks.PRIVACY_POLICY_URL is empty. -->
+            <ui:Label name="account-privacy" text="PRIVACY POLICY ›" class="account-link" />
         </ui:VisualElement>
 
         <ui:VisualElement class="account-columns" picking-mode="Ignore">
@@ -48,6 +50,7 @@
                         <op:LipButton name="account-signout" text="SIGN OUT" variant="Danger" class="account-action" />
                     </ui:VisualElement>
                     <ui:Label name="account-signed-message" text="" class="account-message" picking-mode="Ignore" />
+                    <op:LipButton name="account-delete" text="DELETE ACCOUNT" variant="Danger" class="account-delete" />
                 </op:LipBox>
             </ui:VisualElement>
 

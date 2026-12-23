@@ -239,6 +239,8 @@ namespace Opoint8182.UI
 			m_accountScreen.BackRequested += () => m_router.Back();
 			m_accountScreen.PickSaveRequested += () => m_router.Show(k_PickSaveScreenId);
 			m_accountScreen.SignOutRequested += OnSignOutRequested;
+			m_accountScreen.DeleteRequested += OnDeleteRequested;
+			m_accountScreen.PrivacyPolicyRequested += () => Application.OpenURL(AccountLinks.PRIVACY_POLICY_URL);
 			m_accountScreen.MessageRequested += message => m_toast.Show(message);
 
 			m_pickSaveScreen = new PickSaveScreen(root.Q<VisualElement>("screen-picksave"));
@@ -400,6 +402,11 @@ namespace Opoint8182.UI
 		private void OnSignOutRequested()
 		{
 			ShowConfirm("SIGN OUT?", "Your progress is saved to your account first, then cleared from this device. Sign in again any time to get it back.", "SIGN OUT", () => m_accountScreen.SignOutAsync());
+		}
+
+		private void OnDeleteRequested()
+		{
+			ShowConfirm("DELETE YOUR ACCOUNT?", "This permanently deletes your account and your cloud save, and your leaderboard scores lose your name. Progress on this device stays. This can't be undone.", "DELETE ACCOUNT", () => m_accountScreen.DeleteAccountAsync());
 		}
 
 		private void OnKeepRequested(bool keepCloud)

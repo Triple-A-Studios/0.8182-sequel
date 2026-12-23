@@ -330,10 +330,10 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
 - **Pass 2** — Local save snapshot: one versioned export / import / clear over the synced data, and clearing of the account-bound caches (stored board bests, last-week version, name sync, server attempt state)
 - **Pass 3** — Account and sync service: create, sign in, sign out, upload and download, write lock, offline retry, conflict detection
 - **Pass 4** — Account UI: ACCOUNT card on the Profile, create and sign-in forms, the pick-a-save screen
-- **Pass 5** — Delete account (save data and board entries too) and the privacy policy
+- **Pass 5** — Delete account (save data too; leaderboard entries are anonymised, a script cannot remove them) and the privacy policy
 - **Pass 6** — Hardening, release checks and close: web and Android cross-device checks, progress survives a new upload, the go-live steps below
 
-Before the page goes public (Pass 6; making it public is the developer's call): deploy the current scripts and policy to `production`, enable the Username/Password provider there, clear test entries from both boards, fill in the itch.io generative AI disclosure if it is not done, and repeat the release-build checks.
+Before the page goes public (Pass 6; making it public is the developer's call): deploy the current scripts and policy to `production`, enable the Username/Password provider there, clear test entries from both boards, fill in the itch.io generative AI disclosure if it is not done, check that the privacy policy link opens, and repeat the release-build checks.
 
 ### Milestone: Android paid build
 *(not yet scoped)* Android APK sold as a paid app, WebGL stays free; the paid build unlocks extra cosmetics only, no gameplay, attempt or leaderboard difference. See design-doc section 11.
