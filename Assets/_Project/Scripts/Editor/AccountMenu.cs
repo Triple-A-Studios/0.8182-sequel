@@ -9,6 +9,7 @@ using Unity.Services.CloudSave;
 using Unity.Services.CloudSave.Models;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Opoint8182.AccountEditor
 {
@@ -74,6 +75,11 @@ namespace Opoint8182.AccountEditor
 			Plan(failures, "only the device changed", aJson, b, aJson, SyncAction.Upload);
 			Plan(failures, "only the cloud changed", aJson, a, bJson, SyncAction.Download);
 			Plan(failures, "both changed", aJson, b, c.ToJson(), SyncAction.Conflict);
+
+			// Another platform may write the same progress differently. The planner re-serializes the cloud text, so only the values count.
+			var reformatted = UnityEngine.JsonUtility.ToJson(a, true).Replace("\"distanceMeters\": 0.0", "\"distanceMeters\": 0");
+			Plan(failures, "same progress written differently, no base", null, a, reformatted, SyncAction.InSync);
+			Plan(failures, "same progress written differently, with base", aJson, a, reformatted, SyncAction.InSync);
 
 			var base2 = Snapshot(3, 100);
 			Plan(failures, "neither changed from the base", base2.ToJson(), a, aJson, SyncAction.InSync);
@@ -161,6 +167,12 @@ namespace Opoint8182.AccountEditor
 
 			if (LiveStatus == "running") return;
 
+			if (AccountService.HasAccount)
+			{
+				Debug.LogError("[Account] the delete check would delete the account this Editor is signed in to. Sign out first.");
+				return;
+			}
+
 			LiveStatus = "running";
 			_ = RunDeleteAsync();
 		}
@@ -235,6 +247,8 @@ namespace Opoint8182.AccountEditor
 			var original = LocalSave.Export();
 			var hadHas = PlayerPrefs.GetInt(k_HasKey, 0);
 			var oldBase = AccountService.BaseJson;
+			var oldName = PlayerPrefs.GetString("account.name", string.Empty);
+			var oldPlayer = PlayerPrefs.GetString("account.player", string.Empty);
 			try
 			{
 				await LiveSteps(failures);
@@ -258,6 +272,9 @@ namespace Opoint8182.AccountEditor
 			LocalSave.Import(original);
 			if (hadHas != 0) PlayerPrefs.SetInt(k_HasKey, hadHas);
 			if (oldBase != null) PlayerPrefs.SetString("account.base", oldBase);
+			if (oldName.Length > 0) PlayerPrefs.SetString("account.name", oldName);
+			if (oldPlayer.Length > 0) PlayerPrefs.SetString("account.player", oldPlayer);
+			AccountService.TakeSessionLostNotice(); // the check's own, not the developer's
 			PlayerPrefs.Save();
 
 			LiveStatus = failures.Count == 0 ? "PASS" : "FAIL: " + string.Join(" | ", failures);
@@ -362,10 +379,44 @@ namespace Opoint8182.AccountEditor
 			Expect(failures, outcome == SyncOutcome.Blocked, "a newer cloud save should block, was " + outcome);
 			Expect(failures, SaveSnapshot.FromJson(await CloudJson()).version == newer.version, "a blocked sync overwrote the newer cloud save");
 
-			// j. A missing account does nothing.
+			// j. The signed-in player is not the account's (a lost session): signed out here, progress kept, nothing written to the cloud.
+			AccountService.ForgetAccount();
+			PlayerPrefs.SetInt(k_HasKey, 1);
+			PlayerPrefs.SetString("account.player", "someone-else");
+			CoinWallet.Add(1);
+			var kept = LocalSave.Export().ToJson();
+			var cloudBefore = await CloudJson();
+			outcome = await AccountService.SyncAsync();
+			Expect(failures, outcome == SyncOutcome.SessionLost, "another player's session should report it, was " + outcome);
+			Expect(failures, !AccountService.HasAccount, "a lost session left the account signed in");
+			Expect(failures, LocalSave.Export().ToJson() == kept, "a lost session changed the progress on the device");
+			Expect(failures, await CloudJson() == cloudBefore, "a lost session wrote to the cloud");
+			// A menu that is showing takes the notice at once and puts it in the popup; otherwise it is still there to take.
+			var said = AccountService.TakeSessionLostNotice() || MenuSaysSignedOut();
+			Expect(failures, said && !AccountService.TakeSessionLostNotice(), "the player should be told, once");
+			if (outcome == SyncOutcome.SessionLost)
+			{
+				PlayerPrefs.SetInt(k_HasKey, 1);
+				PlayerPrefs.SetString("account.player", "someone-else");
+				var signOut = await AccountService.SignOutAsync();
+				Expect(failures, signOut.Error == AccountError.SessionLost, "sign out with a lost session should be refused, was " + signOut);
+				Expect(failures, LocalSave.Export().ToJson() == kept, "sign out with a lost session cleared the progress");
+			}
+
+			// k. A missing account does nothing.
 			AccountService.ForgetAccount();
 			outcome = await AccountService.SyncAsync();
 			Expect(failures, outcome == SyncOutcome.Skipped, "without an account a sync is skipped, was " + outcome);
+		}
+
+		private static bool MenuSaysSignedOut()
+		{
+			var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuController>();
+			if (menu == null) return false;
+
+			var field = typeof(MainMenuController).GetField("m_loadedRoot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+			var title = (field?.GetValue(menu) as UnityEngine.UIElements.VisualElement)?.Q<UnityEngine.UIElements.Label>("carryover-title");
+			return title != null && title.text == "SIGNED OUT";
 		}
 
 		private static async Task<string> CloudJson()

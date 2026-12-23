@@ -316,6 +316,9 @@ namespace Opoint8182.UI
 			// The attempts live on the server: show the last known count now and ask again at every menu visit.
 			FetchDailyState();
 
+			// A sign-in lost while the menu was not loaded (a run's upload) is said now; the popups must be wired first.
+			root.schedule.Execute(AnnounceLostSession).StartingIn(k_CarryOverDelayMs);
+
 			// With an account, bring this device and the cloud save together (at most every two minutes); a save from another device shows at once.
 			SyncAccount();
 			ScheduleCarryOverPrompt(root);
@@ -381,6 +384,25 @@ namespace Opoint8182.UI
 			if (m_loadedRoot == null || m_router == null) return;
 
 			RefreshProfilePip();
+			AnnounceLostSession();
+		}
+
+		// The device was signed out because its session no longer belongs to the account. Said once, on the menu with nothing over it;
+		// otherwise it waits for the next time the menu is shown.
+		private void AnnounceLostSession()
+		{
+			if (m_loadedRoot == null || m_router == null || m_starting || m_takingOff) return;
+			if (m_router.CurrentScreenId != k_MenuScreenId || m_router.HasOpenPopup) return;
+			if (!AccountService.TakeSessionLostNotice()) return;
+
+			ShowSignInPopup("SIGNED OUT", "This device is no longer signed in to your account. Your progress here is kept. Sign in again to go on saving it.");
+		}
+
+		private void ShowSignInPopup(string title, string body)
+		{
+			m_loadedRoot.Q<Label>("carryover-title").text = title;
+			m_loadedRoot.Q<Label>("carryover-body").text = body;
+			m_router.ShowPopup(m_popupCarryOver);
 		}
 
 		// "Played before?" on a fresh install of the app, once, a moment after the menu shows; never over a run starting or another popup.
@@ -395,7 +417,7 @@ namespace Opoint8182.UI
 				if (!AccountPrompt.ShouldAsk()) return;
 
 				AccountPrompt.MarkAsked();
-				m_router.ShowPopup(m_popupCarryOver);
+				ShowSignInPopup("PLAYED BEFORE?", "Sign in to bring your progress from the web or another device. You can also do it later from Profile.");
 			}).StartingIn(k_CarryOverDelayMs);
 		}
 
@@ -594,6 +616,7 @@ namespace Opoint8182.UI
 				// Also after the Account screen: a sign out cleared the progress, so the coins read again too.
 				RefreshMenuFromStores();
 				_ = UiProfileState.SyncToServiceAsync();
+				AnnounceLostSession();
 			}
 		}
 

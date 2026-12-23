@@ -104,6 +104,9 @@ namespace Opoint8182.UI
 					MessageRequested?.Invoke("ACCOUNT SAVE REPLACED BY THIS DEVICE");
 					Resolved?.Invoke();
 					break;
+				case SyncOutcome.SessionLost:
+					Resolved?.Invoke(); // signed out here, so there is nothing left to pick; the menu says why
+					break;
 				case SyncOutcome.Offline:
 					m_message.text = "No connection, so nothing changed. Try again when you're back online.";
 					break;

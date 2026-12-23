@@ -153,10 +153,10 @@
                 </ui:VisualElement>
             </op:LipBox>
 
-            <!-- The one-time "played before?" question on a fresh install of the app (AccountPrompt). -->
+            <!-- The SIGN IN question: "played before?" once on a fresh install (AccountPrompt), or "signed out" when the session was lost. Words set in code. -->
             <op:LipBox name="popup-carryover" class="popup menu-popup-confirm">
-                <ui:Label text="PLAYED BEFORE?" class="popup__title" />
-                <ui:Label text="Sign in to bring your progress from the web or another device. You can also do it later from Profile." class="popup__body" />
+                <ui:Label name="carryover-title" text="PLAYED BEFORE?" class="popup__title" />
+                <ui:Label name="carryover-body" text="Sign in to bring your progress from the web or another device. You can also do it later from Profile." class="popup__body" />
                 <ui:VisualElement class="popup__actions menu-attempt-actions">
                     <op:LipButton name="carryover-yes" text="SIGN IN" variant="Primary" class="menu-popup-primary" />
                     <op:LipButton name="carryover-no" text="NOT NOW" variant="Secondary" class="menu-popup-secondary" />

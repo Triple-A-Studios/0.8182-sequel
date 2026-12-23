@@ -403,6 +403,9 @@ namespace Opoint8182.UI
 				case SyncOutcome.Blocked:
 					SetMessage(m_signedMessage, ErrorText(AccountError.CloudSaveTooNew), true);
 					break;
+				case SyncOutcome.SessionLost:
+					ShowSessionLost();
+					break;
 				case SyncOutcome.Conflict:
 					PickSaveRequested?.Invoke();
 					break;
@@ -435,6 +438,7 @@ namespace Opoint8182.UI
 			m_signingOut = false;
 
 			if (result.Ok) MessageRequested?.Invoke("SIGNED OUT · PROGRESS IS SAFE IN YOUR ACCOUNT");
+			else if (result.Error == AccountError.SessionLost) ShowSessionLost();
 			else if (result.Error == AccountError.Failed && AccountService.HasAccount == false) MessageRequested?.Invoke("SIGNED OUT");
 			else SetMessage(m_signedMessage, SignOutErrorText(result.Error), true);
 
@@ -456,9 +460,17 @@ namespace Opoint8182.UI
 			m_deleting = false;
 
 			if (result.Ok) MessageRequested?.Invoke("ACCOUNT DELETED · PROGRESS ON THIS DEVICE STAYS");
+			else if (result.Error == AccountError.SessionLost) ShowSessionLost();
 			else SetMessage(m_signedMessage, DeleteErrorText(result.Error), true);
 
 			if (m_root.panel != null) Refresh();
+		}
+
+		// Found out on this screen: it has turned into the signed-out form, so the reason goes there and the menu need not say it again.
+		private void ShowSessionLost()
+		{
+			AccountService.TakeSessionLostNotice();
+			SetMessage(m_message, ErrorText(AccountError.SessionLost), false);
 		}
 
 		// After a create or a sign in: what the sync that followed did, as a toast (or the pick screen).
@@ -511,6 +523,7 @@ namespace Opoint8182.UI
 				case AccountError.ConflictPending: return "Pick a save first.";
 				case AccountError.CloudSaveTooNew: return "This account's save is from a newer version of the game. Update to open it.";
 				case AccountError.NotSignedIn: return "You're not signed in.";
+				case AccountError.SessionLost: return "You were signed out. Your progress here is kept: sign in again.";
 				default: return "Something went wrong. Try again.";
 			}
 		}

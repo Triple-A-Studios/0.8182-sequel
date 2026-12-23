@@ -51,6 +51,9 @@ namespace Opoint8182.Account
 		/// <summary>The cloud save was written by a newer build; nothing was changed.</summary>
 		CloudSaveTooNew,
 
+		/// <summary>This device's sign-in no longer belongs to the account: it was signed out locally, keeping the progress.</summary>
+		SessionLost,
+
 		Failed,
 	}
 
@@ -76,6 +79,9 @@ namespace Opoint8182.Account
 
 		/// <summary>The cloud save is from a newer build.</summary>
 		Blocked,
+
+		/// <summary>This device's sign-in no longer belongs to the account, see <see cref="AccountError.SessionLost"/>.</summary>
+		SessionLost,
 
 		Failed,
 	}
@@ -117,7 +123,7 @@ namespace Opoint8182.Account
 	/// anonymous Unity Authentication player (<see cref="CreateAsync"/>, same player id, nothing lost), or one signed in to on another device
 	/// (<see cref="SignInAsync"/>). Only a player with an account has a cloud save: the progress of <see cref="LocalSave"/> as one Cloud Save
 	/// item, written with its write lock so two devices cannot overwrite each other blind.
-	/// <para>The state lives in three local prefs: whether there is an account, its username (shown back to the player) and the
+	/// <para>The state lives in local prefs: whether there is an account, its username (shown back to the player), its player id and the
 	/// <b>base</b>, the exact snapshot both sides agreed on at the last sync. <see cref="SyncPlanner"/> compares local, cloud and base to decide:
 	/// upload, download, or a conflict the player resolves with <see cref="ResolveConflictAsync"/> (nothing is uploaded or replaced while one
 	/// is pending, and it is found again, not saved, after a restart).</para>
@@ -135,6 +141,8 @@ namespace Opoint8182.Account
 		private const string k_HasKey = "account.has";
 		private const string k_NameKey = "account.name";
 		private const string k_BaseKey = "account.base";
+		private const string k_PlayerKey = "account.player";
+		private const string k_LostKey = "account.lost";
 
 		private const float k_UploadDelaySeconds = 4f;
 		private const float k_RequestTimeoutSeconds = 15f;
@@ -346,6 +354,7 @@ namespace Opoint8182.Account
 				case SyncOutcome.Conflict: return new AccountResult(AccountError.ConflictPending, sync);
 				case SyncOutcome.Offline: return new AccountResult(AccountError.Offline, sync);
 				case SyncOutcome.Blocked: return new AccountResult(AccountError.CloudSaveTooNew, sync);
+				case SyncOutcome.SessionLost: return new AccountResult(AccountError.SessionLost, sync);
 				case SyncOutcome.Busy: return new AccountResult(AccountError.Busy, sync);
 				default: return new AccountResult(AccountError.Failed, sync, "the progress could not be uploaded, so nothing was signed out");
 			}
@@ -408,6 +417,12 @@ namespace Opoint8182.Account
 			try
 			{
 				if (!await EnsureSignedInAsync()) return new AccountResult(AccountError.ServiceUnavailable);
+
+				if (!StillTheAccountPlayer())
+				{
+					DropLostAccount(); // whoever is signed in now is not the account: deleting them would delete nothing the player meant
+					return new AccountResult(AccountError.SessionLost);
+				}
 
 				var leaderboard = LeaderboardService.TryGetInstance();
 				if (leaderboard == null) return new AccountResult(AccountError.ServiceUnavailable);
@@ -547,6 +562,12 @@ namespace Opoint8182.Account
 			{
 				if (!await EnsureSignedInAsync()) return Finish(SyncOutcome.Failed);
 
+				if (!StillTheAccountPlayer())
+				{
+					DropLostAccount();
+					return Finish(SyncOutcome.SessionLost);
+				}
+
 				var load = await LoadCloudAsync();
 				if (!load.Ok) return Finish(SyncOutcome.Failed);
 
@@ -595,12 +616,23 @@ namespace Opoint8182.Account
 			ScheduleUpload();
 		}
 
-		/// <summary>Forgets the account locally (no network): the sign-in flag, username and base. For tests and the sign-out path.</summary>
+		/// <summary>True once after this device was signed out because its sign-in stopped belonging to the account: the menu tells the player.</summary>
+		public static bool TakeSessionLostNotice()
+		{
+			if (PlayerPrefs.GetInt(k_LostKey, 0) == 0) return false;
+
+			PlayerPrefs.DeleteKey(k_LostKey);
+			PlayerPrefs.Save();
+			return true;
+		}
+
+		/// <summary>Forgets the account locally (no network): the sign-in flag, username, player id and base. For tests and the sign-out path.</summary>
 		public static void ForgetAccount()
 		{
 			PlayerPrefs.DeleteKey(k_HasKey);
 			PlayerPrefs.DeleteKey(k_NameKey);
 			PlayerPrefs.DeleteKey(k_BaseKey);
+			PlayerPrefs.DeleteKey(k_PlayerKey);
 			PlayerPrefs.Save();
 			m_s_conflict = null;
 			m_s_lock = null;
@@ -614,6 +646,12 @@ namespace Opoint8182.Account
 		private static async Task<SyncOutcome> RunSyncAsync()
 		{
 			if (!await EnsureSignedInAsync()) return SyncOutcome.Failed;
+
+			if (!StillTheAccountPlayer())
+			{
+				DropLostAccount();
+				return SyncOutcome.SessionLost;
+			}
 
 			// A second round only when the write lock was refused: another device wrote between our read and our write.
 			for (var round = 0; round < 2; round++)
@@ -765,6 +803,30 @@ namespace Opoint8182.Account
 			}
 		}
 
+		// When the cached session stops working (the account deleted on another device, say), the Authentication SDK throws it away and the
+		// next anonymous sign-in makes a new player. The account flag would still be set, so a sync would "save" to that stranger and a
+		// sign out would then clear the only copy. An account signed in before the id was stored adopts the current one.
+		private static bool StillTheAccountPlayer()
+		{
+			var current = AuthenticationService.Instance.PlayerId;
+			var expected = PlayerPrefs.GetString(k_PlayerKey, string.Empty);
+			if (expected.Length > 0) return expected == current;
+
+			PlayerPrefs.SetString(k_PlayerKey, current);
+			PlayerPrefs.Save();
+			return true;
+		}
+
+		// Signs the device out locally: the progress stays (nothing was cleared), everything remembered for the account's player goes.
+		private static void DropLostAccount()
+		{
+			Debug.LogWarning(k_LogPrefix + "this device's sign-in no longer belongs to the account: signed out here, the progress is kept");
+			PlayerPrefs.SetInt(k_LostKey, 1);
+			LocalSave.ClearAccountCaches();
+			LastSyncOutcome = SyncOutcome.SessionLost;
+			ForgetAccount(); // last: it raises Changed, and the listeners read the flags above
+		}
+
 		// After a refused sign-in the session is signed out but still cached: signing in anonymously gives the same player back.
 		private static async Task RestoreAnonymousAsync()
 		{
@@ -810,6 +872,8 @@ namespace Opoint8182.Account
 		{
 			PlayerPrefs.SetInt(k_HasKey, 1);
 			PlayerPrefs.SetString(k_NameKey, username);
+			PlayerPrefs.SetString(k_PlayerKey, AuthenticationService.Instance.PlayerId);
+			PlayerPrefs.DeleteKey(k_LostKey);
 			PlayerPrefs.Save();
 			Changed?.Invoke();
 		}

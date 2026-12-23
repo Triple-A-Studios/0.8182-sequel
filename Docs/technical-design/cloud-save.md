@@ -1,6 +1,6 @@
 # Accounts and cloud save
 
-Optional username and password sign-in and a cloud save, for Beta's [Cloud save and optional sign-in](../plan.md#milestone-cloud-save-and-optional-sign-in) milestone. The rules are in [design-doc.md](../design-doc.md#accounts-and-cloud-save-decided-2026-12-14-not-built-yet). Nothing player-facing is built yet (the account screens are Pass 4); this file holds the Pass 1 spike results, the local save snapshot (Pass 2), the account and sync service (Pass 3) and the account screens (Pass 4).
+Optional username and password sign-in and a cloud save, for Beta's [Cloud save and optional sign-in](../plan.md#milestone-cloud-save-and-optional-sign-in) milestone. The rules are in [design-doc.md](../design-doc.md#accounts-and-cloud-save-decided-2026-12-14-not-built-yet). This file holds the Pass 1 spike results, the local save snapshot (Pass 2), the account and sync service (Pass 3), the account screens (Pass 4), delete account (Pass 5) and hardening and go-live (Pass 6).
 
 ## Web saves across uploads
 
@@ -15,7 +15,7 @@ Optional username and password sign-in and a cloud save, for Beta's [Cloud save 
 
 **Limits.**
 
-- Not yet tried in a release (minified) build (Pass 6).
+- Also checked in a release (minified) build on a local server (2026-12-23). The itch.io check with a release build is in [Go-live](#go-live-developer-in-this-order).
 - Saves from builds older than this have no marker and are not carried. No public player has one.
 - It does nothing for cleared browser data, private windows, or a move to another site (a different origin). The account is what covers those.
 - It relies on Unity creating a folder named with 32 hex characters under `/idbfs`. Check again after a Unity upgrade.
@@ -81,7 +81,7 @@ From Unity's documentation and the installed `com.unity.services.authentication`
 
 ### State
 
-Three local prefs (device-only, cleared by sign out): `account.has` (signed in to an account), `account.name` (its username, shown back to the player only) and `account.base` (the exact snapshot JSON both sides agreed on at the last sync). Whether there is an account is that flag, not a network call. The cloud save is one Cloud Save item, key `progress`, in the player's Default data (the snapshot JSON), written with its write lock. `AccountService.Changed` fires on every change of account, busy state, conflict or sync outcome, for the UI.
+Local prefs (device-only, cleared by sign out): `account.has` (signed in to an account), `account.name` (its username, shown back to the player only), `account.player` (its player ID, see [Lost sessions](#lost-sessions)) and `account.base` (the exact snapshot JSON both sides agreed on at the last sync). Whether there is an account is that flag, not a network call. The cloud save is one Cloud Save item, key `progress`, in the player's Default data (the snapshot JSON), written with its write lock. `AccountService.Changed` fires on every change of account, busy state, conflict or sync outcome, for the UI.
 
 ### Calls
 
@@ -217,8 +217,48 @@ A failure after step 1 asks the next menu visit to push the real display name ba
 
 **The developer's checks** were: deploy the script, run the menu check, delete a throwaway account that had board entries (progress stays, 3 new attempts, the old save gone from the dashboard, the deleted username refused), offline and Cancel.
 
+## Hardening and go-live (Pass 6)
+
+### Lost sessions
+
+**The problem (found reading the code, not seen in play).** A device stays signed in through a cached session token. When the service no longer accepts it (the account deleted on another device is the plain case), the Authentication SDK throws the token away and the next anonymous sign-in makes a **new** player. `account.has` stayed set, so the next sync uploaded to that stranger and read ALL SAVED, and SIGN OUT then cleared the device: the progress since the session was lost had no copy in the account.
+
+**The fix.** `account.player` holds the account's player ID (stored at create and sign in; an account from before adopts the current one). Sync, the pick of a save and delete account compare it with the signed-in player first. On a mismatch the device is signed out locally: **the progress stays**, the account caches are cleared, nothing is written to the cloud, and the player is told once (`AccountService.TakeSessionLostNotice`): a SIGNED OUT popup on the menu with SIGN IN, or a line on the Account screen if it was found there. Sign out and delete are refused with `AccountError.SessionLost`. This replaces backlog #59.
+
+**Not covered:** an access token that expires while the game is running and cannot be refreshed shows COULDN'T SAVE until the next launch, which then finds the lost session.
+
+### The same progress on different platforms
+
+The open question was whether the web, Android and the Editor could write the same progress as different JSON and look like a conflict. They cannot through formatting: `SyncPlanner` parses the cloud text and writes it again on this device, so every string it compares was written here. The planner check covers a cloud save with different spacing and number format.
+
+**Rule for later content:** an older build drops a badge or plane ID it does not know when it imports, and its next upload removes it from the cloud save. Raise `LocalSave.FORMAT_VERSION` with any new badge or plane once a build without it has been released (the older build then leaves the cloud save alone).
+
+### Checks (Pass 6)
+
+| Check | Result |
+|---|---|
+| Planner, rules and error mapping, with a differently written cloud save | Passed (Editor, 2026-12-23) |
+| Live sync check against `dev`, with the lost session: reported, account forgotten, progress unchanged, nothing written, sign out refused, player told once | Passed (Editor, 2026-12-23) |
+| Minified (release) WebGL build | Passed (2026-12-23, local server, release build pointed at `dev` for this one build): starts with no console errors, signs in, reads the attempts from Cloud Code, and the save carried from one address to a second (`KeepWebSave.jspre` survives minification). Not exercised there: account create, sign in and the cloud save (they need a typed password) |
+| `production` lets a player write their own cloud save | Open: developer |
+| Accounts across web and Android on release builds | Open: developer |
+| Progress survives a new itch.io upload of a release build | Open: developer |
+
+The Editor's delete check now refuses to run while an account is signed in (it would delete that account).
+
+### Go-live (developer, in this order)
+
+1. Dashboard, `production`: enable the Username/Password sign-in provider.
+2. Dashboard, `production`, Access Control: no statement may deny players writing their own cloud save (`urn:ugs:cloud-save:*`).
+3. Deployment window, `production`: reimport the scripts, then deploy `GetDailyState`, `StartRun`, `SubmitScore`, `DeleteAccountData` and the `.ac` (never `DevSetState`).
+4. Merge this branch into `main` and push, so the privacy policy link opens.
+5. Release builds (Development Build unticked): web and Android. Create an account on one, sign in on the other, fly a competitive run, delete a throwaway account. Upload a second build to the itch.io draft and confirm the progress stayed.
+6. Clear the test entries from both `production` boards.
+7. Fill in the itch.io generative AI disclosure if it is not done. Making the page public is your call.
+
+Steps and reasons for the leaderboard part are in [leaderboard.md](leaderboard.md#environments-and-go-live-daily-play-structure-pass-9b).
+
 ## For later passes
 
-- **Pass 6:** `production` must let a player write their own cloud save; check a minified WebGL build; compare JSON from WebGL, Android and the Editor for the same progress (the sync compares strings, so a platform that formats a number differently would show a conflict for identical progress).
 - A sync costs a read before every write. If Cloud Save quotas matter, write directly with the lock held from the last sync and read only after a refusal.
 - Known edge: a sign-in or account request that times out is abandoned and may still finish later.
