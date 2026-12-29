@@ -209,8 +209,9 @@ namespace Opoint8182.UI
 		}
 
 		/// <summary>Opens the tutorial's end popup: CONTINUE is the only way off it.</summary>
-		public void ShowTutorialDone()
+		public void ShowTutorialDone(string line)
 		{
+			m_tutorialDonePopup.Q<Label>("tutorial-done-line").text = line;
 			CancelCountdown();
 			m_router.ShowPopup(m_tutorialDonePopup, dismissOnBackdrop: false);
 		}

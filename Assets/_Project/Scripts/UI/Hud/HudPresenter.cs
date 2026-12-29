@@ -41,6 +41,7 @@ namespace Opoint8182.UI
 		private float m_lastHealth = -1f;
 		private GameManager m_gameManager;
 		private bool m_restarting;
+		private bool m_taunt;
 
 		protected override void OnEnable()
 		{
@@ -124,7 +125,12 @@ namespace Opoint8182.UI
 		{
 			var gameManager = m_gameManager != null ? m_gameManager : GameManager.TryGetInstance();
 			view.SetRun(gameManager != null && gameManager.IsPracticeRun, DailyPlay.CurrentAttemptNumber, DailyPlay.ATTEMPTS_MAX);
-			if (gameManager != null && gameManager.IsTutorialRun) view.SetTutorial();
+			if (gameManager != null && gameManager.IsTutorialRun)
+			{
+				// Read once: finishing the tutorial ends the taunt, and the end popup still belongs to this run.
+				m_taunt = TutorialProgress.ShouldTaunt;
+				view.SetTutorial();
+			}
 			view.SteerChanged += OnSteerChanged;
 			view.BoostChanged += OnBoostChanged;
 			view.PauseClicked += OnPauseClicked;
@@ -210,8 +216,8 @@ namespace Opoint8182.UI
 
 			// The hints and rings follow the device: a phone (the web build in its browser too) has no keys.
 			var touch = Application.isMobilePlatform;
-			View.ShowLesson(HudPlaceholderData.TutorialCount(step, isRetry), HudPlaceholderData.TutorialStepName(step),
-				HudPlaceholderData.TutorialStepHint(step, touch));
+			View.ShowLesson(HudPlaceholderData.TutorialCount(step, isRetry, m_taunt), HudPlaceholderData.TutorialStepName(step),
+				m_taunt ? HudPlaceholderData.TutorialTauntHint(step, touch) : HudPlaceholderData.TutorialStepHint(step, touch));
 			// A repeat is not explained again: its panel goes straight to the bottom.
 			if (isRetry) View.SettleLesson();
 			View.SetControlHighlight(touch && step == TutorialStep.Steer, touch && step == TutorialStep.ToughBuilding);
@@ -219,7 +225,7 @@ namespace Opoint8182.UI
 
 		private void OnTutorialBriefingEnded() => View?.SettleLesson();
 
-		private void OnTutorialFinished() => View?.ShowTutorialDone();
+		private void OnTutorialFinished() => View?.ShowTutorialDone(m_taunt ? HudPlaceholderData.TutorialTauntDoneLine : HudPlaceholderData.TutorialDoneLine);
 
 		private void SubscribeToGameManager()
 		{

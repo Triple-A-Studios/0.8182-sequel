@@ -15,10 +15,12 @@ namespace Opoint8182.UI
 		public const string PauseTutorialModeLine = "TUTORIAL · NOTHING COUNTS";
 
 		/// <summary>Tutorial lesson panel: the line above the lesson's name.</summary>
-		public static string TutorialCount(TutorialStep step, bool isRetry)
+		public static string TutorialCount(TutorialStep step, bool isRetry, bool taunt)
 		{
 			var count = $"LESSON {(int)step + 1} OF {Enum.GetValues(typeof(TutorialStep)).Length}";
-			return isRetry ? count + " · TRY AGAIN" : count;
+			if (!isRetry) return count;
+
+			return count + (taunt ? " · SO MUCH FOR GENIUS" : " · TRY AGAIN");
 		}
 
 		/// <summary>Tutorial lesson panel: how to do it, worded for touch or for the keyboard.</summary>
@@ -34,6 +36,28 @@ namespace Opoint8182.UI
 				TutorialStep.HealBuilding => "Fly into the target to heal.",
 				TutorialStep.Coins => "Fly through them.",
 				TutorialStep.Combo => "Crashes in quick succession multiply your score.",
+				_ => string.Empty
+			};
+		}
+
+		/// <summary>Tutorial end popup.</summary>
+		public const string TutorialDoneLine = "You can revisit it anytime from HOW TO PLAY.";
+
+		public const string TutorialTauntDoneLine = "Done at last. Revisit it anytime from HOW TO PLAY.";
+
+		/// <summary><see cref="TutorialStepHint"/> for a player who skipped the tutorial and came back to it.</summary>
+		public static string TutorialTauntHint(TutorialStep step, bool touch)
+		{
+			return step switch
+			{
+				TutorialStep.Steer => (touch ? "The joystick moves" : "WASD or the arrows move") + " the plane. Shocking, we know.",
+				TutorialStep.Refuel => "Hit the target, get fuel. Even a genius can manage that.",
+				TutorialStep.ToughBuilding => (touch ? "Hold BOOST" : "Hold SHIFT") + " until you hit. Yes, keep holding.",
+				TutorialStep.Avoid => "These hit back. Too clever to fly into one, surely.",
+				TutorialStep.HealthPickup => "Grab it. You clearly needed the help.",
+				TutorialStep.HealBuilding => "Target, heal. Too smart to miss, right?",
+				TutorialStep.Coins => "Shiny things. Fly through them, professor.",
+				TutorialStep.Combo => "Three in a row. A mind like yours will find it easy.",
 				_ => string.Empty
 			};
 		}

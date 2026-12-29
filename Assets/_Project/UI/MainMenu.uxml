@@ -163,6 +163,24 @@
                 </ui:VisualElement>
             </op:LipBox>
 
+            <!-- First PLAY of a new player: the tutorial is offered once. -->
+            <op:LipBox name="popup-tutorial-offer" class="popup menu-popup-confirm">
+                <ui:Label text="FIRST FLIGHT?" class="popup__title" />
+                <ui:Label text="Learn to fly in a short tutorial. It costs no attempts." class="popup__body" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions">
+                    <op:LipButton name="tutorial-offer-yes" text="LEARN TO FLY" variant="Primary" class="menu-popup-primary" />
+                    <op:LipButton name="tutorial-offer-no" text="SKIP" variant="Secondary" class="menu-popup-secondary" />
+                </ui:VisualElement>
+            </op:LipBox>
+
+            <!-- HOW TO PLAY after a skip, until the tutorial is finished once. The line is a filler until the developer's own. -->
+            <op:LipBox name="popup-tutorial-taunt" class="popup menu-popup-confirm">
+                <ui:Label text="Filler line: your taunt goes here." class="popup__body menu-popup-taunt-line" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions menu-popup-centred">
+                    <op:LipButton name="tutorial-taunt-go" text="FINE, TEACH ME" variant="Primary" class="menu-popup-primary menu-popup-only" />
+                </ui:VisualElement>
+            </op:LipBox>
+
             <op:LipBox name="popup-overflow" class="popup menu-popup-overflow">
                 <ui:VisualElement name="overflow-settings" class="menu-row">
                     <ui:VisualElement class="menu-row__icon" picking-mode="Ignore" />

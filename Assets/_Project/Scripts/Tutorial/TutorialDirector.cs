@@ -131,6 +131,7 @@ namespace Opoint8182.Tutorial
 			}
 
 			Debug.Log("[Tutorial] Finished");
+			TutorialProgress.MarkFinished();
 			// The HUD shows the end popup, whose button goes back to the menu; the plane flies on behind it.
 			if (m_gameManager != null) m_gameManager.IsTutorialComplete = true;
 			TutorialEvents.RaiseFinished();

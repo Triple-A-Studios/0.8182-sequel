@@ -9,6 +9,7 @@ using Opoint8182.Menu3D;
 using PrimeTween;
 using Opoint8182.Share;
 using Opoint8182.Stats;
+using Opoint8182.Tutorial;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -89,6 +90,8 @@ namespace Opoint8182.UI
 		private PickSaveScreen m_pickSaveScreen;
 		private VisualElement m_popupConfirm;
 		private VisualElement m_popupCarryOver;
+		private VisualElement m_popupTutorialOffer;
+		private VisualElement m_popupTutorialTaunt;
 		private System.Action m_confirmAction;
 		private Label m_profileNameLabel;
 
@@ -296,6 +299,10 @@ namespace Opoint8182.UI
 			m_popupConfirm.style.display = DisplayStyle.None;
 			m_popupCarryOver = root.Q<VisualElement>("popup-carryover");
 			m_popupCarryOver.style.display = DisplayStyle.None;
+			m_popupTutorialOffer = root.Q<VisualElement>("popup-tutorial-offer");
+			m_popupTutorialOffer.style.display = DisplayStyle.None;
+			m_popupTutorialTaunt = root.Q<VisualElement>("popup-tutorial-taunt");
+			m_popupTutorialTaunt.style.display = DisplayStyle.None;
 
 			m_toast = new UiToast(root.Q<VisualElement>("root"));
 
@@ -567,6 +574,19 @@ namespace Opoint8182.UI
 				m_router.Show(k_AccountScreenId);
 			};
 			root.Q<LipButton>("carryover-no").clicked += () => m_router.ClosePopup();
+			root.Q<LipButton>("tutorial-offer-yes").clicked += () =>
+			{
+				TutorialProgress.MarkAccepted();
+				StartTutorial();
+			};
+			root.Q<LipButton>("tutorial-offer-no").clicked += () =>
+			{
+				TutorialProgress.MarkSkipped();
+				m_router.ClosePopup();
+				// Carry on with the PLAY that was tapped.
+				OnPlayClicked();
+			};
+			root.Q<LipButton>("tutorial-taunt-go").clicked += StartTutorial;
 
 			WireOverflowRow(root, "overflow-settings", () => m_router.Show(k_SettingsScreenId));
 			WireOverflowRow(root, "overflow-howto", OnHowToPlayClicked);
@@ -710,6 +730,13 @@ namespace Opoint8182.UI
 			if (DailyPlay.CanBeginRun(CurrentRunMode) != BeginRunResult.Started)
 			{
 				RefreshDaily();
+				return;
+			}
+
+			// A new player is offered the tutorial first, once.
+			if (TutorialProgress.ShouldOffer)
+			{
+				m_router.ShowPopup(m_popupTutorialOffer, dismissOnBackdrop: false);
 				return;
 			}
 
@@ -860,8 +887,23 @@ namespace Opoint8182.UI
 			LaunchRun();
 		}
 
-		// HOW TO PLAY: a tutorial run. It spends nothing and needs no server, so it starts on whichever tab is selected, locked or not.
+		// HOW TO PLAY. A player who skipped the offer is teased before the tutorial starts.
 		private void OnHowToPlayClicked()
+		{
+			if (m_starting || m_takingOff) return;
+
+			m_router.ClosePopup();
+			if (TutorialProgress.ShouldTaunt)
+			{
+				m_router.ShowPopup(m_popupTutorialTaunt);
+				return;
+			}
+
+			StartTutorial();
+		}
+
+		// A tutorial run. It spends nothing and needs no server, so it starts on whichever tab is selected, locked or not.
+		private void StartTutorial()
 		{
 			if (m_starting || m_takingOff) return;
 

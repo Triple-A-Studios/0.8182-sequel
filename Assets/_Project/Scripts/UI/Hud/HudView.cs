@@ -555,7 +555,7 @@ namespace Opoint8182.UI
 		private void HideLesson() => m_lessonWrap.style.display = DisplayStyle.None;
 
 		/// <summary>The tutorial's end popup. Touch controls and the pause button stop responding behind it.</summary>
-		public void ShowTutorialDone()
+		public void ShowTutorialDone(string line)
 		{
 			m_tutorialDone = true;
 			CancelLessonTimers();
@@ -563,7 +563,7 @@ namespace Opoint8182.UI
 			SetControlHighlight(false, false);
 			m_tutorialExit.style.display = DisplayStyle.None;
 			RefreshInputEnabled();
-			m_pausePopup.ShowTutorialDone();
+			m_pausePopup.ShowTutorialDone(line);
 		}
 
 		/// <summary>Shows the joystick base at <paramref name="origin"/> (panel px) with the handle offset, without input. Gallery only.</summary>

@@ -346,6 +346,11 @@
 .menu-popup-quit { width: 900px; }
 .menu-popup-confirm { width: 1020px; }
 
+/* A popup with one line and one button: both centred. */
+.menu-popup-taunt-line { -unity-text-align: middle-center; }
+.menu-popup-centred { justify-content: center; }
+.menu-popup-primary.menu-popup-only { margin-right: 0; }
+
 /* Badge popup (Player profile & run stats Pass 5): the badge's tiers, what is done and what is next. */
 .menu-popup-badge { width: 1060px; }
 

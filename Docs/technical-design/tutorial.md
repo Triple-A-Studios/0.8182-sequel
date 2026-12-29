@@ -1,6 +1,6 @@
 # How to Play tutorial
 
-The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1), the lessons (Pass 2) and the guide UI (Pass 3) exist; the first-PLAY offer and the taunt are Pass 4.
+The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1), the lessons (Pass 2) and the guide UI (Pass 3) exist; the first-PLAY offer and the taunt landed in Pass 4.
 
 ## Run mode (Pass 1)
 
@@ -35,6 +35,19 @@ After the last one a popup says the tutorial can be revisited from HOW TO PLAY; 
 - **Rings** pulse round the joystick at rest (steering lesson) and BOOST (tough building), on touch only, for the whole lesson. The joystick's ring hides with it while a thumb is down.
 - **EXIT TUTORIAL**, under the TUTORIAL tag, goes to the menu at once. It is not focusable, so a boost key cannot press it.
 - Score and coin popups show as in any run, although nothing is kept.
+
+## Offer and taunt (Pass 4)
+
+`TutorialProgress` keeps three flags in `PlayerPrefs` on the device, outside the cloud save.
+
+| Case | What happens |
+|---|---|
+| First PLAY, no finished runs, never asked or finished | Popup: LEARN TO FLY starts the tutorial; SKIP marks it skipped and carries on with that PLAY. The back key closes it and it is asked again |
+| HOW TO PLAY after a skip, tutorial not finished | Popup with one line (a filler for the developer's own, in `MainMenu.uxml`) and FINE, TEACH ME |
+| That tutorial | Same lessons; teasing hints, retry line and end line (`HudPlaceholderData`) |
+| Tutorial finished once | No more offer or taunt |
+
+Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows the offer on a device that has runs; `Tools > Tutorial > Reset` clears the flags.
 
 ## It cannot be lost
 
