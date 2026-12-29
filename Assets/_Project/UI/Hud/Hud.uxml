@@ -24,6 +24,7 @@
                 <ui:VisualElement name="joystick-idle-anchor" class="hud-joy-idle-anchor" picking-mode="Ignore">
                     <ui:VisualElement name="touch-joystick-idle" class="hud-joy-idle" picking-mode="Ignore">
                         <ui:VisualElement name="touch-joystick-idle-handle" class="hud-joy-handle hud-joy-idle-handle" picking-mode="Ignore" />
+                        <ui:VisualElement name="joystick-highlight" class="hud-highlight" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
@@ -33,6 +34,16 @@
                 </ui:VisualElement>
 
                 <ui:Label name="practice-tag" text="PRACTICE" class="t-nunito-extrabold hud-practice-tag" picking-mode="Ignore" />
+
+                <!-- Tutorial only: the way out, and the lesson panel on the plane (HudView.ShowLesson). -->
+                <op:LipButton name="tutorial-exit" text="EXIT TUTORIAL" variant="Secondary" class="hud-tutorial-exit" focusable="false" />
+                <ui:VisualElement name="lesson-wrap" class="hud-lesson-wrap" picking-mode="Ignore">
+                    <ui:VisualElement name="lesson-panel" class="hud-lesson" picking-mode="Ignore">
+                        <ui:Label name="lesson-count" class="t-nunito-extrabold hud-lesson__count" picking-mode="Ignore" />
+                        <ui:Label name="lesson-title" class="t-baloo-extrabold hud-lesson__title" picking-mode="Ignore" />
+                        <ui:Label name="lesson-hint" class="t-nunito-semibold hud-lesson__hint" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
 
                 <ui:VisualElement name="top-stack" class="hud-top-stack" picking-mode="Ignore">
                     <ui:VisualElement name="fuel-cluster" class="hud-fuel-cluster" picking-mode="Ignore">
@@ -55,6 +66,7 @@
 
                 <op:LipBox name="touch-boost-button" variant="Primary" class="hud-boost">
                     <ui:Label text="BOOST" class="lipbox__label hud-boost-label" picking-mode="Ignore" />
+                    <ui:VisualElement name="boost-highlight" class="hud-highlight" picking-mode="Ignore" />
                 </op:LipBox>
 
                 <ui:VisualElement name="hit-wrap" class="hud-hit-wrap" picking-mode="Ignore">

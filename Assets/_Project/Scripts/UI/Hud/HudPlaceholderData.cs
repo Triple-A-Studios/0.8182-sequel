@@ -1,3 +1,4 @@
+using System;
 using Opoint8182.Tutorial;
 namespace Opoint8182.UI
 {
@@ -13,8 +14,29 @@ namespace Opoint8182.UI
 		/// <summary>Pause popup: mode line in the tutorial, which counts toward nothing.</summary>
 		public const string PauseTutorialModeLine = "TUTORIAL · NOTHING COUNTS";
 
-		/// <summary>Tutorial stand-in toasts, until the guide panel and its text land.</summary>
-		public const string TutorialRetryPrefix = "AGAIN · ";
+		/// <summary>Tutorial lesson panel: the line above the lesson's name.</summary>
+		public static string TutorialCount(TutorialStep step, bool isRetry)
+		{
+			var count = $"LESSON {(int)step + 1} OF {Enum.GetValues(typeof(TutorialStep)).Length}";
+			return isRetry ? count + " · TRY AGAIN" : count;
+		}
+
+		/// <summary>Tutorial lesson panel: how to do it, worded for touch or for the keyboard.</summary>
+		public static string TutorialStepHint(TutorialStep step, bool touch)
+		{
+			return step switch
+			{
+				TutorialStep.Steer => touch ? "Drag your thumb on the joystick." : "Use WASD or the arrow keys.",
+				TutorialStep.Refuel => "Fly into the target on the building to fill your fuel.",
+				TutorialStep.ToughBuilding => (touch ? "Hold BOOST" : "Hold SHIFT") + " until you hit it.",
+				TutorialStep.Avoid => "They hurt. Fly around them.",
+				TutorialStep.HealthPickup => "Fly through the pickup to heal.",
+				TutorialStep.HealBuilding => "Fly into the target to heal.",
+				TutorialStep.Coins => "Fly through them.",
+				TutorialStep.Combo => "Crashes in quick succession multiply your score.",
+				_ => string.Empty
+			};
+		}
 
 		public static string TutorialStepName(TutorialStep step)
 		{

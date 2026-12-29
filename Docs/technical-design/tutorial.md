@@ -1,6 +1,6 @@
 # How to Play tutorial
 
-The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1) and the lessons (Pass 2) exist; the guide UI is Pass 3, so for now each lesson only shows its name as a message on the plane. The end popup landed with Pass 2.
+The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1), the lessons (Pass 2) and the guide UI (Pass 3) exist; the first-PLAY offer and the taunt are Pass 4.
 
 ## Run mode (Pass 1)
 
@@ -26,7 +26,15 @@ The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-
 
 After the last one a popup says the tutorial can be revisited from HOW TO PLAY; CONTINUE goes to the menu. Behind it the plane flies on, touch controls and the pause button are off, and `GameManager.IsTutorialComplete` makes `Pause` refuse (the back key and losing focus included), so nothing can replace the popup. All waits stop while paused; restarting starts from the first lesson.
 
-`TutorialEvents` (`StepStarted(step, isRetry)`, `Finished`) is what the guide UI listens to. `HudPresenter` shows the stand-in message (strings in `HudPlaceholderData`, 5 s) on the plane, a little below the middle of the screen. The heal lessons lower health with `TutorialEvents.IsSettingUp` set, so no damage feedback shows.
+`TutorialEvents` (`StepStarted(step, isRetry)`, `Finished`) is what the guide UI listens to. The heal lessons lower health with `TutorialEvents.IsSettingUp` set, so no damage feedback shows.
+
+## Guide UI (Pass 3)
+
+- **Lesson panel** (`HudView.ShowLesson` / `SettleLesson`): the lesson number, its name and one line on how. It first appears on the plane with the game standing still (`TutorialDirector.Brief`, `Time.timeScale` 0). A touch, click or key (Escape aside, and not in the first 0.4 s), or 5 s with none, sends it to the bottom and starts the game again; 5 s later it fades. A missed lesson shows it at the bottom straight away, with TRY AGAIN and no freeze. A pause holds the count. Any touch counts, the pause and exit buttons included.
+- **Wording** follows `Application.isMobilePlatform`: joystick and BOOST on touch, WASD / arrows and SHIFT otherwise. Strings are in `HudPlaceholderData`.
+- **Rings** pulse round the joystick at rest (steering lesson) and BOOST (tough building), on touch only, for the whole lesson. The joystick's ring hides with it while a thumb is down.
+- **EXIT TUTORIAL**, under the TUTORIAL tag, goes to the menu at once. It is not focusable, so a boost key cannot press it.
+- Score and coin popups show as in any run, although nothing is kept.
 
 ## It cannot be lost
 

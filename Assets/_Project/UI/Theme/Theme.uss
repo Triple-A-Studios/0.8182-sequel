@@ -497,8 +497,7 @@
 }
 
 /* ==========================================================================
-   Toast (UiToast.cs): one short message, centred on its host, hung from the top (.ui-toast--top) or set on the
-   bottom (.ui-toast--bottom); the offset is set in code.
+   Toast (UiToast.cs): one short message, centred on its host or hung from the top (.ui-toast--top, top set in code).
    ========================================================================== */
 
 .ui-toast {
@@ -515,11 +514,6 @@
 .ui-toast--top {
     bottom: auto;
     justify-content: flex-start;
-}
-
-.ui-toast--bottom {
-    top: auto;
-    justify-content: flex-end;
 }
 
 .ui-toast__label {

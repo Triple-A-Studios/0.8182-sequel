@@ -38,9 +38,6 @@ namespace Opoint8182.UI
 		[FoldoutGroup("Tunables")] [SerializeField] [Range(0f, 1f)] private float m_lowFuelThreshold = HudView.DefaultLowFuelThreshold;
 		[FoldoutGroup("Tunables")] [SerializeField] [Range(0f, 1f)] private float m_lowHealthThreshold = HudView.DefaultLowHealthThreshold;
 
-		// Long enough to still be up when the plane reaches what the lesson placed.
-		private const long k_TutorialToastMs = 5000;
-
 		private float m_lastHealth = -1f;
 		private GameManager m_gameManager;
 		private bool m_restarting;
@@ -54,6 +51,7 @@ namespace Opoint8182.UI
 			CombatEvents.Restored += OnRestored;
 			CoinEvents.PickupCollected += OnCoinPickupCollected;
 			TutorialEvents.StepStarted += OnTutorialStepStarted;
+			TutorialEvents.BriefingEnded += OnTutorialBriefingEnded;
 			TutorialEvents.Finished += OnTutorialFinished;
 
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.AddListener(OnFuelChanged);
@@ -92,6 +90,7 @@ namespace Opoint8182.UI
 			CombatEvents.Restored -= OnRestored;
 			CoinEvents.PickupCollected -= OnCoinPickupCollected;
 			TutorialEvents.StepStarted -= OnTutorialStepStarted;
+			TutorialEvents.BriefingEnded -= OnTutorialBriefingEnded;
 			TutorialEvents.Finished -= OnTutorialFinished;
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.RemoveListener(OnFuelChanged);
 			if (m_healthSystem != null) m_healthSystem.HealthValue.RemoveListener(OnHealthChanged);
@@ -135,6 +134,7 @@ namespace Opoint8182.UI
 			view.PausePopup.RestartRequested += OnRestartRequested;
 			view.PausePopup.QuitRequested += OnQuitRequested;
 			view.PausePopup.TutorialContinueRequested += OnQuitRequested;
+			view.TutorialExitClicked += OnQuitRequested;
 
 			if (m_fuelSystem != null)
 			{
@@ -204,11 +204,20 @@ namespace Opoint8182.UI
 			View.PausePopup.Show();
 		}
 
-		// Stand-in until the guide panel: the lesson's name as a message at the bottom.
 		private void OnTutorialStepStarted(TutorialStep step, bool isRetry)
 		{
-			View?.ShowLessonMessage(isRetry ? HudPlaceholderData.TutorialRetryPrefix + HudPlaceholderData.TutorialStepName(step) : HudPlaceholderData.TutorialStepName(step), k_TutorialToastMs);
+			if (View == null) return;
+
+			// The hints and rings follow the device: a phone (the web build in its browser too) has no keys.
+			var touch = Application.isMobilePlatform;
+			View.ShowLesson(HudPlaceholderData.TutorialCount(step, isRetry), HudPlaceholderData.TutorialStepName(step),
+				HudPlaceholderData.TutorialStepHint(step, touch));
+			// A repeat is not explained again: its panel goes straight to the bottom.
+			if (isRetry) View.SettleLesson();
+			View.SetControlHighlight(touch && step == TutorialStep.Steer, touch && step == TutorialStep.ToughBuilding);
 		}
+
+		private void OnTutorialBriefingEnded() => View?.SettleLesson();
 
 		private void OnTutorialFinished() => View?.ShowTutorialDone();
 

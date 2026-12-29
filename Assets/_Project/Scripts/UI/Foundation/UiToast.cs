@@ -18,8 +18,7 @@ namespace Opoint8182.UI
 
 		/// <param name="host">Full-panel (or full-screen) element to put the toast in.</param>
 		/// <param name="topOffset">Distance from the host's top edge, or null to centre the toast on the host.</param>
-		/// <param name="bottomOffset">Distance from the host's bottom edge instead; not together with <paramref name="topOffset"/>.</param>
-		public UiToast(VisualElement host, float? topOffset = null, float? bottomOffset = null)
+		public UiToast(VisualElement host, float? topOffset = null)
 		{
 			m_root = new VisualElement { name = "ui-toast", pickingMode = PickingMode.Ignore };
 			m_root.AddToClassList("ui-toast");
@@ -27,12 +26,6 @@ namespace Opoint8182.UI
 			{
 				m_root.AddToClassList("ui-toast--top");
 				m_root.style.top = topOffset.Value;
-			}
-
-			if (bottomOffset.HasValue)
-			{
-				m_root.AddToClassList("ui-toast--bottom");
-				m_root.style.bottom = bottomOffset.Value;
 			}
 
 			m_label = new Label { name = "ui-toast-label", pickingMode = PickingMode.Ignore };

@@ -10,6 +10,7 @@ using Opoint8182.Pickup;
 using Opoint8182.Player;
 using Opoint8182.Spawning;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Bldng = Opoint8182.Building.Building;
 
 namespace Opoint8182.Tutorial
@@ -24,6 +25,11 @@ namespace Opoint8182.Tutorial
 	{
 		private const float k_StartDelay = 1.5f;
 		private const float k_StepGap = 1.5f;
+
+		// How long the game stands still behind a lesson's panel, and how long a press is ignored at first (a player already
+		// tapping BOOST or a key would otherwise dismiss a panel they have not seen).
+		private const float k_BriefingSeconds = 5f;
+		private const float k_InputGraceSeconds = 0.4f;
 
 		// How far ahead the first thing of an attempt is placed: about five seconds of cruising.
 		private const float k_Ahead = 100f;
@@ -42,6 +48,7 @@ namespace Opoint8182.Tutorial
 		private const int k_CoinsNeeded = 2;
 		private const int k_ComboBuildings = 3;
 
+		private GameManager m_gameManager;
 		private PlaneController m_planeController;
 		private FuelSystem m_fuelSystem;
 		private HealthSystem m_healthSystem;
@@ -83,6 +90,7 @@ namespace Opoint8182.Tutorial
 
 		private IEnumerator Start()
 		{
+			m_gameManager = GameManager.TryGetInstance();
 			m_spawnManager = SpawnManager.TryGetInstance();
 			if (m_spawnManager == null)
 			{
@@ -102,13 +110,17 @@ namespace Opoint8182.Tutorial
 					Debug.Log($"[Tutorial] {step}{(isRetry ? " again" : string.Empty)}");
 					TutorialEvents.RaiseStepStarted(step, isRetry);
 
+					if (step != TutorialStep.Steer) Place(step);
+
+					// The first time round the game stands still behind the panel; a repeat flies straight on.
+					if (!isRetry) yield return Brief();
+
 					if (step == TutorialStep.Steer)
 					{
 						yield return Steer();
 					}
 					else
 					{
-						Place(step);
 						while (transform.position.z < m_lastZ + k_PassMargin) yield return null;
 					}
 
@@ -120,9 +132,51 @@ namespace Opoint8182.Tutorial
 
 			Debug.Log("[Tutorial] Finished");
 			// The HUD shows the end popup, whose button goes back to the menu; the plane flies on behind it.
-			var gameManager = GameManager.TryGetInstance();
-			if (gameManager != null) gameManager.IsTutorialComplete = true;
+			if (m_gameManager != null) m_gameManager.IsTutorialComplete = true;
 			TutorialEvents.RaiseFinished();
+		}
+
+		// Freezes the clock until a touch, click or key, or for k_BriefingSeconds. A pause in the meantime holds the count.
+		private IEnumerator Brief()
+		{
+			var shown = 0f;
+			while (shown < k_BriefingSeconds)
+			{
+				if (!IsPaused)
+				{
+					// Every frame: resuming from a pause (or a hit-stop ending) sets the clock running again.
+					Time.timeScale = 0f;
+					if (shown > k_InputGraceSeconds && AnyPress()) break;
+
+					shown += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+				}
+
+				yield return null;
+			}
+
+			// A pause asked for by that same press keeps the clock stopped.
+			if (!IsPaused) Time.timeScale = 1f;
+			TutorialEvents.RaiseBriefingEnded();
+		}
+
+		private bool IsPaused => m_gameManager != null && m_gameManager.IsPaused;
+
+		// Escape is left out: it opens the pause popup.
+		private static bool AnyPress()
+		{
+			var keyboard = Keyboard.current;
+			if (keyboard != null && keyboard.anyKey.wasPressedThisFrame && !keyboard.escapeKey.wasPressedThisFrame) return true;
+
+			if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;
+
+			if (Touchscreen.current == null) return false;
+
+			foreach (var touch in Touchscreen.current.touches)
+			{
+				if (touch.press.wasPressedThisFrame) return true;
+			}
+
+			return false;
 		}
 
 		private IEnumerator Steer()

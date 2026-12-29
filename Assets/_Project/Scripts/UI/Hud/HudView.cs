@@ -23,6 +23,10 @@ namespace Opoint8182.UI
 		private const float k_ComboMinScale = 0.78f;
 		private const float k_ComboMinOpacity = 0.7f;
 		private const long k_GroundFlashPeriodMs = 350;
+		private const long k_HighlightPulseMs = 450;
+		private const long k_LessonStayMs = 5000;
+		// Matches the opacity transition of .hud-lesson-wrap.
+		private const long k_LessonFadeMs = 600;
 		private const float k_GroundFlashHigh = 0.85f;
 		private const float k_GroundFlashLow = 0.25f;
 		private const long k_LowFuelFlashPeriodMs = 500;
@@ -48,7 +52,16 @@ namespace Opoint8182.UI
 		private readonly VisualElement m_comboFace;
 		private readonly Label m_comboLabel;
 		private readonly UiToast m_toast;
-		private readonly UiToast m_lessonToast;
+		private readonly VisualElement m_lessonWrap;
+		private readonly Label m_lessonCount;
+		private readonly Label m_lessonTitle;
+		private readonly Label m_lessonHint;
+		private readonly LipButton m_tutorialExit;
+		private readonly VisualElement m_joystickHighlight;
+		private readonly VisualElement m_boostHighlight;
+		private IVisualElementScheduledItem m_lessonFade;
+		private IVisualElementScheduledItem m_lessonHide;
+		private IVisualElementScheduledItem m_highlightPulse;
 		private readonly HudTouchControls m_touchControls;
 		private readonly VisualElement m_topStack;
 		private readonly VisualElement m_ceilingBanner;
@@ -99,6 +112,9 @@ namespace Opoint8182.UI
 		/// </summary>
 		public bool PauseOpensPopup { get; set; }
 
+		/// <summary>EXIT TUTORIAL tapped.</summary>
+		public event Action TutorialExitClicked;
+
 		/// <summary>Raised when the pause button is tapped.</summary>
 		public event Action PauseClicked;
 
@@ -120,8 +136,14 @@ namespace Opoint8182.UI
 			m_comboLabel = root.Q<Label>("combo-label");
 			// Hung below the top-left stack so a message never hides the fuel / health read-out.
 			m_toast = new UiToast(root, 230f);
-			// The tutorial's lesson messages sit on the plane, a little below the middle of the screen, where the player is looking.
-			m_lessonToast = new UiToast(root.Q<VisualElement>("hud-content"), bottomOffset: 405f);
+			m_lessonWrap = root.Q<VisualElement>("lesson-wrap");
+			m_lessonCount = root.Q<Label>("lesson-count");
+			m_lessonTitle = root.Q<Label>("lesson-title");
+			m_lessonHint = root.Q<Label>("lesson-hint");
+			m_tutorialExit = root.Q<LipButton>("tutorial-exit");
+			m_tutorialExit.clicked += () => TutorialExitClicked?.Invoke();
+			m_joystickHighlight = root.Q<VisualElement>("joystick-highlight");
+			m_boostHighlight = root.Q<VisualElement>("boost-highlight");
 			m_topStack = root.Q<VisualElement>("top-stack");
 			m_ceilingBanner = root.Q<VisualElement>("ceiling-banner");
 			m_ceilingCount = root.Q<Label>("ceiling-count");
@@ -326,6 +348,9 @@ namespace Opoint8182.UI
 		/// <summary>The tutorial: the practice tag reads TUTORIAL, and the pause popup restarts and quits without asking.</summary>
 		public void SetTutorial()
 		{
+			// The damage sticker moves up, clear of the lesson panel when that is at the bottom.
+			m_hitWrap.AddToClassList("hud-hit-wrap--tutorial");
+			m_tutorialExit.style.display = DisplayStyle.Flex;
 			m_practiceTag.text = "TUTORIAL";
 			m_practiceTag.style.display = DisplayStyle.Flex;
 			m_pausePopup.SetTutorial();
@@ -473,16 +498,70 @@ namespace Opoint8182.UI
 			m_toast.Show(message, durationMs);
 		}
 
-		public void ShowLessonMessage(string message, long durationMs)
+		/// <summary>The tutorial's lesson panel, on the plane. It stays there until <see cref="SettleLesson"/>.</summary>
+		public void ShowLesson(string count, string title, string hint)
 		{
-			m_lessonToast.Show(message, durationMs);
+			CancelLessonTimers();
+			m_lessonCount.text = count;
+			m_lessonTitle.text = title;
+			m_lessonHint.text = hint;
+			m_lessonWrap.RemoveFromClassList("hud-lesson-wrap--bottom");
+			m_lessonWrap.RemoveFromClassList("hud-lesson-wrap--faded");
+			m_lessonWrap.style.display = DisplayStyle.Flex;
 		}
+
+		/// <summary>Moves the lesson panel to the bottom, out of the way, and fades it out a little later.</summary>
+		public void SettleLesson()
+		{
+			CancelLessonTimers();
+			m_lessonWrap.AddToClassList("hud-lesson-wrap--bottom");
+			m_lessonFade = m_lessonWrap.schedule.Execute(FadeLesson).StartingIn(k_LessonStayMs);
+		}
+
+		private void FadeLesson()
+		{
+			m_lessonWrap.AddToClassList("hud-lesson-wrap--faded");
+			m_lessonHide = m_lessonWrap.schedule.Execute(HideLesson).StartingIn(k_LessonFadeMs);
+		}
+
+		private void CancelLessonTimers()
+		{
+			m_lessonFade?.Pause();
+			m_lessonHide?.Pause();
+		}
+
+		/// <summary>Pulses a ring round the joystick at rest, the BOOST button, or neither.</summary>
+		public void SetControlHighlight(bool joystick, bool boost)
+		{
+			m_joystickHighlight.style.display = joystick ? DisplayStyle.Flex : DisplayStyle.None;
+			m_boostHighlight.style.display = boost ? DisplayStyle.Flex : DisplayStyle.None;
+
+			if (!joystick && !boost)
+			{
+				m_highlightPulse?.Pause();
+				return;
+			}
+
+			m_highlightPulse ??= Root.schedule.Execute(PulseHighlights).Every(k_HighlightPulseMs);
+			m_highlightPulse.Resume();
+		}
+
+		private void PulseHighlights()
+		{
+			m_joystickHighlight.ToggleInClassList("hud-highlight--out");
+			m_boostHighlight.ToggleInClassList("hud-highlight--out");
+		}
+
+		private void HideLesson() => m_lessonWrap.style.display = DisplayStyle.None;
 
 		/// <summary>The tutorial's end popup. Touch controls and the pause button stop responding behind it.</summary>
 		public void ShowTutorialDone()
 		{
 			m_tutorialDone = true;
-			m_lessonToast.Hide();
+			CancelLessonTimers();
+			HideLesson();
+			SetControlHighlight(false, false);
+			m_tutorialExit.style.display = DisplayStyle.None;
 			RefreshInputEnabled();
 			m_pausePopup.ShowTutorialDone();
 		}

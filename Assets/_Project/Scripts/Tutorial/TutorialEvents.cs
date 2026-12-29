@@ -8,6 +8,9 @@ namespace Opoint8182.Tutorial
 		/// <summary>A lesson started; <c>true</c> when the same one is being repeated after a miss.</summary>
 		public static event Action<TutorialStep, bool> StepStarted;
 
+		/// <summary>The game is moving again after standing still behind a lesson's panel.</summary>
+		public static event Action BriefingEnded;
+
 		/// <summary>Every lesson is done.</summary>
 		public static event Action Finished;
 
@@ -15,6 +18,7 @@ namespace Opoint8182.Tutorial
 		public static bool IsSettingUp { get; set; }
 
 		public static void RaiseStepStarted(TutorialStep step, bool isRetry) => StepStarted?.Invoke(step, isRetry);
+		public static void RaiseBriefingEnded() => BriefingEnded?.Invoke();
 		public static void RaiseFinished() => Finished?.Invoke();
 	}
 }

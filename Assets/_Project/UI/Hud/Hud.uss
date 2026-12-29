@@ -249,6 +249,89 @@
     letter-spacing: 2px;
 }
 
+/* ---- Tutorial: exit button under the tag, the lesson panel on the plane, and the ring round the control a lesson uses. ---- */
+
+.hud-tutorial-exit {
+    display: none;
+    position: absolute;
+    left: 44px;
+    top: 268px;
+    width: 300px;
+    height: 84px;
+}
+
+/* A full-height strip with the panel at its foot. Lifted by a third of its height it puts the panel on the plane, a little
+   below the middle of the screen; HudView slides it down (--bottom), then fades it (--faded). */
+.hud-lesson-wrap {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding-bottom: 12px;
+    align-items: center;
+    justify-content: flex-end;
+    translate: 0 -33%;
+    transition-property: translate, opacity;
+    transition-duration: 0.35s, 0.6s;
+}
+
+.hud-lesson-wrap--bottom { translate: 0 0; }
+
+.hud-lesson-wrap--faded { opacity: 0; }
+
+.hud-hit-wrap--tutorial { top: 67%; }
+
+.hud-lesson {
+    align-items: center;
+    max-width: 1200px;
+    padding: 12px 40px 16px 40px;
+    border-width: 3px;
+    border-radius: 20px;
+    border-color: var(--border-soft);
+    background-color: rgba(16, 24, 35, 0.9);
+}
+
+.hud-lesson__count {
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: var(--amber);
+}
+
+.hud-lesson__title {
+    font-size: 40px;
+    color: var(--ink);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.hud-lesson__hint {
+    font-size: 28px;
+    color: var(--ink-70);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.hud-highlight {
+    display: none;
+    position: absolute;
+    left: -22px;
+    right: -22px;
+    top: -22px;
+    bottom: -22px;
+    border-width: 8px;
+    border-radius: 200px;
+    border-color: var(--amber);
+    transition-property: scale, opacity;
+    transition-duration: 0.4s;
+}
+
+.hud-highlight--out {
+    scale: 1.12 1.12;
+    opacity: 0.35;
+}
+
 /* ---- Combo sticker (screen left). HudView drives scale / colours from the combo timer. ---- */
 
 .hud-combo-sticker {
