@@ -340,7 +340,7 @@ Before the page goes public (Pass 6; making it public is the developer's call): 
 
 - **Pass 1** — Tutorial run mode: HOW TO PLAY starts a tutorial run and leaving it returns to the menu; nothing is spent, recorded, submitted or banked (`DailyPlay.RunCountsAsAttempt` is true for every mode but practice today, so it has to change), the menu keeps its COMPETITIVE / PRACTICE tab, and fuel, health, ground, ceiling and side bounds cannot end the run
 - **Pass 2** — Lessons: a step sequence with scripted spawning in place of the random spawner, success detection per step, and a missed step repeating
-- **Pass 3** — Guide UI: the prompt panel, highlights on the HUD controls, touch and keyboard wording, a way out at any time, and the finish screen
+- **Pass 3** — Guide UI: the prompt panel, highlights on the HUD controls, touch and keyboard wording, and a way out at any time (the finish popup landed in Pass 2)
 - **Pass 4** — First-PLAY offer and the taunt: the one-time offer, the skipped and finished flags, the HOW TO PLAY popup (filler line) and the second set of guide text
 - **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
 

@@ -40,6 +40,9 @@ namespace Opoint8182.Game
         /// <summary>The How to Play tutorial: it cannot be lost (<c>TutorialGuard</c>) and nothing about it is recorded, banked or submitted.</summary>
         public bool IsTutorialRun => m_isTutorialRun || DailyPlay.Mode == RunMode.Tutorial;
 
+        /// <summary>The tutorial's last lesson is done and its end popup is up: the run cannot be paused any more. Set by <c>TutorialDirector</c>.</summary>
+        public bool IsTutorialComplete { get; set; }
+
         /// <summary>The stats of the run that just ended, recorded in <see cref="PlayerStats"/> before <see cref="RunEnded"/> fires. Default until then.</summary>
         public RunStats LastRun { get; private set; }
 
@@ -146,7 +149,7 @@ namespace Opoint8182.Game
         /// </summary>
         public void Pause()
         {
-            if (!IsPlaying || !IsRunActive || m_pauseRequested) return;
+            if (!IsPlaying || !IsRunActive || m_pauseRequested || IsTutorialComplete) return;
 
             m_pauseRequested = true;
         }

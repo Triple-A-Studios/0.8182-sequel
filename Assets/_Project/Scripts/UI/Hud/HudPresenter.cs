@@ -11,6 +11,7 @@ using Opoint8182.Lateral;
 using Opoint8182.Menu3D;
 using Opoint8182.Player;
 using Opoint8182.Score;
+using Opoint8182.Tutorial;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -37,6 +38,9 @@ namespace Opoint8182.UI
 		[FoldoutGroup("Tunables")] [SerializeField] [Range(0f, 1f)] private float m_lowFuelThreshold = HudView.DefaultLowFuelThreshold;
 		[FoldoutGroup("Tunables")] [SerializeField] [Range(0f, 1f)] private float m_lowHealthThreshold = HudView.DefaultLowHealthThreshold;
 
+		// Long enough to still be up when the plane reaches what the lesson placed.
+		private const long k_TutorialToastMs = 5000;
+
 		private float m_lastHealth = -1f;
 		private GameManager m_gameManager;
 		private bool m_restarting;
@@ -49,6 +53,8 @@ namespace Opoint8182.UI
 			SettingsService.Changed += OnSettingsChanged;
 			CombatEvents.Restored += OnRestored;
 			CoinEvents.PickupCollected += OnCoinPickupCollected;
+			TutorialEvents.StepStarted += OnTutorialStepStarted;
+			TutorialEvents.Finished += OnTutorialFinished;
 
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.AddListener(OnFuelChanged);
 			if (m_healthSystem != null) m_healthSystem.HealthValue.AddListener(OnHealthChanged);
@@ -85,6 +91,8 @@ namespace Opoint8182.UI
 			View?.StopEntrance();
 			CombatEvents.Restored -= OnRestored;
 			CoinEvents.PickupCollected -= OnCoinPickupCollected;
+			TutorialEvents.StepStarted -= OnTutorialStepStarted;
+			TutorialEvents.Finished -= OnTutorialFinished;
 			if (m_fuelSystem != null) m_fuelSystem.FuelValue.RemoveListener(OnFuelChanged);
 			if (m_healthSystem != null) m_healthSystem.HealthValue.RemoveListener(OnHealthChanged);
 			if (m_scoreSystem != null)
@@ -126,6 +134,7 @@ namespace Opoint8182.UI
 			view.PausePopup.CountdownFinished += OnCountdownFinished;
 			view.PausePopup.RestartRequested += OnRestartRequested;
 			view.PausePopup.QuitRequested += OnQuitRequested;
+			view.PausePopup.TutorialContinueRequested += OnQuitRequested;
 
 			if (m_fuelSystem != null)
 			{
@@ -194,6 +203,14 @@ namespace Opoint8182.UI
 
 			View.PausePopup.Show();
 		}
+
+		// Stand-in until the guide panel: the lesson's name as a message at the bottom.
+		private void OnTutorialStepStarted(TutorialStep step, bool isRetry)
+		{
+			View?.ShowLessonMessage(isRetry ? HudPlaceholderData.TutorialRetryPrefix + HudPlaceholderData.TutorialStepName(step) : HudPlaceholderData.TutorialStepName(step), k_TutorialToastMs);
+		}
+
+		private void OnTutorialFinished() => View?.ShowTutorialDone();
 
 		private void SubscribeToGameManager()
 		{
@@ -336,7 +353,7 @@ namespace Opoint8182.UI
 			View.SetHealth(m_healthSystem.HealthFraction);
 			View.SetLowHealth(m_healthSystem.HealthFraction <= m_lowHealthThreshold);
 
-			if (m_lastHealth >= 0f && health < m_lastHealth) View.ShowDamage(m_lastHealth - health);
+			if (m_lastHealth >= 0f && health < m_lastHealth && !TutorialEvents.IsSettingUp) View.ShowDamage(m_lastHealth - health);
 			m_lastHealth = health;
 		}
 

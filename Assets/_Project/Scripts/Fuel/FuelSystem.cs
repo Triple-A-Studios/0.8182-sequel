@@ -28,6 +28,7 @@ namespace Opoint8182.Fuel
         private ObservableFloat Fuel => m_fuel ??= new ObservableFloat(m_maxFuel);
 
         public ObservableFloat FuelValue => Fuel;
+        public float MaxFuel => m_maxFuel;
         public float FuelFraction => m_maxFuel > 0f ? Mathf.Clamp01(Fuel.Value / m_maxFuel) : 0f;
 
         /// <summary>Fuel never drains below this share of the tank. 0 (every normal run) lets it run out; the tutorial raises it.</summary>

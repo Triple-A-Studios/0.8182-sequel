@@ -23,6 +23,7 @@ namespace Opoint8182.Health
         private ObservableFloat Health => m_health ??= new ObservableFloat(m_maxHealth);
 
         public ObservableFloat HealthValue => Health;
+        public float MaxHealth => m_maxHealth;
         public float HealthFraction => m_maxHealth > 0f ? Mathf.Clamp01(Health.Value / m_maxHealth) : 0f;
 
         /// <summary>Damage never takes health below this share. 0 (every normal run) lets it run out; the tutorial raises it.</summary>

@@ -1,6 +1,6 @@
 # How to Play tutorial
 
-The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). Only the run mode (Pass 1) exists so far: a tutorial is an endless run over the normal random spawner until Pass 2 adds the lessons.
+The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1) and the lessons (Pass 2) exist; the guide UI is Pass 3, so for now each lesson only shows its name as a message on the plane. The end popup landed with Pass 2.
 
 ## Run mode (Pass 1)
 
@@ -8,6 +8,25 @@ The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-
 - **Start:** the menu's HOW TO PLAY row calls `MainMenuController.OnHowToPlayClicked`, then the same `LaunchRun` (rooftop takeoff) as PLAY. It works on a locked tab and offline.
 - **`GameManager.IsTutorialRun`** is the mode, or the Inspector's `Is Tutorial Run` for the `Prototype` scene opened on its own (set before Play).
 - **Leave:** RESTART RUN and QUIT TO MENU in the pause popup go straight through, like practice. The HUD tag reads TUTORIAL.
+
+## Lessons (Pass 2)
+
+`Scripts/Tutorial/TutorialDirector.cs`, added to the plane with the guard, flies `TutorialStep` in order. `SpawnManager` places nothing on its own in a tutorial (no random spawns or coins, culling only); the director places each attempt's things with `SpawnScripted`, about 100 units ahead. An attempt is judged once the plane is 10 units past the last of them, and the same lesson repeats until it passes. 1.5 s between attempts.
+
+| Step | Placed | Passes when |
+|---|---|---|
+| Steer | nothing | the stick or keys were held 0.4 s each of left, right, up and down (no miss) |
+| Refuel | a normal building, fuel first brought down to 50% | its weak point was hit |
+| ToughBuilding | a tough building | it was broken (boost) |
+| Avoid | one large obstacle, then one bird | nothing did damage |
+| HealthPickup | a health pickup, health first brought down to 50% | it was collected |
+| HealBuilding | a heal building, health first brought down to 50% | it healed (weak point) |
+| Coins | three coins | at least two were collected |
+| Combo | three normal buildings, 35 apart | all three were crashed |
+
+After the last one a popup says the tutorial can be revisited from HOW TO PLAY; CONTINUE goes to the menu. Behind it the plane flies on, touch controls and the pause button are off, and `GameManager.IsTutorialComplete` makes `Pause` refuse (the back key and losing focus included), so nothing can replace the popup. All waits stop while paused; restarting starts from the first lesson.
+
+`TutorialEvents` (`StepStarted(step, isRetry)`, `Finished`) is what the guide UI listens to. `HudPresenter` shows the stand-in message (strings in `HudPlaceholderData`, 5 s) on the plane, a little below the middle of the screen. The heal lessons lower health with `TutorialEvents.IsSettingUp` set, so no damage feedback shows.
 
 ## It cannot be lost
 

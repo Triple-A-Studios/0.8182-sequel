@@ -174,7 +174,11 @@ namespace Opoint8182.Player
         private void HandleRunStarted()
         {
             // Before the systems below are switched on, so a tutorial run is never without it.
-            if (m_gameManager.IsTutorialRun && GetComponent<TutorialGuard>() == null) gameObject.AddComponent<TutorialGuard>();
+            if (m_gameManager.IsTutorialRun && GetComponent<TutorialGuard>() == null)
+            {
+                gameObject.AddComponent<TutorialGuard>();
+                gameObject.AddComponent<TutorialDirector>();
+            }
 
             m_planeController.enabled = true;
             m_fuelSystem.enabled = true;

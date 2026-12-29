@@ -768,6 +768,14 @@
     margin-right: 24px;
 }
 
+/* The tutorial's end popup has the one button, centred. */
+.hud-done-actions { justify-content: center; }
+
+.hud-done-continue {
+    width: 520px;
+    height: 124px;
+}
+
 .hud-leave-secondary {
     width: 320px;
     height: 124px;

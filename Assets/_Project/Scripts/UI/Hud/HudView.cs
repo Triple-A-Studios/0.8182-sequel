@@ -48,6 +48,7 @@ namespace Opoint8182.UI
 		private readonly VisualElement m_comboFace;
 		private readonly Label m_comboLabel;
 		private readonly UiToast m_toast;
+		private readonly UiToast m_lessonToast;
 		private readonly HudTouchControls m_touchControls;
 		private readonly VisualElement m_topStack;
 		private readonly VisualElement m_ceilingBanner;
@@ -78,6 +79,7 @@ namespace Opoint8182.UI
 		private bool m_runEnded;
 		private bool m_paused;
 		private bool m_rotateGate;
+		private bool m_tutorialDone;
 		private readonly VisualElement m_rotate;
 		private readonly HudImpactPopups m_popups;
 		private readonly HudPausePopup m_pausePopup;
@@ -118,6 +120,8 @@ namespace Opoint8182.UI
 			m_comboLabel = root.Q<Label>("combo-label");
 			// Hung below the top-left stack so a message never hides the fuel / health read-out.
 			m_toast = new UiToast(root, 230f);
+			// The tutorial's lesson messages sit on the plane, a little below the middle of the screen, where the player is looking.
+			m_lessonToast = new UiToast(root.Q<VisualElement>("hud-content"), bottomOffset: 405f);
 			m_topStack = root.Q<VisualElement>("top-stack");
 			m_ceilingBanner = root.Q<VisualElement>("ceiling-banner");
 			m_ceilingCount = root.Q<Label>("ceiling-count");
@@ -458,15 +462,29 @@ namespace Opoint8182.UI
 
 		private void RefreshInputEnabled()
 		{
-			var enabled = !m_runEnded && !m_paused && !m_rotateGate;
+			var enabled = !m_runEnded && !m_paused && !m_rotateGate && !m_tutorialDone;
 
 			m_touchControls.SetEnabled(enabled);
 			m_pauseButton.SetEnabled(enabled);
 		}
 
-		public void ShowToast(string message)
+		public void ShowToast(string message, long durationMs = UiToast.DEFAULT_DURATION_MS)
 		{
-			m_toast.Show(message);
+			m_toast.Show(message, durationMs);
+		}
+
+		public void ShowLessonMessage(string message, long durationMs)
+		{
+			m_lessonToast.Show(message, durationMs);
+		}
+
+		/// <summary>The tutorial's end popup. Touch controls and the pause button stop responding behind it.</summary>
+		public void ShowTutorialDone()
+		{
+			m_tutorialDone = true;
+			m_lessonToast.Hide();
+			RefreshInputEnabled();
+			m_pausePopup.ShowTutorialDone();
 		}
 
 		/// <summary>Shows the joystick base at <paramref name="origin"/> (panel px) with the handle offset, without input. Gallery only.</summary>

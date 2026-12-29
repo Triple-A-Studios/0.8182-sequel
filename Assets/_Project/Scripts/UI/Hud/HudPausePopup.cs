@@ -28,6 +28,7 @@ namespace Opoint8182.UI
 		private readonly VisualElement m_restartPopup;
 		private readonly Label m_restartBody;
 		private readonly LipButton m_restartButton;
+		private readonly VisualElement m_tutorialDonePopup;
 		private bool m_isPractice;
 		private int m_attemptNumber = 1;
 		private int m_attemptsMax = 3;
@@ -58,6 +59,9 @@ namespace Opoint8182.UI
 		/// <summary>QUIT TO MENU tapped (the popup closes).</summary>
 		public event Action QuitRequested;
 
+		/// <summary>CONTINUE on the tutorial's end popup (the popup closes).</summary>
+		public event Action TutorialContinueRequested;
+
 		/// <summary>The resume countdown reached zero: this is where real pause hands control back to the player.</summary>
 		public event Action CountdownFinished;
 
@@ -87,6 +91,8 @@ namespace Opoint8182.UI
 			m_popup.style.display = DisplayStyle.None;
 			m_leavePopup.style.display = DisplayStyle.None;
 			m_restartPopup.style.display = DisplayStyle.None;
+			m_tutorialDonePopup = root.Q<VisualElement>("hud-tutorial-done-popup");
+			m_tutorialDonePopup.style.display = DisplayStyle.None;
 			m_countdown = root.Q<VisualElement>("hud-countdown");
 			m_countdownNumber = root.Q<Label>("hud-countdown-number");
 
@@ -126,6 +132,7 @@ namespace Opoint8182.UI
 			root.Q<LipButton>("leave-no").clicked += CancelLeaveConfirm;
 			root.Q<LipButton>("restart-yes").clicked += OnRestartConfirmed;
 			root.Q<LipButton>("restart-no").clicked += CancelRestartConfirm;
+			root.Q<LipButton>("tutorial-continue").clicked += OnTutorialContinue;
 
 			m_countdown.style.display = DisplayStyle.None;
 			m_countdownTick = m_countdown.schedule.Execute(OnCountdownTick).Every(k_AnimTickMs);
@@ -199,6 +206,13 @@ namespace Opoint8182.UI
 		{
 			CancelCountdown();
 			m_router.ShowPopup(m_restartPopup, dismissOnBackdrop: false);
+		}
+
+		/// <summary>Opens the tutorial's end popup: CONTINUE is the only way off it.</summary>
+		public void ShowTutorialDone()
+		{
+			CancelCountdown();
+			m_router.ShowPopup(m_tutorialDonePopup, dismissOnBackdrop: false);
 		}
 
 		/// <summary>BACK on the restart confirm (or the back key): returns to the pause popup.</summary>
@@ -281,6 +295,12 @@ namespace Opoint8182.UI
 
 			Hide();
 			QuitRequested?.Invoke();
+		}
+
+		private void OnTutorialContinue()
+		{
+			Hide();
+			TutorialContinueRequested?.Invoke();
 		}
 
 		private void OnLeaveConfirmed()

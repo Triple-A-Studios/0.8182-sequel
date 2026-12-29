@@ -170,6 +170,13 @@ namespace Opoint8182.Spawning
 
 			var planeZ = m_planeController.transform.position.z;
 
+			// The tutorial places everything itself (SpawnScripted): no random spawns or coins, only the culling.
+			if (m_gameManager != null && m_gameManager.IsTutorialRun)
+			{
+				CullBehindPlane(planeZ);
+				return;
+			}
+
 			// The table is generated a coin clearance further than the spawn-ahead distance, so everything that could overlap
 			// a coin already exists when the coin is placed.
 			var generateTo = planeZ + m_spawnAheadDistance + m_coinClearanceAlong;
@@ -188,6 +195,25 @@ namespace Opoint8182.Spawning
 
 			SpawnCoins(planeZ);
 			CullBehindPlane(planeZ);
+		}
+
+		/// <summary>Places one thing of <paramref name="kind"/> at <paramref name="position"/>, culled like any other. For the tutorial's lessons.</summary>
+		public void SpawnScripted(SpawnKind kind, Vector3 position)
+		{
+			var prefab = kind == SpawnKind.CoinPickup ? m_coinPrefab : null;
+			foreach (var entry in m_spawnables)
+			{
+				if (prefab != null) break;
+				if (entry.Kind == kind) prefab = entry.Prefab;
+			}
+
+			if (prefab == null)
+			{
+				Debug.LogError($"[SpawnManager] No prefab for {kind}.");
+				return;
+			}
+
+			Spawn(prefab, kind, position);
 		}
 
 		private void SpawnCoins(float planeZ)
