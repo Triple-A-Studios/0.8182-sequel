@@ -117,6 +117,7 @@ namespace Opoint8182.UI
 		{
 			var gameManager = m_gameManager != null ? m_gameManager : GameManager.TryGetInstance();
 			view.SetRun(gameManager != null && gameManager.IsPracticeRun, DailyPlay.CurrentAttemptNumber, DailyPlay.ATTEMPTS_MAX);
+			if (gameManager != null && gameManager.IsTutorialRun) view.SetTutorial();
 			view.SteerChanged += OnSteerChanged;
 			view.BoostChanged += OnBoostChanged;
 			view.PauseClicked += OnPauseClicked;

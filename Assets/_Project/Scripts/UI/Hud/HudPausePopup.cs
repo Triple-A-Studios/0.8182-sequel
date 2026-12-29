@@ -161,6 +161,13 @@ namespace Opoint8182.UI
 			m_restartBody.text = DailyPlayText.RestartBody(m_attemptNumber + 1, attemptsMax);
 		}
 
+		/// <summary>The tutorial: like practice (nothing to lose, so restart and quit do not ask first) with its own mode line.</summary>
+		public void SetTutorial()
+		{
+			SetPractice(true);
+			m_modeLine.text = HudPlaceholderData.PauseTutorialModeLine;
+		}
+
 		/// <summary>RESTART RUN is greyed when starting over is not possible (no attempts left, or no practice time left).</summary>
 		public void SetRestartEnabled(bool enabled)
 		{

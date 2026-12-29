@@ -9,6 +9,7 @@ using Opoint8182.Game;
 using Opoint8182.Health;
 using Opoint8182.Lateral;
 using Opoint8182.Spawning;
+using Opoint8182.Tutorial;
 using Opoint8182.Vfx;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -172,6 +173,9 @@ namespace Opoint8182.Player
 
         private void HandleRunStarted()
         {
+            // Before the systems below are switched on, so a tutorial run is never without it.
+            if (m_gameManager.IsTutorialRun && GetComponent<TutorialGuard>() == null) gameObject.AddComponent<TutorialGuard>();
+
             m_planeController.enabled = true;
             m_fuelSystem.enabled = true;
             if (m_spawnManager != null) m_spawnManager.enabled = true;

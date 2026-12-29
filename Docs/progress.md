@@ -347,7 +347,22 @@ Milestone complete (scoped 2026-12-04, closed 2026-12-14) — verified in the Ed
 
 ## Phase: Beta — In Progress
 
-### Milestone: Cloud save and optional sign-in — In Progress
+### Milestone: Cloud save and optional sign-in — Completed
+
+Branch `beta-ms17/cloud-save-and-sign-in`; scoped 2026-12-14, merged into `main` 2026-12-23. No backlog items folded in. System doc: [cloud-save.md](technical-design/cloud-save.md).
+
+| Pass | Status | Commit | Target |
+|---|---|---|---|
+| 1 | Verified — Complete | `ee02fa2` | Spike: web save kept across uploads, username sign-in, cloud save write lock |
+| 2 | Verified — Complete | `212f86d` | Local save snapshot and account-bound cache clearing |
+| 3 | Verified — Complete | `5f29375` | Account and sync service |
+| 4 | Verified — Complete | `7a70943`, `dbb858c` | Account and pick-a-save screens |
+| 5 | Verified — Complete | `067bf86` | Delete account and privacy policy |
+| 6 | Committed, not verified by the developer | `538ac4c` | Lost-session fix, sync checks, local release WebGL build, go-live checklist (#59) |
+
+**Left open:** the go-live on itch.io, deferred by the developer (backlog #60), so account create, sign in and cloud save have not been run in a release build. Accounts are optional and open on web and Android; leaderboard entries of a deleted account are renamed, not removed.
+
+### Milestone: How to Play tutorial — In Progress
 See [current-state.md](current-state.md) for live pass status.
 
 The other Beta milestones are upcoming; see [plan.md](plan.md#phase-beta) for scope.

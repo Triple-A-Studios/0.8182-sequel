@@ -21,6 +21,9 @@ namespace Opoint8182.Lateral
         // Unity doesn't guarantee Awake order across different GameObjects.
         private ObservableBool IsWarningObservable => m_isWarning ??= new ObservableBool(false);
 
+        /// <summary>Sideways distance from the middle where the warning starts.</summary>
+        public float SoftBoundX => m_softBoundX;
+
         public ObservableBool IsWarningValue => IsWarningObservable;
 
         private void FixedUpdate()

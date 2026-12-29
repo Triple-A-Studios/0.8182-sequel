@@ -43,7 +43,6 @@ namespace Opoint8182.UI
 		private const string k_AchievementsScreenId = "achievements";
 		private const string k_AccountScreenId = "account";
 		private const string k_PickSaveScreenId = "picksave";
-		private const string k_ComingSoonMessage = "COMING SOON";
 		private const long k_CarryOverDelayMs = 900;
 
 		// The screens that show the 3D stage behind them; any other screen keeps the flat backdrop.
@@ -570,7 +569,7 @@ namespace Opoint8182.UI
 			root.Q<LipButton>("carryover-no").clicked += () => m_router.ClosePopup();
 
 			WireOverflowRow(root, "overflow-settings", () => m_router.Show(k_SettingsScreenId));
-			WireOverflowRow(root, "overflow-howto", () => ShowComingLater());
+			WireOverflowRow(root, "overflow-howto", OnHowToPlayClicked);
 			WireOverflowRow(root, "overflow-credits", () => m_router.Show(k_CreditsScreenId));
 			WireOverflowRow(root, "overflow-quit", () => m_router.ShowPopup(m_popupQuit));
 
@@ -858,6 +857,23 @@ namespace Opoint8182.UI
 				return;
 			}
 
+			LaunchRun();
+		}
+
+		// HOW TO PLAY: a tutorial run. It spends nothing and needs no server, so it starts on whichever tab is selected, locked or not.
+		private void OnHowToPlayClicked()
+		{
+			if (m_starting || m_takingOff) return;
+
+			m_router.ClosePopup();
+			if (DailyPlay.BeginRun(RunMode.Tutorial) != BeginRunResult.Started) return;
+
+			LaunchRun();
+		}
+
+		// The run has begun (DailyPlay holds its mode): take off from the rooftop, or go straight in when there is no stage.
+		private void LaunchRun()
+		{
 			var stage = MenuStage.Instance;
 			if (stage != null && stage.IsShowing)
 			{
@@ -933,12 +949,6 @@ namespace Opoint8182.UI
 #else
 			Application.Quit();
 #endif
-		}
-
-		private void ShowComingLater()
-		{
-			m_router.ClosePopup();
-			m_toast.Show(k_ComingSoonMessage);
 		}
 	}
 }

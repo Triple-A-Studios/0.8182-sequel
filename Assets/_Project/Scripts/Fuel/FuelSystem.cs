@@ -30,6 +30,9 @@ namespace Opoint8182.Fuel
         public ObservableFloat FuelValue => Fuel;
         public float FuelFraction => m_maxFuel > 0f ? Mathf.Clamp01(Fuel.Value / m_maxFuel) : 0f;
 
+        /// <summary>Fuel never drains below this share of the tank. 0 (every normal run) lets it run out; the tutorial raises it.</summary>
+        public float MinFraction { get; set; }
+
         private void Awake()
         {
             m_planeController = GetComponent<PlaneController>();
@@ -55,7 +58,7 @@ namespace Opoint8182.Fuel
         {
             if (m_isDepleted) return;
 
-            var drained = Mathf.Clamp(Fuel.Value - amount, 0f, m_maxFuel);
+            var drained = Mathf.Clamp(Fuel.Value - amount, MinFraction * m_maxFuel, m_maxFuel);
             Fuel.Set(drained);
 
             if (Fuel.Value <= 0f) MarkDepleted();

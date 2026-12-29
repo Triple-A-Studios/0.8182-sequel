@@ -37,6 +37,12 @@ namespace Opoint8182.Altitude
         /// <summary>Total grace period of the ceiling warning; the HUD multiplies <see cref="WarningFractionValue"/> by it for the countdown number.</summary>
         public float CeilingWarningSeconds => m_ceilingWarningSeconds;
 
+        /// <summary>Height where the ceiling warning starts.</summary>
+        public float CeilingY => m_ceilingY;
+
+        /// <summary>Height where the ground warning starts.</summary>
+        public float GroundSoftY => m_groundSoftY;
+
         public ObservableBool IsWarningValue => IsWarningObservable;
         public ObservableFloat WarningFractionValue => WarningFractionObservable;
         public ObservableBool IsGroundWarningValue => IsGroundWarningObservable;

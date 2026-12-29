@@ -24,6 +24,9 @@ namespace Opoint8182.Game
         [Tooltip("Force a practice run (no leaderboard attempt) when the scene is opened on its own for testing. Set before pressing Play: the HUD tag and the pause popup read it when the HUD builds. A run started from the menu takes its mode from DailyPlay instead.")]
         [SerializeField] private bool m_isPracticeRun;
 
+        [Tooltip("Force a tutorial run when the scene is opened on its own for testing. Set before pressing Play. A tutorial started from the menu takes its mode from DailyPlay instead.")]
+        [SerializeField] private bool m_isTutorialRun;
+
         [Tooltip("Pause when the Editor loses focus, like a player build does when the app is backgrounded. Off by default so alt-tabbing out of the Editor does not pause a test run.")]
         [SerializeField] private bool m_autoPauseInEditor;
 
@@ -33,6 +36,9 @@ namespace Opoint8182.Game
 
         /// <summary>This run does not count as a leaderboard attempt, so leaving it costs nothing.</summary>
         public bool IsPracticeRun => m_isPracticeRun || DailyPlay.IsPracticeRun;
+
+        /// <summary>The How to Play tutorial: it cannot be lost (<c>TutorialGuard</c>) and nothing about it is recorded, banked or submitted.</summary>
+        public bool IsTutorialRun => m_isTutorialRun || DailyPlay.Mode == RunMode.Tutorial;
 
         /// <summary>The stats of the run that just ended, recorded in <see cref="PlayerStats"/> before <see cref="RunEnded"/> fires. Default until then.</summary>
         public RunStats LastRun { get; private set; }
@@ -318,6 +324,16 @@ namespace Opoint8182.Game
             if (!IsRunActive) return;
 
             IsRunActive = false;
+
+            // TutorialGuard keeps a tutorial from ending, so this is a safety net: leave without recording anything.
+            if (IsTutorialRun)
+            {
+                Debug.LogWarning($"[GameManager] A tutorial run ended ({cause}), which should not happen. Returning to the menu.");
+                if (BootstrapLoader.Instance != null) BootstrapLoader.Instance.ReturnToMenu();
+                else ReloadForNewRun();
+                return;
+            }
+
             DailyPlay.Flush();
 
             // Recorded before RunEnded, so Game Over reads the finished run and the best as it stood before this run.

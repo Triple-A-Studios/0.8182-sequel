@@ -5,12 +5,13 @@ using UnityEngine;
 
 namespace Opoint8182.Daily
 {
-	/// <summary>How the current run counts: a leaderboard attempt, practice, or no run started through the menu (a scene opened on its own).</summary>
+	/// <summary>How the current run counts: a leaderboard attempt, practice, the tutorial (counts toward nothing), or no run started through the menu (a scene opened on its own).</summary>
 	public enum RunMode
 	{
 		None,
 		Competitive,
 		Practice,
+		Tutorial,
 	}
 
 	public enum BeginRunResult
@@ -121,7 +122,7 @@ namespace Opoint8182.Daily
 
 		/// <summary>
 		/// The mode of the last run begun this session, kept after the run ends so the menu can come back on the same tab (None
-		/// before the first run).
+		/// before the first run). The tutorial is not one of the menu's tabs, so it leaves this as it was.
 		/// </summary>
 		public static RunMode LastMode { get; private set; }
 
@@ -129,9 +130,9 @@ namespace Opoint8182.Daily
 
 		/// <summary>
 		/// Whether the run in progress is a leaderboard attempt. True for a run with no recorded start (a scene opened on its own),
-		/// so standalone testing still submits; false for practice.
+		/// so standalone testing still submits; false for practice and the tutorial.
 		/// </summary>
-		public static bool RunCountsAsAttempt => Mode != RunMode.Practice;
+		public static bool RunCountsAsAttempt => Mode is RunMode.None or RunMode.Competitive;
 
 		/// <summary>Attempts spent today by the server's last count; <see cref="ATTEMPTS_MAX"/> while it is not known.</summary>
 		public static int AttemptsUsed => IsServerStateKnown ? m_s_serverUsed : ATTEMPTS_MAX;
@@ -242,7 +243,8 @@ namespace Opoint8182.Daily
 		}
 
 		/// <summary>
-		/// Starts a practice run (or notes a run with no mode): refused when the day's practice time is used up. A competitive run needs the
+		/// Starts a practice or tutorial run (or notes a run with no mode): practice is refused when the day's time is used up, the
+		/// tutorial never is. A competitive run needs the
 		/// server, so it only starts through <see cref="BeginRunAsync"/>; here it is <see cref="BeginRunResult.ServerUnavailable"/>. Callers
 		/// start the run only on <see cref="BeginRunResult.Started"/>.
 		/// </summary>
@@ -257,7 +259,7 @@ namespace Opoint8182.Daily
 			Flush();
 
 			Mode = mode;
-			LastMode = mode;
+			if (mode != RunMode.Tutorial) LastMode = mode;
 			CurrentAttemptNumber = 0;
 			Changed?.Invoke();
 			return BeginRunResult.Started;

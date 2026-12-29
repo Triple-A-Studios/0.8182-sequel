@@ -67,6 +67,15 @@ Difficulty ramp: the run introduces **obstacles that must be avoided** rather th
 
 **New retention mechanic (Alpha scope):** instead of relying on dark patterns to drive daily return, the plan is a deliberately healthy-usage structure — **3 daily attempts** that can be submitted to the leaderboards (so at most **21 leaderboard attempts per week**), plus a separate practice mode with a **hard 30-minute/day cap** (exact enforcement mechanics TBD), and a **share-to-socials** feature (always opt-in) for posting a high-score or weekly-result card. Explicit design goal: build a daily habit without exploiting the player. Guardrail to hold onto: never sell a way to bypass the attempt/time caps once the Beta shop exists — that's the one move that would turn this into the dark pattern it's designed to avoid. The leaderboard structure, the weekly results flow and the UX "don'ts" this implies are in [Leaderboards & daily attempts](#leaderboards--daily-attempts-decided-2026-10-07) below.
 
+### How to Play tutorial (decided 2026-12-23, not built yet)
+
+- **A playable guided run** in the real game scene: a fixed sequence of short lessons with one prompt each. A missed lesson repeats; the tutorial cannot be lost.
+- **Lessons, in order (working list):** steer; crash into a weak point to refuel; boost through a tough building; avoid obstacles and birds; heal (pickup and heal building); coins and combos.
+- **Counts toward nothing:** no attempt or practice time spent; no score, coins, lifetime stats or badges earned. It can be replayed freely and works offline.
+- **Offered once, on the first PLAY** of a player with no finished runs: learn to fly, or skip. Skipping carries on with the PLAY that was tapped. It is always available from the menu's HOW TO PLAY.
+- **The taunt:** a player who skipped the offer and later opens HOW TO PLAY first gets a popup with one line and a button, then a version of the tutorial whose guide text teases them for thinking they were too smart for it. The lessons are the same. The popup line is a filler until the developer supplies it.
+- **Working assumptions (developer to confirm):** the taunt applies until the tutorial is finished once, then the normal text returns; quitting the tutorial partway is not a skip; the skipped and finished flags stay on the device, outside the cloud save.
+
 ### Leaderboards & daily attempts (decided 2026-10-07)
 
 **Decision:** the daily leaderboard is replaced by a **weekly leaderboard** plus an **all-time leaderboard**, both Unity Leaderboards (UGS) boards. (There is no daily board, no monthly board and no weekly-vs-monthly question any more — backlog #27 is closed by this decision.)

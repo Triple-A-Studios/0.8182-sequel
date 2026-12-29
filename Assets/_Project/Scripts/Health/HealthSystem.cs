@@ -25,11 +25,14 @@ namespace Opoint8182.Health
         public ObservableFloat HealthValue => Health;
         public float HealthFraction => m_maxHealth > 0f ? Mathf.Clamp01(Health.Value / m_maxHealth) : 0f;
 
+        /// <summary>Damage never takes health below this share. 0 (every normal run) lets it run out; the tutorial raises it.</summary>
+        public float MinFraction { get; set; }
+
         public void TakeDamage(float amount)
         {
             if (m_isDepleted) return;
 
-            var damaged = Mathf.Clamp(Health.Value - amount, 0f, m_maxHealth);
+            var damaged = Mathf.Clamp(Health.Value - amount, MinFraction * m_maxHealth, m_maxHealth);
             Health.Set(damaged);
 
             Debug.Log($"[HealthSystem] Took {amount:0.0} damage - health now {damaged:0.0}/{m_maxHealth:0.0}");

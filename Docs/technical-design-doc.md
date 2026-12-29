@@ -21,6 +21,7 @@ Index of documented systems. Read the relevant file(s) before working in that sy
 - [Badges](technical-design/badges.md)
 - [Coins](technical-design/coins.md)
 - [Game Flow](technical-design/game-flow.md)
+- [How to Play tutorial](technical-design/tutorial.md)
 - [Camera Feel](technical-design/camera-feel.md)
 - [UI (UI Toolkit)](technical-design/ui.md)
 - [Common (shared interfaces)](technical-design/common.md)

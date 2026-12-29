@@ -43,7 +43,7 @@ namespace Opoint8182.UI
 		private readonly Label m_scoreValue;
 		private readonly VisualElement[] m_pipFills = new VisualElement[FuelPipCount];
 		private readonly VisualElement m_healthFill;
-		private readonly VisualElement m_practiceTag;
+		private readonly Label m_practiceTag;
 		private readonly VisualElement m_comboSticker;
 		private readonly VisualElement m_comboFace;
 		private readonly Label m_comboLabel;
@@ -112,7 +112,7 @@ namespace Opoint8182.UI
 
 			m_scoreValue = root.Q<Label>("score-value");
 			m_healthFill = root.Q<VisualElement>("health-fill");
-			m_practiceTag = root.Q<VisualElement>("practice-tag");
+			m_practiceTag = root.Q<Label>("practice-tag");
 			m_comboSticker = root.Q<VisualElement>("combo-sticker");
 			m_comboFace = root.Q<LipBox>("combo-sticker").Face;
 			m_comboLabel = root.Q<Label>("combo-label");
@@ -317,6 +317,14 @@ namespace Opoint8182.UI
 		{
 			m_practiceTag.style.display = isPractice ? DisplayStyle.Flex : DisplayStyle.None;
 			m_pausePopup.SetRun(isPractice, attemptNumber, attemptsMax);
+		}
+
+		/// <summary>The tutorial: the practice tag reads TUTORIAL, and the pause popup restarts and quits without asking.</summary>
+		public void SetTutorial()
+		{
+			m_practiceTag.text = "TUTORIAL";
+			m_practiceTag.style.display = DisplayStyle.Flex;
+			m_pausePopup.SetTutorial();
 		}
 
 		/// <summary>

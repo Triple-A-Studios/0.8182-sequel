@@ -46,6 +46,9 @@ namespace Opoint8182.Player
         public bool TouchBoost { get; set; }
         public Vector2 SteerInput => m_steerInput;
 
+        /// <summary>The plane is held inside this box (x sideways, y height) when set. Null in every normal run; the tutorial sets it.</summary>
+        public Rect? FlightLimits { get; set; }
+
         private void Awake()
         {
             m_rigidbody = GetComponent<Rigidbody>();
@@ -89,7 +92,8 @@ namespace Opoint8182.Player
             var forwardVelocity = Vector3.forward * (m_forwardSpeed * SpeedMultiplier);
             var lateralVelocity = Vector3.right * (m_steerInput.x * m_sideSpeed * steerMultiplier);
             var verticalVelocity = Vector3.up * (m_steerInput.y * m_verticalSpeed * steerMultiplier);
-            m_rigidbody.linearVelocity = forwardVelocity + lateralVelocity + verticalVelocity;
+            var velocity = forwardVelocity + lateralVelocity + verticalVelocity;
+            m_rigidbody.linearVelocity = FlightLimits.HasValue ? KeepInside(velocity, FlightLimits.Value) : velocity;
 
             if (m_visualRoot != null)
             {
@@ -101,6 +105,16 @@ namespace Opoint8182.Player
 
                 m_visualRoot.localRotation = Quaternion.Euler(m_currentPitchAngle, 0f, m_currentBankAngle);
             }
+        }
+
+        // Cuts the sideways and vertical speed so that the coming physics step ends on the edge of the box at most.
+        private Vector3 KeepInside(Vector3 velocity, Rect limits)
+        {
+            var position = m_rigidbody.position;
+            var step = Time.fixedDeltaTime;
+            velocity.x = Mathf.Clamp(velocity.x, (limits.xMin - position.x) / step, (limits.xMax - position.x) / step);
+            velocity.y = Mathf.Clamp(velocity.y, (limits.yMin - position.y) / step, (limits.yMax - position.y) / step);
+            return velocity;
         }
     }
 }

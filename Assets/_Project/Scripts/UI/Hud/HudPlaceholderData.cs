@@ -8,5 +8,8 @@ namespace Opoint8182.UI
 	{
 		/// <summary>Pause popup: mode line in a practice run (no attempt is used).</summary>
 		public const string PausePracticeModeLine = "PRACTICE · NO ATTEMPT USED";
+
+		/// <summary>Pause popup: mode line in the tutorial, which counts toward nothing.</summary>
+		public const string PauseTutorialModeLine = "TUTORIAL · NOTHING COUNTS";
 	}
 }

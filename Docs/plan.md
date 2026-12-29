@@ -335,11 +335,19 @@ Display name and rename, persisted lifetime stats, per-run stats feeding Game Ov
 
 Before the page goes public (Pass 6; making it public is the developer's call): deploy the current scripts and policy to `production`, enable the Username/Password provider there, clear test entries from both boards, fill in the itch.io generative AI disclosure if it is not done, check that the privacy policy link opens, and repeat the release-build checks.
 
+### Milestone: How to Play tutorial
+*(scoped 2026-12-23)* A playable guided run replacing the menu's placeholder entry, offered once on a new player's first PLAY, with a taunting version for players who skipped it. **Done when** a new player can learn every core mechanic by flying it, on Android and WebGL, and it changes no saved progress, attempt or practice time. Branch `beta-ms18/how-to-play-tutorial`. No backlog items folded in (#56 to #58 stay open). Rules in [design-doc.md](design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet).
+
+- **Pass 1** — Tutorial run mode: HOW TO PLAY starts a tutorial run and leaving it returns to the menu; nothing is spent, recorded, submitted or banked (`DailyPlay.RunCountsAsAttempt` is true for every mode but practice today, so it has to change), the menu keeps its COMPETITIVE / PRACTICE tab, and fuel, health, ground, ceiling and side bounds cannot end the run
+- **Pass 2** — Lessons: a step sequence with scripted spawning in place of the random spawner, success detection per step, and a missed step repeating
+- **Pass 3** — Guide UI: the prompt panel, highlights on the HUD controls, touch and keyboard wording, a way out at any time, and the finish screen
+- **Pass 4** — First-PLAY offer and the taunt: the one-time offer, the skipped and finished flags, the HOW TO PLAY popup (filler line) and the second set of guide text
+- **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
+
+Out of scope: new mechanics or art, a rewards payout, a written rules screen, tutorial text in other languages.
+
 ### Milestone: Android paid build
 *(not yet scoped)* Android APK sold as a paid app, WebGL stays free; the paid build unlocks extra cosmetics only, no gameplay, attempt or leaderboard difference. See design-doc section 11.
-
-### Milestone: How to Play tutorial
-*(not yet scoped)* A separate tutorial replacing the menu's placeholder entry.
 
 ### Milestone: Easter eggs
 *(not yet scoped)* Secrets hidden in the game that the player finds by playing, each unlocking a hidden badge (the hidden-badge system lands in Player profile & run stats Pass 5, so an egg only needs to call it).
