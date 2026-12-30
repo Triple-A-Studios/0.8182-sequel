@@ -81,6 +81,21 @@ namespace Opoint8182.AccountEditor
 			Plan(failures, "same progress written differently, no base", null, a, reformatted, SyncAction.InSync);
 			Plan(failures, "same progress written differently, with base", aJson, a, reformatted, SyncAction.InSync);
 
+			// Backlog #63: JsonUtility reads some of these doubles back with another last digit (this is one). The cloud save is then the
+			// same progress written differently from the stored base, which must not look like a change on the cloud side.
+			var sticky = Snapshot(3, 100);
+			sticky.stats.longestRunSeconds = (float)223.22622680664063;
+			var stickyJson = sticky.ToJson();
+			var played = Snapshot(4, 130);
+			played.stats.longestRunSeconds = sticky.stats.longestRunSeconds;
+			Plan(failures, "#63 first contact, same progress", null, sticky, stickyJson, SyncAction.InSync);
+			Plan(failures, "#63 nothing changed", stickyJson, sticky, stickyJson, SyncAction.InSync);
+			Plan(failures, "#63 a run after an upload", stickyJson, played, stickyJson, SyncAction.Upload);
+			var storedBefore = stickyJson.Replace("223.22622680664063", "223.22622680664065");
+			Plan(failures, "#63 a base stored with the other last digit", storedBefore, played, stickyJson, SyncAction.Upload);
+			var storedOlder = stickyJson.Replace(",\"equippedPlane\":\"\"", string.Empty);
+			Plan(failures, "a base stored without a field added since", storedOlder, played, stickyJson, SyncAction.Upload);
+
 			var base2 = Snapshot(3, 100);
 			Plan(failures, "neither changed from the base", base2.ToJson(), a, aJson, SyncAction.InSync);
 

@@ -57,6 +57,11 @@ namespace Opoint8182.Account
 				// JsonUtility leaves a list the JSON did not mention as null on some paths; the rest of the code can rely on them.
 				snapshot.badges ??= new List<BadgeEntry>();
 				snapshot.pickedBadges ??= new List<string>();
+
+				// These two come from floats, and JsonUtility can read such a double back with another last digit (#63). Snapped back
+				// to the float, a snapshot that was read writes the same text as the one that wrote it.
+				snapshot.stats.distanceMeters = (float)snapshot.stats.distanceMeters;
+				snapshot.stats.longestRunSeconds = (float)snapshot.stats.longestRunSeconds;
 				return snapshot;
 			}
 			catch (Exception)

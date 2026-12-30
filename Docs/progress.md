@@ -24,6 +24,9 @@ Open items only — once an item is addressed, its row moves to [Resolved Backlo
 | 64 | How to Play: a lesson on the boundaries, up and down (ground and ceiling) and the sides. Today the tutorial never shows them: `TutorialGuard` holds the plane just inside the warning lines, so the lesson needs the guard to let the warnings show. | Developer, after the tutorial device checks (2026-12-30) | Feature |
 | 65 | How to Play: a tick when a lesson is completed, and progress within a lesson wherever it applies (for example directions steered, coins collected, combo buildings hit). | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
 | 66 | How to Play: on a missed lesson, show TRY AGAIN in the middle and pause, as a new lesson does. Today a repeat goes straight to the bottom with the game running. | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
+| 67 | Pause popup: add sliders for sensitivity and joystick size, and lay the popup out as the developer's wireframe (title; two columns of two sliders each; two switches side by side; RESUME, RESTART RUN and QUIT TO MENU in one row). The wireframe gives the arrangement only: sizes and styling stay as the current theme. | Developer, release readiness scoping (2026-12-30) | Enhancement |
+| 68 | Buildings appear out of nowhere when spawned. They should rise out of the ground, the reverse of the slam after a crash. | Developer, release readiness scoping (2026-12-30) | Visual |
+| 69 | The bird hazard is too small to see. Use the pack's flock prefabs (`Art/Models/Birds/URP/Prefabs`, 3 to 15 birds) in place of the single bird. | Developer, release readiness scoping (2026-12-30) | Visual |
 
 ## Resolved Backlog
 Bookkeeping only — items move here once addressed, keeping the table above to open items.
@@ -379,6 +382,9 @@ Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30 an
 | 3 | Verified — Complete | `bd2f77b` | Guide UI |
 | 4 | Verified — Complete | `bbefc52` | First-PLAY offer and taunt |
 | 5 | Verified — Complete | `59ae115` | Hardening and device checks |
+
+### Milestone: Release readiness — In Progress
+See [current-state.md](current-state.md).
 
 The other Beta milestones are upcoming; see [plan.md](plan.md#phase-beta) for scope.
 

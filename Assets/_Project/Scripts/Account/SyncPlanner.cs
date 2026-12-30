@@ -45,6 +45,7 @@ namespace Opoint8182.Account
 	/// <summary>
 	/// The decision a sync makes, with no I/O so it can be checked on its own. It compares three snapshots as canonical JSON (an export
 	/// is deterministic): the local progress, the cloud save and the last-synced one (the base, the save both sides agreed on last time).
+	/// The cloud save and the base are parsed and written again first (<see cref="SaveSnapshot.FromJson"/>), never compared as received.
 	/// <list type="bullet">
 	/// <item>No readable cloud save: upload.</item>
 	/// <item>Cloud save from a newer build: blocked, nothing is touched.</item>
@@ -70,6 +71,9 @@ namespace Opoint8182.Account
 			if (cloud.version > LocalSave.FORMAT_VERSION) return new SyncPlan(SyncAction.Blocked, local, localJson, cloud, null);
 
 			var cloudJson = cloud.ToJson();
+			// The base is stored text, so it is written again like the cloud save: only the values count, not how an earlier sync or an
+			// older build spelled them.
+			baseJson = SaveSnapshot.FromJson(baseJson)?.ToJson();
 			SyncAction action;
 			if (cloudJson == localJson) action = SyncAction.InSync;
 			else if (baseJson == null)
