@@ -129,35 +129,46 @@
                     <ui:Label text="PAUSED" class="t-baloo-extrabold hud-pause-title" picking-mode="Ignore" />
                     <ui:Label name="pause-mode-line" text="" class="t-nunito-extrabold hud-pause-mode" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:VisualElement class="hud-pause-body">
-                    <ui:VisualElement class="hud-pause-left">
+                <ui:VisualElement class="hud-pause-columns">
+                    <ui:VisualElement class="hud-pause-column">
                         <ui:VisualElement class="hud-pause-row" picking-mode="Ignore">
                             <ui:Label text="SOUND" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
                             <ui:Label name="pause-sound-value" text="80" class="t-nunito-extrabold hud-pause-row-value" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <op:ThemedSlider name="pause-sound" low-value="0" high-value="100" value="80" />
                         <ui:VisualElement class="hud-pause-row hud-pause-row--second" picking-mode="Ignore">
-                            <ui:Label text="SCREEN SHAKE" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
-                            <ui:Label name="pause-shake-value" text="120" class="t-nunito-extrabold hud-pause-row-value" picking-mode="Ignore" />
+                            <ui:Label text="SENSITIVITY" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
+                            <ui:Label name="pause-sensitivity-value" text="0.9" class="t-nunito-extrabold hud-pause-row-value" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <op:ThemedSlider name="pause-shake" low-value="0" high-value="150" value="120" />
+                        <op:ThemedSlider name="pause-sensitivity" low-value="0.5" high-value="1.4" value="0.9" />
                         <ui:VisualElement class="hud-pause-switch-row">
                             <ui:Label text="HAPTICS" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
                             <ui:Toggle name="pause-haptics" class="switch" />
                         </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="hud-pause-column hud-pause-column--second">
+                        <ui:VisualElement class="hud-pause-row" picking-mode="Ignore">
+                            <ui:Label text="SCREEN SHAKE" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
+                            <ui:Label name="pause-shake-value" text="120" class="t-nunito-extrabold hud-pause-row-value" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <op:ThemedSlider name="pause-shake" low-value="0" high-value="150" value="120" />
+                        <ui:VisualElement class="hud-pause-row hud-pause-row--second" picking-mode="Ignore">
+                            <ui:Label text="JOYSTICK SIZE" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
+                            <ui:Label name="pause-size-value" text="M" class="t-nunito-extrabold hud-pause-row-value" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <op:ThemedSlider name="pause-size" low-value="0" high-value="2" value="1" />
                         <ui:VisualElement class="hud-pause-switch-row">
                             <ui:Label text="INVERT STEERING" class="t-nunito-extrabold hud-pause-row-label" picking-mode="Ignore" />
                             <ui:Toggle name="pause-invert" class="switch" />
                         </ui:VisualElement>
-                        <ui:Label text="Full list lives in Settings." class="t-nunito-semibold hud-pause-hint" picking-mode="Ignore" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="hud-pause-right">
-                        <op:LipButton name="pause-resume" text="RESUME" variant="Primary" class="hud-pause-resume" />
-                        <op:LipButton name="pause-restart" text="RESTART RUN" variant="Secondary" class="hud-pause-secondary" />
-                        <op:LipButton name="pause-quit" text="QUIT TO MENU" variant="Danger" class="hud-pause-secondary" />
-                        <ui:Label name="pause-quit-note" text="" class="t-nunito-semibold hud-pause-quit-note" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement class="hud-pause-actions" picking-mode="Ignore">
+                    <op:LipButton name="pause-resume" text="RESUME" variant="Primary" class="hud-pause-action hud-pause-resume" />
+                    <op:LipButton name="pause-restart" text="RESTART RUN" variant="Secondary" class="hud-pause-action hud-pause-secondary" />
+                    <op:LipButton name="pause-quit" text="QUIT TO MENU" variant="Danger" class="hud-pause-action hud-pause-secondary" />
+                </ui:VisualElement>
+                <ui:Label name="pause-quit-note" text="" class="t-nunito-semibold hud-pause-quit-note" picking-mode="Ignore" />
             </op:LipBox>
 
             <!-- Leave-run confirm (competitive runs only): QUIT TO MENU asks first, because the attempt is lost unscored. -->

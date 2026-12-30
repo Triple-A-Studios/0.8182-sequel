@@ -738,7 +738,7 @@
 
 /* ---- Pause popup (S04) and 3-2-1 countdown. The popup layer / card base come from Theme.uss (.popup-layer, .popup). ---- */
 
-.hud-pause-card { width: 1120px; }
+.hud-pause-card { width: 1400px; }
 
 .hud-pause-card > .lipbox__face { padding: 44px 54px 40px 54px; }
 
@@ -763,23 +763,20 @@
     color: rgba(246, 239, 226, 0.6);
 }
 
-.hud-pause-body {
+.hud-pause-columns {
     flex-direction: row;
 }
 
-.hud-pause-left {
+.hud-pause-column {
     flex-grow: 1;
     flex-shrink: 1;
-    margin-right: 34px;
+    flex-basis: 0;
 }
 
-.hud-pause-right {
-    width: 440px;
-    flex-shrink: 0;
-}
+.hud-pause-column--second { margin-left: 112px; }
 
 /* Theme gives .themed-slider flex-grow 1 (for row layouts); in this column it would stretch the sliders. */
-.hud-pause-left .themed-slider {
+.hud-pause-column .themed-slider {
     flex-grow: 0;
     flex-shrink: 0;
 }
@@ -809,23 +806,22 @@
     margin-top: 10px;
 }
 
-.hud-pause-hint {
-    margin-top: 18px;
-    font-size: 24px;
-    color: var(--ink-55);
+.hud-pause-actions {
+    flex-direction: row;
+    margin-top: 28px;
 }
 
-.hud-pause-resume {
-    height: 130px;
-    margin-bottom: 18px;
+/* Three equal buttons in one row. */
+.hud-pause-action {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    height: 124px;
 }
 
 .hud-pause-resume .lipbox__label { font-size: 52px; }
 
-.hud-pause-secondary {
-    height: 98px;
-    margin-bottom: 18px;
-}
+.hud-pause-secondary { margin-left: 24px; }
 
 .hud-pause-secondary .lipbox__label {
     -unity-font-definition: url("../../Art/Fonts/Nunito-ExtraBold.ttf");
@@ -833,6 +829,8 @@
 }
 
 .hud-pause-quit-note {
+    margin-top: 20px;
+    -unity-text-align: middle-center;
     padding: 16px 20px;
     border-radius: 16px;
     background-color: rgba(232, 96, 60, 0.14);

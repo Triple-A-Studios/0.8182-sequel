@@ -37,6 +37,10 @@ namespace Opoint8182.UI
 		private readonly Label m_soundValue;
 		private readonly ThemedSlider m_shake;
 		private readonly Label m_shakeValue;
+		private readonly ThemedSlider m_sensitivity;
+		private readonly Label m_sensitivityValue;
+		private readonly ThemedSlider m_size;
+		private readonly Label m_sizeValue;
 		private readonly Toggle m_haptics;
 		private readonly Toggle m_invert;
 		private readonly LipButton m_resumeButton;
@@ -101,6 +105,10 @@ namespace Opoint8182.UI
 			m_soundValue = root.Q<Label>("pause-sound-value");
 			m_shake = root.Q<ThemedSlider>("pause-shake");
 			m_shakeValue = root.Q<Label>("pause-shake-value");
+			m_sensitivity = root.Q<ThemedSlider>("pause-sensitivity");
+			m_sensitivityValue = root.Q<Label>("pause-sensitivity-value");
+			m_size = root.Q<ThemedSlider>("pause-size");
+			m_sizeValue = root.Q<Label>("pause-size-value");
 			m_haptics = root.Q<Toggle>("pause-haptics");
 			m_invert = root.Q<Toggle>("pause-invert");
 			m_resumeButton = root.Q<LipButton>("pause-resume");
@@ -109,10 +117,18 @@ namespace Opoint8182.UI
 
 			m_sound.snapStep = 1f;
 			m_shake.snapStep = 1f;
+			m_sensitivity.lowValue = SettingsService.SensitivityMin;
+			m_sensitivity.highValue = SettingsService.SensitivityMax;
+			m_sensitivity.snapStep = 0.1f;
+			m_size.lowValue = SettingsService.JoystickSizeMin;
+			m_size.highValue = SettingsService.JoystickSizeMax;
+			m_size.snapStep = 1f;
 			RefreshFromSettings();
 
-			m_sound.RegisterValueChangedCallback(evt => OnSliderChanged(m_sound, m_soundValue, evt.newValue, value => SettingsService.Sound = value));
-			m_shake.RegisterValueChangedCallback(evt => OnSliderChanged(m_shake, m_shakeValue, evt.newValue, value => SettingsService.ScreenShake = value));
+			m_sound.RegisterValueChangedCallback(evt => OnSliderChanged(m_sound, m_soundValue, evt.newValue, FormatWhole, value => SettingsService.Sound = value));
+			m_shake.RegisterValueChangedCallback(evt => OnSliderChanged(m_shake, m_shakeValue, evt.newValue, FormatWhole, value => SettingsService.ScreenShake = value));
+			m_sensitivity.RegisterValueChangedCallback(evt => OnSliderChanged(m_sensitivity, m_sensitivityValue, evt.newValue, SettingsScreen.FormatSensitivity, value => SettingsService.Sensitivity = value));
+			m_size.RegisterValueChangedCallback(evt => OnSliderChanged(m_size, m_sizeValue, evt.newValue, FormatSize, value => SettingsService.JoystickSize = Mathf.RoundToInt(value)));
 			m_haptics.RegisterValueChangedCallback(OnHapticsChanged);
 			m_haptics.RegisterCallback<PointerDownEvent>(_ => OnTogglePressed(), TrickleDown.TrickleDown);
 			m_invert.RegisterValueChangedCallback(evt => SettingsService.InvertSteering = evt.newValue);
@@ -347,13 +363,17 @@ namespace Opoint8182.UI
 			m_countdownNumber.style.opacity = Mathf.Lerp(0.2f, 1f, eased);
 		}
 
-		/// <summary>Reloads the three controls from <see cref="SettingsService"/>: the Settings screen lives in another scene and may have changed them since this popup was built.</summary>
+		/// <summary>Reloads the controls from <see cref="SettingsService"/>: the Settings screen lives in another scene and may have changed them since this popup was built.</summary>
 		private void RefreshFromSettings()
 		{
 			m_sound.SetValueWithoutNotify(SettingsService.Sound);
-			m_soundValue.text = Mathf.RoundToInt(SettingsService.Sound).ToString();
+			m_soundValue.text = FormatWhole(SettingsService.Sound);
 			m_shake.SetValueWithoutNotify(SettingsService.ScreenShake);
-			m_shakeValue.text = Mathf.RoundToInt(SettingsService.ScreenShake).ToString();
+			m_shakeValue.text = FormatWhole(SettingsService.ScreenShake);
+			m_sensitivity.SetValueWithoutNotify(SettingsService.Sensitivity);
+			m_sensitivityValue.text = SettingsScreen.FormatSensitivity(SettingsService.Sensitivity);
+			m_size.SetValueWithoutNotify(SettingsService.JoystickSize);
+			m_sizeValue.text = SettingsScreen.SizeName(SettingsService.JoystickSize);
 			m_haptics.SetValueWithoutNotify(SettingsService.Haptics);
 			m_invert.SetValueWithoutNotify(SettingsService.InvertSteering);
 		}
@@ -380,12 +400,16 @@ namespace Opoint8182.UI
 			Sfx.Play(SfxId.UiSliderTick);
 		}
 
-		private static void OnSliderChanged(ThemedSlider slider, Label valueLabel, float newValue, Action<float> store)
+		private static void OnSliderChanged(ThemedSlider slider, Label valueLabel, float newValue, Func<float, string> format, Action<float> store)
 		{
 			// The knob follows the pointer freely and settles on release; the readout is the value that would be set.
 			var snapped = slider.Snap(newValue);
-			valueLabel.text = snapped.ToString("0");
+			valueLabel.text = format(snapped);
 			store(snapped);
 		}
+
+		private static string FormatWhole(float value) => Mathf.RoundToInt(value).ToString();
+
+		private static string FormatSize(float step) => SettingsScreen.SizeName(Mathf.RoundToInt(step));
 	}
 }

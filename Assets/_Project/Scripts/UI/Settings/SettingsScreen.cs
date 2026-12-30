@@ -197,7 +197,11 @@ namespace Opoint8182.UI
 
 		private static string FormatShake(float value) => $"{Mathf.RoundToInt(value).ToString(CultureInfo.InvariantCulture)}%";
 
-		private static string FormatSensitivity(float value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+		/// <summary>The SENSITIVITY readout, shared with the pause popup.</summary>
+		internal static string FormatSensitivity(float value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+
+		/// <summary>The JOYSTICK SIZE readout (S / M / L), shared with the pause popup.</summary>
+		internal static string SizeName(int step) => m_S_SizeNames[step];
 
 		// The ring sits at the chosen end of the preview card, like the real joystick snaps to its corner.
 		private void ApplyPreviewSide()

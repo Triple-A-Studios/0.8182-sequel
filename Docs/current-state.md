@@ -10,12 +10,12 @@
 | Pass | What | Status |
 |---|---|---|
 | 1 | Save-pick bug (#63) | Verified — Complete (`e721a30`) |
-| 2 | Pause popup sliders and layout (#67) | Not started |
+| 2 | Pause popup sliders and layout (#67) | Completed — Not Verified |
 | 3 | Rising buildings (#68), bird flocks (#69) | Not started |
 | 4 | Tutorial lines (#61), password warning and hint (#57, #58) | Not started |
 | 5 | Hardening, device checks, close | Not started |
 
-- **Next:** Pass 2, the pause popup (#67): sensitivity and joystick size sliders, laid out as the developer's wireframe. To settle in the later passes: which flock sizes and how the bird trigger grows (Pass 3); the developer's lines for #61 (Pass 4); release builds use `production`, so their checks need the release environment name pointed at `dev` for the check (Pass 5).
+- **Next:** the developer checks Pass 2 (the new pause popup in a real run, on a phone too), then commit it and start Pass 3. To settle in the later passes: which flock sizes and how the bird trigger grows (Pass 3); the developer's lines for #61 (Pass 4); release builds use `production`, so their checks need the release environment name pointed at `dev` for the check (Pass 5).
 - **Open from the tutorial, outside this milestone:** #62, #64 to #66. The Cloud save go-live (#60) stays deferred and comes before any public release.
 - **Branch:** `beta-ms19/release-readiness` (not pushed or merged).
 - **Open items:** the open backlog in [progress.md](progress.md#backlog). From the 3D art pass device play: **#50** share background (low); #40 mobile performance (deferred), #42 more effects, #43 falling plane. Older: #19-#21, #23, #24. Not backlog rows but parked in [plan.md](plan.md): the hidden-badge unlock animation, easter eggs. The display-name blocklist (`DisplayNameRules.m_S_Blocked`) is a short starting list the developer maintains. The "Placeholder data registry" in `ui.md` lists the stand-ins left.
