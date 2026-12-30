@@ -42,12 +42,12 @@ After the last one a popup says the tutorial can be revisited from HOW TO PLAY; 
 
 | Case | What happens |
 |---|---|
-| First PLAY, no finished runs, never asked or finished | Popup: LEARN TO FLY starts the tutorial; SKIP marks it skipped and carries on with that PLAY. The back key closes it and it is asked again |
+| First PLAY, no finished runs, never asked or finished | Popup: LEARN TO FLY starts the tutorial; SKIP marks it skipped and carries on with that PLAY. It comes before the attempt and server checks, so a new player offline gets it too. The back key closes it and it is asked again |
 | HOW TO PLAY after a skip, tutorial not finished | Popup with one line (a filler for the developer's own, in `MainMenu.uxml`) and FINE, TEACH ME |
 | That tutorial | Same lessons; teasing hints, retry line and end line (`HudPlaceholderData`) |
 | Tutorial finished once | No more offer or taunt |
 
-Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows the offer on a device that has runs; `Tools > Tutorial > Reset` clears the flags.
+Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows the offer on a device that has runs; `Tools > Tutorial > Reset` clears the flags. On a device with a Development Build, type `tut_offer` or `tut_reset` into the Profile name field.
 
 ## It cannot be lost
 
@@ -64,3 +64,16 @@ Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows th
 Stats, coins, badges and the score submit all hang off `GameManager.EndRun` (`RunEnded`), which a tutorial never reaches. If one ever does, `EndRun` logs a warning and returns to the menu before recording anything.
 
 Coins and score still show on the HUD during the tutorial although they are not kept; what to show is a Pass 3 decision.
+
+## Device checks (Pass 5)
+
+Android and WebGL Development Builds. Afterwards `git checkout -- Data/Plugins/lib_burst_generated.wasm`. Do not clear the app's data to get a new player: `tut_offer` (Profile name field) does it without losing progress.
+
+1. `tut_offer`, then PLAY: the offer shows. LEARN TO FLY starts the tutorial.
+2. All eight lessons by touch: the panel says joystick and BOOST, rings pulse on both, a touch sends the panel down, the panel is readable and clear of the controls and notch.
+3. Miss a lesson on purpose: TRY AGAIN at the bottom, no freeze.
+4. Pause, background the app (Android) and turn the page portrait (web) during a lesson: it resumes where it was.
+5. EXIT TUTORIAL and the end popup's CONTINUE both return to the menu; a normal run afterwards plays as usual.
+6. `tut_offer`, PLAY, SKIP, then HOW TO PLAY: the taunt popup and teasing lines.
+7. Flight mode, `tut_offer`, PLAY: the offer shows and the tutorial runs.
+8. Attempts, coins, high score and runs flown are the same before and after a tutorial.

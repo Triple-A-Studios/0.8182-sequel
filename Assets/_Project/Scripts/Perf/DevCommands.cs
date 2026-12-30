@@ -1,4 +1,5 @@
 using Opoint8182.Common;
+using Opoint8182.Tutorial;
 using UnityEngine;
 
 namespace Opoint8182.Perf
@@ -11,6 +12,7 @@ namespace Opoint8182.Perf
 	/// <item><c>perf_on</c> / <c>perf_off</c>: shows or hides the perf overlay (it stays open until the app closes or it is hidden).</item>
 	/// <item><c>cap_60</c>, <c>cap_61</c>, <c>cap_30</c>: sets the target frame rate (kept for the next launch).</item>
 	/// <item><c>cap_free</c>: target -1, the platform default. <c>cap_reset</c>: back to the project default (60 on Android).</item>
+	/// <item><c>tut_offer</c>: the next PLAY offers the How to Play tutorial, whatever has been flown. <c>tut_reset</c>: clears its flags.</item>
 	/// </list>
 	/// Every command is letters, digits and underscores, so it survives the name field's own filtering.
 	/// </summary>
@@ -38,6 +40,14 @@ namespace Opoint8182.Perf
 				case "cap_reset":
 					FrameRateSetup.SetDevOverride(0);
 					feedback = $"DEV: CAP RESET ({Application.targetFrameRate})";
+					return true;
+				case "tut_offer":
+					TutorialProgress.ForceOffer();
+					feedback = "DEV: NEXT PLAY OFFERS THE TUTORIAL";
+					return true;
+				case "tut_reset":
+					TutorialProgress.Reset();
+					feedback = "DEV: TUTORIAL FLAGS CLEARED";
 					return true;
 				default:
 					return false;

@@ -719,6 +719,13 @@ namespace Opoint8182.UI
 		{
 			if (m_starting || m_takingOff) return;
 
+			// A new player is offered the tutorial first, once. It needs no server and spends nothing, so this comes before the checks below.
+			if (TutorialProgress.ShouldOffer)
+			{
+				m_router.ShowPopup(m_popupTutorialOffer, dismissOnBackdrop: false);
+				return;
+			}
+
 			// Competitive needs the server's count: until it is known a press asks again instead of starting.
 			if (m_playMode == PlayMode.Competitive && (!DailyPlay.IsServerStateKnown || (m_fetching && m_userFetch)))
 			{
@@ -730,13 +737,6 @@ namespace Opoint8182.UI
 			if (DailyPlay.CanBeginRun(CurrentRunMode) != BeginRunResult.Started)
 			{
 				RefreshDaily();
-				return;
-			}
-
-			// A new player is offered the tutorial first, once.
-			if (TutorialProgress.ShouldOffer)
-			{
-				m_router.ShowPopup(m_popupTutorialOffer, dismissOnBackdrop: false);
 				return;
 			}
 
