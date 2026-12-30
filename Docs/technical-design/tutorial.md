@@ -1,6 +1,6 @@
 # How to Play tutorial
 
-The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-not-built-yet). The run mode (Pass 1), the lessons (Pass 2) and the guide UI (Pass 3) exist; the first-PLAY offer and the taunt landed in Pass 4.
+The playable tutorial of Beta's [How to Play tutorial](../plan.md#milestone-how-to-play-tutorial) milestone. The rules are in [design-doc.md](../design-doc.md#how-to-play-tutorial-decided-2026-12-23-built-2026-12-30). The run mode (Pass 1), the lessons (Pass 2) and the guide UI (Pass 3) exist; the first-PLAY offer and the taunt landed in Pass 4.
 
 ## Run mode (Pass 1)
 

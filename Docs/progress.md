@@ -21,6 +21,9 @@ Open items only — once an item is addressed, its row moves to [Resolved Backlo
 | 61 | **Before the Beta deploy:** replace the How to Play placeholder lines with the developer's own: the popup line ("Filler line: your taunt goes here." in `MainMenu.uxml`) and the drafted teasing hints, retry line and end line in `HudPlaceholderData`. | Developer, after the Pass 4 check (2026-12-29) | Content |
 | 62 | Hidden badge for coming back to HOW TO PLAY: earned by opening it from the menu, whether the player skipped the first-PLAY offer or accepted it. With it, every tutorial watch after the first uses the teasing lines. This changes two current rules: the taunt applies only after a skip and ends once the tutorial is finished, and the tutorial counts toward nothing. Update `design-doc.md`, [tutorial.md](technical-design/tutorial.md) and [badges.md](technical-design/badges.md) when picked up. | Developer, after the Pass 4 check (2026-12-29) | Feature |
 | 63 | **Bug:** after signing out and signing in to an existing account (created before this sign-in), the game keeps asking to pick a save after runs: either the pick screen opens directly, or the Profile button shows its dot and the Account screen asks for the pick. It happens every time a run is played. Not yet investigated; see [cloud-save.md](technical-design/cloud-save.md). | Developer play (2026-12-29) | Bug |
+| 64 | How to Play: a lesson on the boundaries, up and down (ground and ceiling) and the sides. Today the tutorial never shows them: `TutorialGuard` holds the plane just inside the warning lines, so the lesson needs the guard to let the warnings show. | Developer, after the tutorial device checks (2026-12-30) | Feature |
+| 65 | How to Play: a tick when a lesson is completed, and progress within a lesson wherever it applies (for example directions steered, coins collected, combo buildings hit). | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
+| 66 | How to Play: on a missed lesson, show TRY AGAIN in the middle and pause, as a new lesson does. Today a repeat goes straight to the bottom with the game running. | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
 
 ## Resolved Backlog
 Bookkeeping only — items move here once addressed, keeping the table above to open items.
@@ -365,8 +368,17 @@ Branch `beta-ms17/cloud-save-and-sign-in`; scoped 2026-12-14, merged into `main`
 
 **Left open:** the go-live on itch.io, deferred by the developer (backlog #60), so account create, sign in and cloud save have not been run in a release build. Accounts are optional and open on web and Android; leaderboard entries of a deleted account are renamed, not removed.
 
-### Milestone: How to Play tutorial — In Progress
-See [current-state.md](current-state.md) for live pass status.
+### Milestone: How to Play tutorial — Completed
+
+Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30, version 0.5.0. No backlog items folded in; #61 to #66 came out of it. Device checks passed on Android and WebGL builds. System doc: [tutorial.md](technical-design/tutorial.md).
+
+| Pass | Status | Commit | Target |
+|---|---|---|---|
+| 1 | Verified — Complete | `ff5487d` | Tutorial run mode |
+| 2 | Verified — Complete | `d97dd6a` | Lessons |
+| 3 | Verified — Complete | `bd2f77b` | Guide UI |
+| 4 | Verified — Complete | `bbefc52` | First-PLAY offer and taunt |
+| 5 | Verified — Complete | `59ae115` | Hardening and device checks |
 
 The other Beta milestones are upcoming; see [plan.md](plan.md#phase-beta) for scope.
 
