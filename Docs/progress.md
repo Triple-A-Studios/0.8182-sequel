@@ -370,7 +370,7 @@ Branch `beta-ms17/cloud-save-and-sign-in`; scoped 2026-12-14, merged into `main`
 
 ### Milestone: How to Play tutorial — Completed
 
-Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30, version 0.5.0. No backlog items folded in; #61 to #66 came out of it. Device checks passed on Android and WebGL builds. System doc: [tutorial.md](technical-design/tutorial.md).
+Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30 and merged into `main` the same day, version 0.5.0. No backlog items folded in; #61 to #66 came out of it. Device checks passed on Android and WebGL builds. System doc: [tutorial.md](technical-design/tutorial.md).
 
 | Pass | Status | Commit | Target |
 |---|---|---|---|
