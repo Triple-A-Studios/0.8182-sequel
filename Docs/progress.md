@@ -386,8 +386,19 @@ Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30 an
 | 4 | Verified — Complete | `bbefc52` | First-PLAY offer and taunt |
 | 5 | Verified — Complete | `59ae115` | Hardening and device checks |
 
-### Milestone: Release readiness — In Progress
-See [current-state.md](current-state.md).
+### Milestone: Release readiness — Completed
+
+Branch `beta-ms19/release-readiness`; scoped 2026-12-30, closed 2027-01-01, version 0.5.3. Backlog folded in: #57, #58, #61 to #63, #67 to #70; #71 and #72 came out of it. All nine release-build checks passed on Android and WebGL, pointed at `dev`; nothing went live. System doc: [release-readiness.md](technical-design/release-readiness.md).
+
+| Pass | Status | Commit | Target |
+|---|---|---|---|
+| 1 | Verified — Complete | `e721a30` | Save-pick bug (#63) |
+| 2 | Verified — Complete | `398fe68` | Pause popup sliders and layout (#67) |
+| 3 | Verified — Complete | `0e794d0` | Rising buildings (#68), bird flocks (#69) |
+| 4a | Verified — Complete | `95f3d41` | How to Play lines, miss tags, hidden badges, teasing replays (#61, #62) |
+| 4b | Verified — Complete | `8317d1e` | Password warning and keyboard hint (#57, #58) |
+| 4c | Verified — Complete | `c2e24a5` | Sign-in reminder (#70) |
+| 5 | Verified — Complete | `a70d2d7` | Hardening and release-build checks |
 
 The other Beta milestones are upcoming; see [plan.md](plan.md#phase-beta) for scope.
 

@@ -347,7 +347,7 @@ Before the page goes public (Pass 6; making it public is the developer's call): 
 Out of scope: new mechanics or art, a rewards payout, a written rules screen, tutorial text in other languages.
 
 ### Milestone: Release readiness
-*(scoped 2026-12-30)* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61 to #63, #67 to #70.
+*(completed 2027-01-01; pass table in [progress.md](progress.md#milestone-release-readiness--completed))* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61 to #63, #67 to #70.
 
 - **Pass 1** — Save-pick bug (#63)
 - **Pass 2** — Pause popup: sensitivity and joystick size sliders, two-column layout (#67)
