@@ -4,21 +4,32 @@ using UnityEngine;
 namespace Opoint8182.Tutorial
 {
 	/// <summary>
-	/// What this device remembers about the tutorial: whether the first-PLAY offer was answered, skipped, and whether the tutorial was
-	/// ever finished. Plain <c>PlayerPrefs</c>, deliberately outside the cloud save.
+	/// What this device remembers about the tutorial: whether the first-PLAY offer was answered or skipped, and whether the tutorial was
+	/// ever started or finished. Plain <c>PlayerPrefs</c>, deliberately outside the cloud save.
 	/// </summary>
 	public static class TutorialProgress
 	{
 		private const string k_OfferedKey = "tutorial.offered";
 		private const string k_SkippedKey = "tutorial.skipped";
 		private const string k_FinishedKey = "tutorial.finished";
+		private const string k_WatchedKey = "tutorial.watched";
 		private const string k_ForceOfferKey = "tutorial.forceOffer";
 
 		/// <summary>The next PLAY offers the tutorial: a player with no finished runs who has neither been asked nor flown it.</summary>
 		public static bool ShouldOffer => Has(k_ForceOfferKey) || (!Has(k_OfferedKey) && !Has(k_FinishedKey) && PlayerStats.RunsFlown == 0);
 
-		/// <summary>The player skipped the offer and has not finished the tutorial since: HOW TO PLAY teases them about it.</summary>
-		public static bool ShouldTaunt => Has(k_SkippedKey) && !Has(k_FinishedKey);
+		/// <summary>The player skipped the offer and has not finished the tutorial since: HOW TO PLAY opens with the popup about it.</summary>
+		public static bool ShouldShowTauntPopup => Has(k_SkippedKey) && !Has(k_FinishedKey);
+
+		/// <summary>The running tutorial teases the player: they skipped the offer, or they have watched it before. Set by <see cref="BeginWatch"/>.</summary>
+		public static bool IsTauntRun { get; private set; }
+
+		/// <summary>The tutorial is being started from the menu. A restart does not come through here, so it keeps the tone it began with.</summary>
+		public static void BeginWatch()
+		{
+			IsTauntRun = Has(k_SkippedKey) || Has(k_WatchedKey) || Has(k_FinishedKey);
+			Set(k_WatchedKey);
+		}
 
 		public static void MarkAccepted()
 		{
@@ -40,6 +51,7 @@ namespace Opoint8182.Tutorial
 			PlayerPrefs.DeleteKey(k_OfferedKey);
 			PlayerPrefs.DeleteKey(k_SkippedKey);
 			PlayerPrefs.DeleteKey(k_FinishedKey);
+			PlayerPrefs.DeleteKey(k_WatchedKey);
 			PlayerPrefs.DeleteKey(k_ForceOfferKey);
 			PlayerPrefs.Save();
 		}

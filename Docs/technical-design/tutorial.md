@@ -38,14 +38,17 @@ After the last one a popup says the tutorial can be revisited from HOW TO PLAY; 
 
 ## Offer and taunt (Pass 4)
 
-`TutorialProgress` keeps three flags in `PlayerPrefs` on the device, outside the cloud save.
+`TutorialProgress` keeps four flags in `PlayerPrefs` on the device, outside the cloud save (offered, skipped, watched, finished). A tutorial **teases** if the player skipped the offer or has watched it before (backlog #62): `BeginWatch`, called when the menu starts one, decides that and sets `watched`, so a restart keeps the tone it began with, while leaving and coming back counts as another watch.
 
 | Case | What happens |
 |---|---|
 | First PLAY, no finished runs, never asked or finished | Popup: LEARN TO FLY starts the tutorial; SKIP marks it skipped and carries on with that PLAY. It comes before the attempt and server checks, so a new player offline gets it too. The back key closes it and it is asked again |
-| HOW TO PLAY after a skip, tutorial not finished | Popup with one line (a filler for the developer's own, in `MainMenu.uxml`) and FINE, TEACH ME |
-| That tutorial | Same lessons; teasing hints, retry line and end line (`HudPlaceholderData`) |
-| Tutorial finished once | No more offer or taunt |
+| HOW TO PLAY after a skip, tutorial not finished | Popup with the developer's line (in `MainMenu.uxml`) and FINE, TEACH ME |
+| Any teasing tutorial (after a skip, or any replay) | Same lessons; teasing hints, miss tags and end line (`HudPlaceholderData`). The popup above is for skippers only |
+| Each miss in a teasing tutorial | The retry tag is the next of eight, counted over all lessons, not per lesson. A first watch reads TRY AGAIN |
+| 9th miss in a teasing tutorial | Back to the menu with the popup YOU NEED HELP FROM GOD!!, and the hidden badge CERTIFIED GENIUS. The count is per run: exiting or restarting starts it again |
+| HOW TO PLAY opened from the menu, by anyone | Hidden badge NOT SO SMART, announced by a toast when the tutorial starts (backlog #62) |
+| Tutorial finished once | No more offer or popup; every later watch still teases |
 
 Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows the offer on a device that has runs; `Tools > Tutorial > Reset` clears the flags. On a device with a Development Build, type `tut_offer` or `tut_reset` into the Profile name field.
 
@@ -61,7 +64,7 @@ Quitting partway is not a skip. `Tools > Tutorial > Offer On Next PLAY` shows th
 
 ## Nothing is recorded
 
-Stats, coins, badges and the score submit all hang off `GameManager.EndRun` (`RunEnded`), which a tutorial never reaches. If one ever does, `EndRun` logs a warning and returns to the menu before recording anything.
+Stats, coins, the counted badges and the score submit all hang off `GameManager.EndRun` (`RunEnded`), which a tutorial never reaches. If one ever does, `EndRun` logs a warning and returns to the menu before recording anything. The exceptions are the two hidden badges above (Release readiness Pass 4), unlocked by id: CERTIFIED GENIUS by `TutorialDirector`, NOT SO SMART by `MainMenuController`.
 
 Coins and score still show on the HUD during the tutorial although they are not kept; what to show is a Pass 3 decision.
 

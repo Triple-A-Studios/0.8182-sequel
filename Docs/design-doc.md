@@ -71,10 +71,11 @@ Difficulty ramp: the run introduces **obstacles that must be avoided** rather th
 
 - **A playable guided run** in the real game scene: a fixed sequence of short lessons with one prompt each. A missed lesson repeats; the tutorial cannot be lost.
 - **Lessons, in order (working list):** steer; crash into a weak point to refuel; boost through a tough building; avoid obstacles and birds; heal (pickup and heal building); coins and combos.
-- **Counts toward nothing:** no attempt or practice time spent; no score, coins, lifetime stats or badges earned. It can be replayed freely and works offline.
+- **Counts toward nothing:** no attempt or practice time spent; no score, coins, lifetime stats or badges earned (except the two hidden tutorial badges below). It can be replayed freely and works offline.
 - **Offered once, on the first PLAY** of a player with no finished runs: learn to fly, or skip. Skipping carries on with the PLAY that was tapped. It is always available from the menu's HOW TO PLAY.
-- **The taunt:** a player who skipped the offer and later opens HOW TO PLAY first gets a popup with one line and a button, then a version of the tutorial whose guide text teases them for thinking they were too smart for it. The lessons are the same. The popup line is a filler until the developer supplies it.
-- **As built:** the taunt applies until the tutorial is finished once, then the normal text returns; quitting the tutorial partway is not a skip; the skipped and finished flags stay on the device, outside the cloud save.
+- **The taunt:** a player who skipped the offer and later opens HOW TO PLAY first gets a popup with one line and a button, then a version of the tutorial whose guide text teases them for thinking they were too smart for it. The lessons are the same.
+- **Misses in a teasing tutorial (added 2027-01-01):** each miss shows the next of eight teasing tags; the 9th in one run sends the player back to the menu (YOU NEED HELP FROM GOD!!) with the hidden badge CERTIFIED GENIUS. Opening HOW TO PLAY from the menu earns the hidden badge NOT SO SMART, whether the first offer was skipped or accepted.
+- **As built:** every watch after the first teases too, and the popup is for skippers until they finish (changed 2027-01-01, backlog #62); quitting the tutorial partway is not a skip; the skipped and finished flags stay on the device, outside the cloud save.
 
 ### Leaderboards & daily attempts (decided 2026-10-07)
 

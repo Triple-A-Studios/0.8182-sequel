@@ -352,7 +352,7 @@ Out of scope: new mechanics or art, a rewards payout, a written rules screen, tu
 - **Pass 1** — Save-pick bug (#63)
 - **Pass 2** — Pause popup: sensitivity and joystick size sliders, two-column layout (#67)
 - **Pass 3** — Buildings rise from the ground (#68) and bird flocks in place of the single bird (#69)
-- **Pass 4** — Text: the developer's How to Play lines (#61), the password warning (#57) and keyboard hint (#58)
+- **Pass 4** — Text: the developer's How to Play lines (#61), the password warning (#57) and keyboard hint (#58). Added by the developer with the lines (2027-01-01): teasing miss tags, the 9th-miss send-back and two hidden tutorial badges, and backlog #62 (every replay teases)
 - **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
 
 Out of scope: the itch.io go-live and anything on the `production` server (#60), account options in Settings (#56), the How to Play extras (#62, #64 to #66).

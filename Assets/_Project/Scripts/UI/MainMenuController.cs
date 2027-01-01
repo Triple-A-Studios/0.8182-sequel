@@ -92,6 +92,7 @@ namespace Opoint8182.UI
 		private VisualElement m_popupCarryOver;
 		private VisualElement m_popupTutorialOffer;
 		private VisualElement m_popupTutorialTaunt;
+		private VisualElement m_popupTutorialHelp;
 		private System.Action m_confirmAction;
 		private Label m_profileNameLabel;
 
@@ -134,6 +135,9 @@ namespace Opoint8182.UI
 
 		/// <summary>Set by <see cref="Opoint8182.Bootstrap.BootstrapLoader.ReturnToLeaderboard"/>; the next menu to build opens the leaderboard screen and clears it.</summary>
 		public static bool OpenLeaderboardOnLoad;
+
+		/// <summary>Set by <c>TutorialDirector</c> when it gives up on a player: the next menu shows the popup with this line (empty for none) and clears it.</summary>
+		public static string TutorialHelpOnLoad;
 
 		private void Awake()
 		{
@@ -303,6 +307,8 @@ namespace Opoint8182.UI
 			m_popupTutorialOffer.style.display = DisplayStyle.None;
 			m_popupTutorialTaunt = root.Q<VisualElement>("popup-tutorial-taunt");
 			m_popupTutorialTaunt.style.display = DisplayStyle.None;
+			m_popupTutorialHelp = root.Q<VisualElement>("popup-tutorial-help");
+			m_popupTutorialHelp.style.display = DisplayStyle.None;
 
 			m_toast = new UiToast(root.Q<VisualElement>("root"));
 
@@ -334,6 +340,15 @@ namespace Opoint8182.UI
 			{
 				OpenLeaderboardOnLoad = false;
 				m_router.Show(k_LeaderboardScreenId);
+			}
+
+			if (TutorialHelpOnLoad != null)
+			{
+				var line = root.Q<Label>("tutorial-help-line");
+				line.text = TutorialHelpOnLoad;
+				line.style.display = TutorialHelpOnLoad.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+				TutorialHelpOnLoad = null;
+				m_router.ShowPopup(m_popupTutorialHelp);
 			}
 		}
 
@@ -587,6 +602,7 @@ namespace Opoint8182.UI
 				OnPlayClicked();
 			};
 			root.Q<LipButton>("tutorial-taunt-go").clicked += StartTutorial;
+			root.Q<LipButton>("tutorial-help-ok").clicked += () => m_router.ClosePopup();
 
 			WireOverflowRow(root, "overflow-settings", () => m_router.Show(k_SettingsScreenId));
 			WireOverflowRow(root, "overflow-howto", OnHowToPlayClicked);
@@ -887,13 +903,15 @@ namespace Opoint8182.UI
 			LaunchRun();
 		}
 
-		// HOW TO PLAY. A player who skipped the offer is teased before the tutorial starts.
+		// HOW TO PLAY. Coming here at all earns a hidden badge, announced when the tutorial starts. A player who skipped the offer gets
+		// a popup before it does.
 		private void OnHowToPlayClicked()
 		{
 			if (m_starting || m_takingOff) return;
 
 			m_router.ClosePopup();
-			if (TutorialProgress.ShouldTaunt)
+			if (BadgeService.Unlock(BadgeCatalog.NOT_SO_SMART)) RefreshProfilePip();
+			if (TutorialProgress.ShouldShowTauntPopup)
 			{
 				m_router.ShowPopup(m_popupTutorialTaunt);
 				return;
@@ -910,6 +928,7 @@ namespace Opoint8182.UI
 			m_router.ClosePopup();
 			if (DailyPlay.BeginRun(RunMode.Tutorial) != BeginRunResult.Started) return;
 
+			TutorialProgress.BeginWatch();
 			LaunchRun();
 		}
 

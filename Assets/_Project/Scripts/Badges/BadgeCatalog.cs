@@ -11,6 +11,11 @@ namespace Opoint8182.Badges
 	/// </summary>
 	public static class BadgeCatalog
 	{
+		/// <summary>Hidden badges unlocked by id: a tutorial given up on, and HOW TO PLAY opened from the menu.</summary>
+		public const string CERTIFIED_GENIUS = "certifiedgenius";
+
+		public const string NOT_SO_SMART = "notsosmart";
+
 		public static readonly BadgeDefinition[] All =
 		{
 			BadgeDefinition.Tiered("flattened", "THE\nFLATTER", "Buildings you have Flattened (and yes FLATTER is a word)",
@@ -50,6 +55,8 @@ namespace Opoint8182.Badges
 			// Hidden: not counted in the Profile's x / y, shown only once earned.
 			BadgeDefinition.Secret("allstar", "ALL\nSTAR", "Earn every badge", EveryBadgeEarned),
 			BadgeDefinition.Secret("skylegend", "SKY\nLEGEND", "Earn every tier of every badge", EveryTierEarned),
+			BadgeDefinition.Secret(CERTIFIED_GENIUS, "CERTIFIED\nGENIUS", "Miss tutorial lessons 9 times in one go"),
+			BadgeDefinition.Secret(NOT_SO_SMART, "NOT SO\nSMART", "You thought you did not need help... Visit HOW TO PLAY from the menu"),
 		};
 
 		/// <summary>The badges that count in the Profile's x / y (everything but the hidden ones).</summary>

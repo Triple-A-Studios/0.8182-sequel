@@ -173,11 +173,20 @@
                 </ui:VisualElement>
             </op:LipBox>
 
-            <!-- HOW TO PLAY after a skip, until the tutorial is finished once. The line is a filler until the developer's own. -->
+            <!-- HOW TO PLAY after a skip, until the tutorial is finished once. -->
             <op:LipBox name="popup-tutorial-taunt" class="popup menu-popup-confirm">
-                <ui:Label text="Filler line: your taunt goes here." class="popup__body menu-popup-taunt-line" />
+                <ui:Label text="Well, well, well... Look who finally showed up. The genius who thought they knew it all. Go ahead, I'm not judging..." class="popup__body menu-popup-taunt-line" />
                 <ui:VisualElement class="popup__actions menu-attempt-actions menu-popup-centred">
                     <op:LipButton name="tutorial-taunt-go" text="FINE, TEACH ME" variant="Primary" class="menu-popup-primary menu-popup-only" />
+                </ui:VisualElement>
+            </op:LipBox>
+
+            <!-- Sent back from the tutorial after too many misses (TutorialDirector). -->
+            <op:LipBox name="popup-tutorial-help" class="popup menu-popup-confirm">
+                <ui:Label text="YOU NEED HELP FROM GOD!!" class="popup__title menu-popup-taunt-line" />
+                <ui:Label name="tutorial-help-line" class="popup__body menu-popup-taunt-line" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions menu-popup-centred">
+                    <op:LipButton name="tutorial-help-ok" text="OK" variant="Primary" class="menu-popup-primary menu-popup-only" />
                 </ui:VisualElement>
             </op:LipBox>
 

@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using Opoint8182.Badges;
+using Opoint8182.Bootstrap;
 using Opoint8182.Building;
 using Opoint8182.Coins;
 using Opoint8182.Common;
@@ -9,6 +11,7 @@ using Opoint8182.Health;
 using Opoint8182.Pickup;
 using Opoint8182.Player;
 using Opoint8182.Spawning;
+using Opoint8182.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Bldng = Opoint8182.Building.Building;
@@ -45,6 +48,9 @@ namespace Opoint8182.Tutorial
 		private const float k_LowFuel = 0.5f;
 		private const float k_LowHealth = 0.5f;
 
+		// A teased player who misses this many times in one run is sent back to the menu.
+		private const int k_GiveUpMisses = 9;
+
 		private const int k_CoinsNeeded = 2;
 		private const int k_ComboBuildings = 3;
 
@@ -55,6 +61,8 @@ namespace Opoint8182.Tutorial
 		private SpawnManager m_spawnManager;
 
 		private float m_lastZ;
+		private bool m_taunt; // skipped the tutorial or watched it before: misses are counted against them
+		private int m_misses; // missed attempts in this run, over all lessons
 
 		// What happened during the running attempt.
 		private int m_refuels;
@@ -98,6 +106,8 @@ namespace Opoint8182.Tutorial
 				yield break;
 			}
 
+			m_taunt = TutorialProgress.IsTauntRun;
+
 			yield return new WaitForSeconds(k_StartDelay);
 
 			foreach (TutorialStep step in Enum.GetValues(typeof(TutorialStep)))
@@ -118,7 +128,7 @@ namespace Opoint8182.Tutorial
 						if (wait > 0f) yield return new WaitForSeconds(wait);
 					}
 
-					TutorialEvents.RaiseStepStarted(step, isRetry);
+					TutorialEvents.RaiseStepStarted(step, isRetry, m_misses);
 
 					// The first time round the game stands still behind the panel; a repeat flies straight on.
 					if (!isRetry) yield return Brief();
@@ -134,6 +144,8 @@ namespace Opoint8182.Tutorial
 
 					passed = Passed(step);
 					isRetry = !passed;
+					if (!passed) m_misses++;
+					if (m_taunt && m_misses >= k_GiveUpMisses && GiveUp()) yield break;
 					yield return new WaitForSeconds(k_StepGap);
 				}
 			}
@@ -143,6 +155,21 @@ namespace Opoint8182.Tutorial
 			// The HUD shows the end popup, whose button goes back to the menu; the plane flies on behind it.
 			if (m_gameManager != null) m_gameManager.IsTutorialComplete = true;
 			TutorialEvents.RaiseFinished();
+		}
+
+		// Back to the menu with a popup and a hidden badge. False with no loader (the game scene opened on its own): the lessons go on.
+		private bool GiveUp()
+		{
+			var loader = BootstrapLoader.Instance;
+			if (loader == null) return false;
+
+			Debug.Log($"[Tutorial] Gave up after {m_misses} misses");
+			var isNew = BadgeService.Unlock(BadgeCatalog.CERTIFIED_GENIUS);
+			// Announced by the popup, so the next Game Over must not announce it again.
+			BadgeService.TakeNewUnlocks();
+			MainMenuController.TutorialHelpOnLoad = isNew ? "BADGE UNLOCKED · CERTIFIED GENIUS" : string.Empty;
+			loader.ReturnToMenu();
+			return true;
 		}
 
 		// Freezes the clock until a touch, click or key, or for k_BriefingSeconds. A pause in the meantime holds the count.

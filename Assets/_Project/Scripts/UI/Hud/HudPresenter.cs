@@ -1,5 +1,6 @@
 using Alchemy.Inspector;
 using Opoint8182.Altitude;
+using Opoint8182.Badges;
 using Opoint8182.Bootstrap;
 using Opoint8182.Coins;
 using Opoint8182.Common;
@@ -127,8 +128,7 @@ namespace Opoint8182.UI
 			view.SetRun(gameManager != null && gameManager.IsPracticeRun, DailyPlay.CurrentAttemptNumber, DailyPlay.ATTEMPTS_MAX);
 			if (gameManager != null && gameManager.IsTutorialRun)
 			{
-				// Read once: finishing the tutorial ends the taunt, and the end popup still belongs to this run.
-				m_taunt = TutorialProgress.ShouldTaunt;
+				m_taunt = TutorialProgress.IsTauntRun;
 				view.SetTutorial();
 			}
 			view.SteerChanged += OnSteerChanged;
@@ -210,17 +210,21 @@ namespace Opoint8182.UI
 			View.PausePopup.Show();
 		}
 
-		private void OnTutorialStepStarted(TutorialStep step, bool isRetry)
+		private void OnTutorialStepStarted(TutorialStep step, bool isRetry, int misses)
 		{
 			if (View == null) return;
 
 			// The hints and rings follow the device: a phone (the web build in its browser too) has no keys.
 			var touch = Application.isMobilePlatform;
-			View.ShowLesson(HudPlaceholderData.TutorialCount(step, isRetry, m_taunt), HudPlaceholderData.TutorialStepName(step),
+			View.ShowLesson(HudPlaceholderData.TutorialCount(step, isRetry, m_taunt, misses), HudPlaceholderData.TutorialStepName(step),
 				m_taunt ? HudPlaceholderData.TutorialTauntHint(step, touch) : HudPlaceholderData.TutorialStepHint(step, touch));
 			// A repeat is not explained again: its panel goes straight to the bottom.
 			if (isRetry) View.SettleLesson();
 			View.SetControlHighlight(touch && step == TutorialStep.Steer, touch && step == TutorialStep.ToughBuilding);
+
+			// A badge earned on the way in (opening HOW TO PLAY) is announced here: a tutorial never reaches Game Over.
+			var unlocks = BadgeService.TakeNewUnlocks();
+			if (unlocks.Count > 0) View.ShowToast("BADGE UNLOCKED · " + unlocks[unlocks.Count - 1].Badge.SingleLineTitle);
 		}
 
 		private void OnTutorialBriefingEnded() => View?.SettleLesson();

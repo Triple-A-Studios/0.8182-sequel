@@ -25,6 +25,8 @@
 | `coins` | COIN COLLECTOR | coins collected, total earned | 5,000 / 25,000 / 100,000 | total |
 | `allstar` (hidden) | ALL STAR | every counted badge has at least tier 3 | n/a | condition |
 | `skylegend` (hidden) | SKY LEGEND | every counted badge has all three tiers | n/a | condition |
+| `certifiedgenius` (hidden) | CERTIFIED GENIUS | 9 missed lessons in one teasing tutorial run | n/a | unlocked by [the tutorial](tutorial.md) |
+| `notsosmart` (hidden) | NOT SO SMART | HOW TO PLAY opened from the menu | n/a | unlocked by [the menu](tutorial.md) |
 
 **COINS COLLECTOR is earnable since Coin economy Pass 1:** it reads the lifetime coins earned (`PlayerStats.CoinsCollected`, fed by `RunStats.Coins`, see [coins.md](coins.md)), not the balance, so spending will not lower it. That also makes ALL STAR reachable (it needs every counted badge). Its tile text is COIN COLLECTOR.
 
