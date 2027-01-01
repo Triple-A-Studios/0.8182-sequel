@@ -388,7 +388,7 @@ Branch `beta-ms18/how-to-play-tutorial`; scoped 2026-12-23, closed 2026-12-30 an
 
 ### Milestone: Release readiness — Completed
 
-Branch `beta-ms19/release-readiness`; scoped 2026-12-30, closed 2027-01-01, version 0.5.3. Backlog folded in: #57, #58, #61 to #63, #67 to #70; #71 and #72 came out of it. All nine release-build checks passed on Android and WebGL, pointed at `dev`; nothing went live. System doc: [release-readiness.md](technical-design/release-readiness.md).
+Branch `beta-ms19/release-readiness`; scoped 2026-12-30, closed 2027-01-01 and merged into `main` the same day, version 0.5.3. Backlog folded in: #57, #58, #61 to #63, #67 to #70; #71 and #72 came out of it. All nine release-build checks passed on Android and WebGL, pointed at `dev`; nothing went live. System doc: [release-readiness.md](technical-design/release-readiness.md).
 
 | Pass | Status | Commit | Target |
 |---|---|---|---|
