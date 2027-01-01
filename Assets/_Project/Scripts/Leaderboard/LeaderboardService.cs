@@ -361,6 +361,44 @@ namespace Opoint8182.Leaderboard
 		/// </summary>
 		public static int StoredAllTimeBest => PlayerPrefs.GetInt(k_AllTimeBestKey, 0);
 
+		// The player whose all-time entry was already read this session.
+		private string m_ownBestReadFor;
+
+		/// <summary>
+		/// Reads the signed-in player's own all-time entry and raises <see cref="StoredAllTimeBest"/> to it, once per player per session
+		/// (again after <see cref="ClearAccountCaches"/>). For an account signed in on a device that never submitted its best (backlog #72).
+		/// True when the stored best went up. Never throws; a failed read is tried again at the next call.
+		/// </summary>
+		public async Task<bool> RefreshStoredAllTimeBestAsync()
+		{
+			if (IsOffline()) return false;
+
+			return await WithTimeout(async attempt =>
+			{
+				try
+				{
+					await EnsureReadyAsync();
+					var playerId = AuthenticationService.Instance.PlayerId;
+					if (m_ownBestReadFor == playerId) return false;
+
+					var row = await TryGetOwnRowAsync(m_allTimeBoardId);
+					if (attempt.TimedOut || playerId != AuthenticationService.Instance.PlayerId) return false;
+
+					m_ownBestReadFor = playerId;
+					if (!row.HasValue || row.Value.Score <= StoredAllTimeBest) return false;
+
+					PlayerPrefs.SetInt(k_AllTimeBestKey, row.Value.Score);
+					PlayerPrefs.Save();
+					return true;
+				}
+				catch (Exception e)
+				{
+					Debug.LogWarning(k_LogPrefix + $"Fetch own best failed: {e.GetType().Name}: {e.Message}");
+					return false;
+				}
+			}, false);
+		}
+
 		/// <summary>
 		/// Forgets the stored bests and rank (and the old daily board's keys). They belong to the signed-in player and gate which scores are
 		/// sent, so they must go when the player changes: left behind they would stop a new account's scores from ever being submitted.
@@ -385,6 +423,7 @@ namespace Opoint8182.Leaderboard
 			m_topCache.Clear();
 			m_archiveCache.Clear();
 			PlayerNameTag = string.Empty;
+			m_ownBestReadFor = null;
 		}
 
 		/// <summary>True when a score can improve the stored best, so a submit is worth a call.</summary>

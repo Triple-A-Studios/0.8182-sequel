@@ -379,6 +379,19 @@ namespace Opoint8182.AccountEditor
 			await WriteCloud(theirs.ToJson());
 			outcome = await AccountService.SyncAsync();
 			Expect(failures, outcome == SyncOutcome.Conflict, "first contact with two different saves should be a conflict, was " + outcome);
+
+			// That pick, keeping this device: the progress is the device's, the name stays the account's, and it was held until now (#72).
+			theirs.displayName = "AccountPilot3";
+			await WriteCloud(theirs.ToJson());
+			var mine = LocalSave.Export();
+			Expect(failures, AccountService.IsNameOnHold, "the name should be held while the first pick is open");
+			outcome = await AccountService.ResolveConflictAsync(false);
+			var merged = SaveSnapshot.FromJson(await CloudJson());
+			Expect(failures, outcome == SyncOutcome.Uploaded && merged.coinBalance == mine.coinBalance, "keeping the device at first contact should upload its progress, was " + outcome);
+			Expect(failures, merged.displayName == "AccountPilot3" && UiProfileState.DisplayName == "AccountPilot3", "keeping the device at first contact should keep the account's name");
+			Expect(failures, !AccountService.IsNameOnHold, "the name should be free after the pick");
+			await WriteCloud(theirs.ToJson());
+
 			AccountService.ForgetAccount();
 			PlayerPrefs.SetInt(k_HasKey, 1);
 			LocalSave.ClearProgress();

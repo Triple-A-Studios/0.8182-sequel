@@ -178,6 +178,15 @@ namespace Opoint8182.Account
 		/// <summary>Two saves waiting for the player to pick one (null when there is no conflict). Resolve it with <see cref="ResolveConflictAsync"/>.</summary>
 		public static SyncConflict PendingConflict => m_s_conflict;
 
+		/// <summary>
+		/// True while the device's display name must not be pushed to the service: signed in, but this device has not yet agreed a save with
+		/// the account (no base), or two saves wait for a pick. A push then would rename the account's leaderboard rows (backlog #72).
+		/// </summary>
+		public static bool IsNameOnHold => HasAccount && (m_s_conflict != null || BaseJson == null);
+
+		/// <summary>The name the account keeps if the pending pick is THIS DEVICE (the first pick after signing in); null when the device's name stays.</summary>
+		public static string NameKeptOnUpload => m_s_conflict == null ? null : AccountNameToKeep(m_s_conflict.Cloud);
+
 		/// <summary>How the last sync ended.</summary>
 		public static SyncOutcome LastSyncOutcome { get; private set; } = SyncOutcome.Skipped;
 
@@ -507,9 +516,11 @@ namespace Opoint8182.Account
 			StopUploadTimer();
 			SetBusy(true);
 			SyncOutcome outcome;
+			var bestChanged = false;
 			try
 			{
 				outcome = await RunSyncAsync();
+				if (outcome != SyncOutcome.Failed && outcome != SyncOutcome.SessionLost) bestChanged = await RefreshBoardBestAsync();
 			}
 			catch (Exception e)
 			{
@@ -522,6 +533,8 @@ namespace Opoint8182.Account
 			}
 
 			Finish(outcome);
+			PushNameIfAgreed(outcome);
+			if (bestChanged) SaveApplied?.Invoke(); // a screen already showing the old best reads it again
 			if (m_s_again && m_s_conflict == null)
 			{
 				m_s_again = false;
@@ -558,6 +571,7 @@ namespace Opoint8182.Account
 
 			SetBusy(true);
 			SyncOutcome outcome;
+			var bestChanged = false;
 			try
 			{
 				if (!await EnsureSignedInAsync()) return Finish(SyncOutcome.Failed);
@@ -583,11 +597,14 @@ namespace Opoint8182.Account
 				else
 				{
 					m_s_lock = load.Lock;
-					var json = LocalSave.Export().ToJson();
-					outcome = await UploadAsync(json) ? SyncOutcome.Uploaded : SyncOutcome.Failed;
+					outcome = await UploadDeviceAsync(cloud) ? SyncOutcome.Uploaded : SyncOutcome.Failed;
 				}
 
-				if (outcome != SyncOutcome.Failed) m_s_conflict = null;
+				if (outcome != SyncOutcome.Failed)
+				{
+					m_s_conflict = null;
+					bestChanged = await RefreshBoardBestAsync(); // taking the cloud save cleared the stored best
+				}
 			}
 			catch (Exception e)
 			{
@@ -599,7 +616,10 @@ namespace Opoint8182.Account
 				SetBusy(false);
 			}
 
-			return Finish(outcome);
+			Finish(outcome);
+			PushNameIfAgreed(outcome);
+			if (bestChanged) SaveApplied?.Invoke();
+			return outcome;
 		}
 
 		/// <summary>Asks for an upload a few seconds from now (each call restarts the wait). The stores call this through their change events.</summary>
@@ -681,7 +701,7 @@ namespace Opoint8182.Account
 						return SyncOutcome.Downloaded;
 
 					case SyncAction.Upload:
-						if (await UploadAsync(plan.LocalJson)) return SyncOutcome.Uploaded;
+						if (await UploadDeviceAsync(plan.Cloud)) return SyncOutcome.Uploaded;
 						if (!m_s_lockRefused) return SyncOutcome.Failed;
 						m_s_lockRefused = false;
 						break;
@@ -760,6 +780,54 @@ namespace Opoint8182.Account
 				Debug.LogWarning(k_LogPrefix + $"uploading the cloud save failed: {e.GetType().Name}: {e.Message}");
 				return false;
 			}
+		}
+
+		// Sends this device's progress over the cloud save that was read (null when there is none). The first time a device's progress goes
+		// into an account that already has a save, the account keeps its name, and the device takes it: the boards know the player by it.
+		private static async Task<bool> UploadDeviceAsync(SaveSnapshot cloud)
+		{
+			var save = LocalSave.Export();
+			var name = AccountNameToKeep(cloud);
+			if (name != null) save.displayName = name;
+			if (!await UploadAsync(save.ToJson())) return false;
+
+			if (name != null && name != UiProfileState.DisplayName)
+			{
+				m_s_applying = true;
+				try
+				{
+					UiProfileState.RestoreName(name);
+				}
+				finally
+				{
+					m_s_applying = false;
+				}
+
+				SaveApplied?.Invoke();
+			}
+
+			return true;
+		}
+
+		private static string AccountNameToKeep(SaveSnapshot cloud)
+		{
+			if (BaseJson != null || cloud == null) return null;
+
+			var name = DisplayNameRules.Sanitize(cloud.displayName ?? string.Empty);
+			return DisplayNameRules.Check(name) == NameCheck.Ok ? name : null;
+		}
+
+		// The name was held while the pick was open (or before the first agreement with the account): send it now.
+		private static void PushNameIfAgreed(SyncOutcome outcome)
+		{
+			if (outcome is SyncOutcome.UpToDate or SyncOutcome.Uploaded or SyncOutcome.Downloaded) _ = UiProfileState.SyncToServiceAsync();
+		}
+
+		// The Profile's best counts the account's all-time entry, which this device only learns from a submit or from this read.
+		private static async Task<bool> RefreshBoardBestAsync()
+		{
+			var leaderboard = LeaderboardService.TryGetInstance();
+			return leaderboard != null && await leaderboard.RefreshStoredAllTimeBestAsync();
 		}
 
 		// Replaces this device's progress with the cloud save and remembers it as the agreed one.

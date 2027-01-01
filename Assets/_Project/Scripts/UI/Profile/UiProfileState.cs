@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Opoint8182.Account;
 using Opoint8182.Leaderboard;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -92,7 +93,8 @@ namespace Opoint8182.UI
 		/// <summary>
 		/// Pushes the current name to Unity Services when the service has not accepted it yet. Does nothing when already synced, when
 		/// there is no leaderboard service in the scene, or when the device is offline (the next call retries). A name the service
-		/// refuses for good is logged and not retried. Safe to fire and forget; a second call while one runs is ignored.
+		/// refuses for good is logged and not retried. Safe to fire and forget; a second call while one runs is ignored. Nothing is sent
+		/// while <see cref="AccountService.IsNameOnHold"/>.
 		/// </summary>
 		public static async Task SyncToServiceAsync()
 		{
@@ -102,7 +104,7 @@ namespace Opoint8182.UI
 			try
 			{
 				// A name changed while a push was in flight is picked up by the second round.
-				for (var round = 0; round < 2 && !IsSynced; round++)
+				for (var round = 0; round < 2 && !IsSynced && !AccountService.IsNameOnHold; round++)
 				{
 					var service = LeaderboardService.TryGetInstance();
 					if (service == null) return;

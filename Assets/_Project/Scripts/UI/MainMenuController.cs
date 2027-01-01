@@ -487,7 +487,10 @@ namespace Opoint8182.UI
 			}
 			else
 			{
-				ShowConfirm("USE THIS DEVICE'S SAVE?", "Your account's save is replaced by this device's progress. It can't be brought back.", "USE THIS DEVICE", () => m_pickSaveScreen.ResolveAsync(false));
+				var body = "Your account's save is replaced by this device's progress. It can't be brought back.";
+				var name = AccountService.NameKeptOnUpload;
+				if (name != null && name != UiProfileState.DisplayName) body += $" Your name stays {name}, as on your account.";
+				ShowConfirm("USE THIS DEVICE'S SAVE?", body, "USE THIS DEVICE", () => m_pickSaveScreen.ResolveAsync(false));
 			}
 		}
 

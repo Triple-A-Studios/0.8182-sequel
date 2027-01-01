@@ -260,6 +260,15 @@ The Editor's delete check now refuses to run while an account is signed in (it w
 
 Steps and reasons for the leaderboard part are in [leaderboard.md](leaderboard.md#environments-and-go-live-daily-play-structure-pass-9b).
 
+## Keep this device after a sign-in (backlog #72)
+
+Signing in on a device with its own progress and picking THIS DEVICE used to leave the boards and the Profile disagreeing. Fixed in 0.5.4:
+
+- **The account keeps its name.** On the first pick after signing in (no base yet), the upload carries the account's display name and the device takes it; the confirm popup says so. A later conflict between two devices already in the account keeps the picked save's name, as before.
+- **The name is held until there is an agreement.** `AccountService.IsNameOnHold` (signed in, and no base or a pick waiting) stops `UiProfileState.SyncToServiceAsync`, so a menu visit cannot rename the account's rows while the pick is open.
+- **The account's best is read back.** After a sync, `LeaderboardService.RefreshStoredAllTimeBestAsync` reads the player's own all-time entry (once per player per session), so the Profile's best matches the rank line without a new submit.
+- **The old anonymous entry stays.** It belongs to the player left behind, and neither the game nor Cloud Code can delete a board entry (see [Delete account](#delete-account-pass-5)). It can be removed by hand in the dashboard.
+
 ## For later passes
 
 - A sync costs a read before every write. If Cloud Save quotas matter, write directly with the lock held from the last sync and read only after a refusal.
