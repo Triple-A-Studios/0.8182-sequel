@@ -73,6 +73,12 @@ Numbers are in `Resources/BuildingCollapseTuning` (`Tools > Building Collapse > 
 
 Why the start has to be quick: the plane flies straight on at 25 (40 boosting) and the camera trails 10 behind, so whatever is still above the flight line is flown through about 0.4 s (0.25 s) after the hit.
 
+## Rise on spawn (Release readiness Pass 3, backlog #68)
+
+A new building comes up out of the ground instead of appearing: the slam the other way round. `SpawnManager.Spawn` calls `BuildingRise.Begin(instance)` for the three building kinds and the large obstacle, random and tutorial spawns alike. `Begin` sinks the object by `Depth` at once and `Update` raises it back, fast out of the ground and settling, with the same judder as the slam; the component removes itself when the building is in place. Scaled time, so pause holds it. The building is in play the whole time, colliders on: at 100 ahead it is standing long before the plane arrives (1 s is 25 units, 40 boosting). `BuildingCollapse.Begin` removes a rise that is still running.
+
+`BuildingCollapseTuning` holds `m_riseSeconds` (1); `Depth` (28, the models are 25.3 tall) and `Shake` are shared with the slam. In the tutorial the first-time briefing panel waits for the rise to finish ([tutorial.md](tutorial.md#guide-ui-pass-3)).
+
 ## Building art (3D art pass, Pass 2)
 
 The cube placeholders are replaced by one pack model shared by all three types. The collider, the weak point and the crash code did not change in kind; the numbers below did. The placeholder colours above (`Mat_Building_Tough` dark red, the green heal material) are superseded by the tint, and red now belongs to `Obstacle_Large`.

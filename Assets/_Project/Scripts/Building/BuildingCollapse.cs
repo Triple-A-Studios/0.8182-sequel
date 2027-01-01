@@ -21,6 +21,13 @@ namespace Opoint8182.Building
 		{
 			if (building.TryGetComponent<BuildingCollapse>(out _)) return;
 
+			// Hit on the way up: the rise must not keep moving it.
+			if (building.TryGetComponent<BuildingRise>(out var rise))
+			{
+				rise.enabled = false;
+				Destroy(rise);
+			}
+
 			foreach (var collider in building.GetComponentsInChildren<Collider>()) collider.enabled = false;
 			if (building.TryGetComponent<SpawnedEntity>(out var spawned)) spawned.Release();
 

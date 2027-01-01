@@ -108,9 +108,17 @@ namespace Opoint8182.Tutorial
 				{
 					ResetAttempt();
 					Debug.Log($"[Tutorial] {step}{(isRetry ? " again" : string.Empty)}");
-					TutorialEvents.RaiseStepStarted(step, isRetry);
 
-					if (step != TutorialStep.Steer) Place(step);
+					if (step != TutorialStep.Steer)
+					{
+						// The first time round the panel waits for buildings to finish rising, so what it talks about is on screen.
+						// Everything is placed that much further out, to leave the same distance once the panel is gone.
+						var wait = isRetry ? 0f : BuildingCollapseTuning.Current.RiseSeconds;
+						Place(step, m_planeController.ForwardSpeed * wait);
+						if (wait > 0f) yield return new WaitForSeconds(wait);
+					}
+
+					TutorialEvents.RaiseStepStarted(step, isRetry);
 
 					// The first time round the game stands still behind the panel; a repeat flies straight on.
 					if (!isRetry) yield return Brief();
@@ -195,9 +203,9 @@ namespace Opoint8182.Tutorial
 		}
 
 		// Offsets are sideways, height and distance beyond the first thing. Buildings and the large obstacle stand on the ground (height 0).
-		private void Place(TutorialStep step)
+		private void Place(TutorialStep step, float lead)
 		{
-			var start = transform.position.z + k_Ahead;
+			var start = transform.position.z + k_Ahead + lead;
 			m_lastZ = start;
 
 			switch (step)

@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: BuildingCollapseTuning
   m_EditorClassIdentifier: Assembly-CSharp::Opoint8182.Building.BuildingCollapseTuning
   m_seconds: 1
+  m_riseSeconds: 1
   m_depth: 28
   m_shake: 0.35

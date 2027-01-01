@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Alchemy.Inspector;
+using Opoint8182.Building;
 using Opoint8182.Coins;
 using Opoint8182.Game;
 using Opoint8182.Player;
@@ -362,6 +363,11 @@ namespace Opoint8182.Spawning
 			var spawnedEntity = instance.AddComponent<SpawnedEntity>();
 			spawnedEntity.Initialize(kind);
 			m_activeEntities.Add(spawnedEntity);
+
+			if (kind is SpawnKind.BuildingNormal or SpawnKind.BuildingTough or SpawnKind.BuildingHeal or SpawnKind.ObstacleLarge)
+			{
+				BuildingRise.Begin(instance);
+			}
 		}
 
 		// Pass 6: replaces the old one-entity-per-tick SpawnAt. Returns the chunk's max slot
