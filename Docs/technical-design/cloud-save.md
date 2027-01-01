@@ -162,7 +162,7 @@ Use the Account screen (Profile > ACCOUNT) on two of: Editor, Android developmen
 - **Sign out** asks first (`popup-confirm`): the progress is saved to the account, then cleared from the device. It is refused with the reason when offline, while a conflict waits or when the cloud save is from a newer build, and nothing is cleared.
 - **Pick-a-save screen.** Two cards, THIS DEVICE and YOUR ACCOUNT: name, high score, runs flown, buildings down, distance, coins and badges of each, a small MORE RUNS tag on the side with more runs (a hint, not a rule) and a KEEP button under each. A KEEP asks "are you sure" (`popup-confirm`; the other save is replaced for good), then `AccountService.ResolveConflictAsync`. Back leaves the conflict pending and syncing paused (the Profile card and chip keep their pip). The screen opens by itself once per app session after a menu sync finds a conflict, and right after a sign-in that ends in one; it never opens over a screen the player moved to.
 - **Refreshing what was built before a download.** `AccountService.SaveApplied` fires after any download or a pick of the cloud save; the menu then reads the chips (name, coins, pip) again and reopens the Profile, Achievements or Shop screen if it is the visible one. Leaving the Account screen back to the menu also re-reads the chips (after a sign out the coins are the new player's).
-- **"Played before?" (the carry-over).** On a fresh install of the app (not the web build) with no progress and no account, the menu asks once, about a second after it shows: SIGN IN (opens the Account screen on the SIGN IN tab) or NOT NOW. `AccountPrompt` keeps the "asked" flag (`account.carry_asked`, a device pref outside the save); it is set when the question is shown and again at sign out. Nothing else nags the player to sign up.
+- **"Played before?" (the carry-over).** On a fresh install of the app (not the web build) with no progress and no account, the menu asks once, about a second after it shows: SIGN IN (opens the Account screen on the SIGN IN tab) or NOT NOW. `AccountPrompt` keeps the "asked" flag (`account.carry_asked`, a device pref outside the save); it is set when the question is shown and again at sign out. The other prompt is the [sign-in reminder](#sign-in-reminder-release-readiness-pass-4c).
 - **Share card.** `ProfileScreen.PrepareForShare` hides the ACCOUNT card (it shows the username) and every chevron.
 - **Removed:** `AccountDevPanel`, the `cloud_on` command and `PerfOverlay.PanelRoot`. The Profile's ID line now says "signed in" or "no account" for real (the id itself is still the placeholder).
 
@@ -264,3 +264,17 @@ Steps and reasons for the leaderboard part are in [leaderboard.md](leaderboard.m
 
 - A sync costs a read before every write. If Cloud Save quotas matter, write directly with the lock held from the last sync and read only after a refusal.
 - Known edge: a sign-in or account request that times out is abandoned and may still finish later.
+
+## Sign-in reminder (Release readiness Pass 4c)
+
+Backlog #70. A popup on the menu, KEEP YOUR PROGRESS, with CREATE ACCOUNT (the Account screen on the CREATE tab) and NOT NOW. Rules in `Scripts/Account/SignInReminder.cs`, the popup is `popup-signin-reminder` in `MainMenu.uxml`.
+
+| | Rule |
+|---|---|
+| Who | no account on the device, and 3 finished runs (practice included; the tutorial and quit runs do not count) |
+| Web | up to 3 times, at least 7 days apart |
+| Android (and the Editor) | once; an update keeps the save, mainly uninstalling loses it |
+| When | a moment after the menu shows, only on the menu itself with nothing over it; otherwise the next time |
+| Ends | signing in or creating an account stops it on that device for good, also after a sign out or delete |
+
+The wording names the browser on the web and the phone elsewhere. It does not say an update erases progress: a web save carries across uploads (above); what loses it is cleared browser data, a private window, another browser or device, or another site. The flags are device prefs outside the save snapshot. In a Development Build, type `remind_reset` into the Profile name field to start it over (3 finished runs are still needed).

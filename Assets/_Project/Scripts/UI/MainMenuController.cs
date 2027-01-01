@@ -90,6 +90,7 @@ namespace Opoint8182.UI
 		private PickSaveScreen m_pickSaveScreen;
 		private VisualElement m_popupConfirm;
 		private VisualElement m_popupCarryOver;
+		private VisualElement m_popupSignInReminder;
 		private VisualElement m_popupTutorialOffer;
 		private VisualElement m_popupTutorialTaunt;
 		private VisualElement m_popupTutorialHelp;
@@ -303,6 +304,8 @@ namespace Opoint8182.UI
 			m_popupConfirm.style.display = DisplayStyle.None;
 			m_popupCarryOver = root.Q<VisualElement>("popup-carryover");
 			m_popupCarryOver.style.display = DisplayStyle.None;
+			m_popupSignInReminder = root.Q<VisualElement>("popup-signin-reminder");
+			m_popupSignInReminder.style.display = DisplayStyle.None;
 			m_popupTutorialOffer = root.Q<VisualElement>("popup-tutorial-offer");
 			m_popupTutorialOffer.style.display = DisplayStyle.None;
 			m_popupTutorialTaunt = root.Q<VisualElement>("popup-tutorial-taunt");
@@ -350,6 +353,9 @@ namespace Opoint8182.UI
 				TutorialHelpOnLoad = null;
 				m_router.ShowPopup(m_popupTutorialHelp);
 			}
+
+			// After the popups above, which go first: the reminder waits for a menu with nothing over it.
+			ScheduleSignInReminder();
 		}
 
 		private Label m_currencyLabel;
@@ -439,6 +445,27 @@ namespace Opoint8182.UI
 
 				AccountPrompt.MarkAsked();
 				ShowSignInPopup("PLAYED BEFORE?", "Sign in to bring your progress from the web or another device. You can also do it later from Profile.");
+			}).StartingIn(k_CarryOverDelayMs);
+		}
+
+		// A moment after the menu shows, on the menu itself with nothing over it; otherwise it waits for the next time.
+		private void ScheduleSignInReminder()
+		{
+			var root = m_loadedRoot;
+			if (!SignInReminder.ShouldShow()) return;
+
+			root.schedule.Execute(() =>
+			{
+				if (m_loadedRoot != root || m_router == null || m_starting || m_takingOff) return;
+				if (m_router.CurrentScreenId != k_MenuScreenId || m_router.HasOpenPopup) return;
+				if (!SignInReminder.ShouldShow()) return;
+
+				SignInReminder.MarkShown();
+				var place = Application.platform == RuntimePlatform.WebGLPlayer
+					? "only in this browser. Clear it, or play somewhere else,"
+					: "only on this phone. Uninstall the game";
+				root.Q<Label>("signin-reminder-body").text = $"Your progress is saved {place} and you start from zero. A free account keeps it safe, no email needed.";
+				m_router.ShowPopup(m_popupSignInReminder);
 			}).StartingIn(k_CarryOverDelayMs);
 		}
 
@@ -589,6 +616,13 @@ namespace Opoint8182.UI
 				m_router.Show(k_AccountScreenId);
 			};
 			root.Q<LipButton>("carryover-no").clicked += () => m_router.ClosePopup();
+			root.Q<LipButton>("signin-reminder-yes").clicked += () =>
+			{
+				m_router.ClosePopup();
+				m_accountScreen.RequestMode(AccountScreen.FormMode.Create);
+				m_router.Show(k_AccountScreenId);
+			};
+			root.Q<LipButton>("signin-reminder-no").clicked += () => m_router.ClosePopup();
 			root.Q<LipButton>("tutorial-offer-yes").clicked += () =>
 			{
 				TutorialProgress.MarkAccepted();
@@ -652,6 +686,7 @@ namespace Opoint8182.UI
 				RefreshMenuFromStores();
 				_ = UiProfileState.SyncToServiceAsync();
 				AnnounceLostSession();
+				ScheduleSignInReminder();
 			}
 		}
 

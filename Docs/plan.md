@@ -347,12 +347,13 @@ Before the page goes public (Pass 6; making it public is the developer's call): 
 Out of scope: new mechanics or art, a rewards payout, a written rules screen, tutorial text in other languages.
 
 ### Milestone: Release readiness
-*(scoped 2026-12-30)* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61 to #63, #67 to #69.
+*(scoped 2026-12-30)* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61 to #63, #67 to #70.
 
 - **Pass 1** — Save-pick bug (#63)
 - **Pass 2** — Pause popup: sensitivity and joystick size sliders, two-column layout (#67)
 - **Pass 3** — Buildings rise from the ground (#68) and bird flocks in place of the single bird (#69)
 - **Pass 4** — Text: the developer's How to Play lines (#61), the password warning (#57) and keyboard hint (#58). Added by the developer with the lines (2027-01-01): teasing miss tags, the 9th-miss send-back and two hidden tutorial badges, and backlog #62 (every replay teases)
+- **Pass 4c** — Sign-in reminder popup (#70, developer request 2027-01-01)
 - **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
 
 Out of scope: the itch.io go-live and anything on the `production` server (#60), account options in Settings (#56), the How to Play extras (#64 to #66).

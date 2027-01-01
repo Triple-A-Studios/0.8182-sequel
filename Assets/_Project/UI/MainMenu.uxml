@@ -163,6 +163,16 @@
                 </ui:VisualElement>
             </op:LipBox>
 
+            <!-- Progress without an account is only on this device or browser (SignInReminder). The body is set for the platform. -->
+            <op:LipBox name="popup-signin-reminder" class="popup menu-popup-confirm">
+                <ui:Label text="KEEP YOUR PROGRESS" class="popup__title" />
+                <ui:Label name="signin-reminder-body" class="popup__body" />
+                <ui:VisualElement class="popup__actions menu-attempt-actions">
+                    <op:LipButton name="signin-reminder-yes" text="CREATE ACCOUNT" variant="Primary" class="menu-popup-primary" />
+                    <op:LipButton name="signin-reminder-no" text="NOT NOW" variant="Secondary" class="menu-popup-secondary" />
+                </ui:VisualElement>
+            </op:LipBox>
+
             <!-- First PLAY of a new player: the tutorial is offered once. -->
             <op:LipBox name="popup-tutorial-offer" class="popup menu-popup-confirm">
                 <ui:Label text="FIRST FLIGHT?" class="popup__title" />

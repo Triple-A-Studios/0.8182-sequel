@@ -5,7 +5,7 @@ namespace Opoint8182.Account
 	/// <summary>
 	/// The one-time "played before?" question for a fresh install of the app (Cloud save and optional sign-in, Pass 4): a new device with no
 	/// progress and no account asks once whether to bring the progress from the web or another device. Never on the web build (a web player
-	/// who is new has nothing to bring, and nothing nags a player to sign up), and never again once it was shown, an account was made or
+	/// who is new has nothing to bring; <see cref="SignInReminder"/> is the later nudge), and never again once it was shown, an account was made or
 	/// signed in to, or the player signed out. The flag is a device pref outside the save snapshot, so a download or a clear never touches it.
 	/// </summary>
 	public static class AccountPrompt

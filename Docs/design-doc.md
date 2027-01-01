@@ -167,7 +167,7 @@ If monetization is added later (before full launch), current thinking — **not 
 
 ### Accounts and cloud save (decided 2026-12-14, not built yet)
 
-- **Optional.** Anonymous play stays as it is, and nothing nags the player to sign up.
+- **Optional.** Anonymous play stays as it is. **Changed 2027-01-01** (was: nothing nags the player to sign up): a reminder that progress without an account is only on that device or browser, after 3 finished runs; on the web up to 3 times at least a week apart, on Android once, never again after signing in ([cloud-save.md](technical-design/cloud-save.md#sign-in-reminder-release-readiness-pass-4c)).
 - **Sign-in:** a username and password (Unity Authentication), the same on web and Android. No email is collected and there is no in-game password reset. The username is private and separate from the display name. Why: it is built into the Unity package and needs no third party or platform plugin; Unity Player Accounts lists no web support.
 - **What follows the player:** lifetime stats, badges and picks, coins (balance and lifetime total), display name and equipped plane. Settings and practice time stay on each device. Leaderboard entries and daily attempts follow the signed-in account.
 - **When cloud save runs:** only for players with an account. Creating one from an anonymous player keeps the same player, so nothing is lost.

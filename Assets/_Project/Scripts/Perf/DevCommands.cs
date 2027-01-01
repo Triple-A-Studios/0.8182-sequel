@@ -1,3 +1,4 @@
+using Opoint8182.Account;
 using Opoint8182.Common;
 using Opoint8182.Tutorial;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace Opoint8182.Perf
 	/// <item><c>cap_60</c>, <c>cap_61</c>, <c>cap_30</c>: sets the target frame rate (kept for the next launch).</item>
 	/// <item><c>cap_free</c>: target -1, the platform default. <c>cap_reset</c>: back to the project default (60 on Android).</item>
 	/// <item><c>tut_offer</c>: the next PLAY offers the How to Play tutorial, whatever has been flown. <c>tut_reset</c>: clears its flags.</item>
+	/// <item><c>remind_reset</c>: the sign-in reminder starts over, also on a device that had an account (3 finished runs still needed).</item>
 	/// </list>
 	/// Every command is letters, digits and underscores, so it survives the name field's own filtering.
 	/// </summary>
@@ -48,6 +50,10 @@ namespace Opoint8182.Perf
 				case "tut_reset":
 					TutorialProgress.Reset();
 					feedback = "DEV: TUTORIAL FLAGS CLEARED";
+					return true;
+				case "remind_reset":
+					SignInReminder.Reset();
+					feedback = "DEV: SIGN-IN REMINDER RESET";
 					return true;
 				default:
 					return false;

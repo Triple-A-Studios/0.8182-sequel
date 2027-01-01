@@ -19,6 +19,7 @@ Open items only — once an item is addressed, its row moves to [Resolved Backlo
 | 64 | How to Play: a lesson on the boundaries, up and down (ground and ceiling) and the sides. Today the tutorial never shows them: `TutorialGuard` holds the plane just inside the warning lines, so the lesson needs the guard to let the warnings show. | Developer, after the tutorial device checks (2026-12-30) | Feature |
 | 65 | How to Play: a tick when a lesson is completed, and progress within a lesson wherever it applies (for example directions steered, coins collected, combo buildings hit). | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
 | 66 | How to Play: on a missed lesson, show TRY AGAIN in the middle and pause, as a new lesson does. Today a repeat goes straight to the bottom with the game running. | Developer, after the tutorial device checks (2026-12-30) | Enhancement |
+| 70 | A popup reminding players without an account to sign in, so they do not lose their progress, especially on the web. | Developer, during release readiness (2027-01-01) | Feature |
 
 ## Resolved Backlog
 Bookkeeping only — items move here once addressed, keeping the table above to open items.
