@@ -347,7 +347,7 @@ Before the page goes public (Pass 6; making it public is the developer's call): 
 Out of scope: new mechanics or art, a rewards payout, a written rules screen, tutorial text in other languages.
 
 ### Milestone: Release readiness
-*(scoped 2026-12-30)* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61, #63, #67 to #69.
+*(scoped 2026-12-30)* Fixes the known bug and the rough edges found in play before any public release, without going live. **Done when** the backlog items below pass on Android and WebGL. Branch `beta-ms19/release-readiness`. **Backlog folded in:** #57, #58, #61 to #63, #67 to #69.
 
 - **Pass 1** — Save-pick bug (#63)
 - **Pass 2** — Pause popup: sensitivity and joystick size sliders, two-column layout (#67)
@@ -355,7 +355,7 @@ Out of scope: new mechanics or art, a rewards payout, a written rules screen, tu
 - **Pass 4** — Text: the developer's How to Play lines (#61), the password warning (#57) and keyboard hint (#58). Added by the developer with the lines (2027-01-01): teasing miss tags, the 9th-miss send-back and two hidden tutorial badges, and backlog #62 (every replay teases)
 - **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
 
-Out of scope: the itch.io go-live and anything on the `production` server (#60), account options in Settings (#56), the How to Play extras (#62, #64 to #66).
+Out of scope: the itch.io go-live and anything on the `production` server (#60), account options in Settings (#56), the How to Play extras (#64 to #66).
 
 ### Milestone: Android paid build
 *(not yet scoped)* Android APK sold as a paid app, WebGL stays free; the paid build unlocks extra cosmetics only, no gameplay, attempt or leaderboard difference. See design-doc section 11.
