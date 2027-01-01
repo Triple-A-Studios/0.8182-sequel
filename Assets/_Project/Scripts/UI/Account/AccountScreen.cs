@@ -7,8 +7,8 @@ namespace Opoint8182.UI
 {
 	/// <summary>
 	/// The Account screen (Cloud save and optional sign-in, Pass 4): a plain class over the instance's root, like <see cref="SettingsScreen"/>.
-	/// Signed out it is the create / sign-in form, with the rules ticking off as the player types and the "no password reset" warning on both
-	/// tabs. Signed in it shows the account, how the cloud save stands, SYNC NOW (or PICK A SAVE while two saves wait) and SIGN OUT. Every
+	/// Signed out it is the create / sign-in form, with the rules ticking off as the player types and the "no password reset" warning above
+	/// the button on both tabs; CREATE also waits for its I UNDERSTAND tick. Signed in it shows the account, how the cloud save stands, SYNC NOW (or PICK A SAVE while two saves wait) and SIGN OUT. Every
 	/// call goes through <see cref="AccountService"/>; this class only shows the state and asks. Sign out is confirmed by the owner (it
 	/// clears the device), which then calls <see cref="SignOutAsync"/>.
 	/// </summary>
@@ -22,6 +22,7 @@ namespace Opoint8182.UI
 		}
 
 		private const string k_OkClass = "is-ok";
+		private const string k_OnClass = "is-on";
 		private const string k_ErrorClass = "account-message--error";
 		private const float k_KeyboardMargin = 24f;
 		private const long k_KeyboardPollMs = 100;
@@ -32,7 +33,7 @@ namespace Opoint8182.UI
 		private readonly VisualElement m_signed;
 		private readonly VisualElement m_rules;
 		private readonly VisualElement m_signInNote;
-		private readonly VisualElement m_warning;
+		private readonly VisualElement m_understand;
 		private readonly VisualElement m_saved;
 		private readonly Label m_keyboardHint;
 		private readonly TextField m_username;
@@ -55,6 +56,7 @@ namespace Opoint8182.UI
 		private FormMode m_mode = FormMode.Create;
 		private FormMode m_pendingMode = FormMode.Create;
 		private bool m_open;
+		private bool m_understood; // the player ticked that there is no password reset
 		private bool m_submitting;
 		private bool m_syncing;
 		private bool m_signingOut;
@@ -89,7 +91,7 @@ namespace Opoint8182.UI
 			m_signed = root.Q<VisualElement>("account-signed");
 			m_rules = root.Q<VisualElement>("account-rules");
 			m_signInNote = root.Q<VisualElement>("account-signin-note");
-			m_warning = root.Q<VisualElement>("account-warning");
+			m_understand = root.Q<VisualElement>("account-understand");
 			m_saved = root.Q<VisualElement>("account-saved");
 			m_keyboardHint = root.Q<Label>("account-keyboard-hint");
 			m_username = root.Q<TextField>("account-username");
@@ -122,6 +124,8 @@ namespace Opoint8182.UI
 			m_tabs.changed += OnTabChanged;
 			m_showButton.clicked += ToggleShowPassword;
 			m_submit.clicked += Submit;
+			m_understand.AddManipulator(new PressedClassManipulator());
+			m_understand.RegisterCallback<ClickEvent>(_ => SetUnderstood(!m_understood));
 			m_pickButton.clicked += () => PickSaveRequested?.Invoke();
 			m_syncButton.clicked += SyncNow;
 			m_signOutButton.clicked += () => SignOutRequested?.Invoke();
@@ -168,6 +172,7 @@ namespace Opoint8182.UI
 			m_password.SetValueWithoutNotify(string.Empty);
 			m_password.isPasswordField = true;
 			m_showButton.text = "SHOW";
+			SetUnderstood(false);
 			SetMessage(m_message, string.Empty, false);
 			SetMessage(m_signedMessage, string.Empty, false);
 			Refresh();
@@ -195,7 +200,7 @@ namespace Opoint8182.UI
 			SetDisplay(m_form, !signedIn);
 			SetDisplay(m_rules, !signedIn && create);
 			SetDisplay(m_signInNote, !signedIn && !create);
-			SetDisplay(m_warning, !signedIn);
+			SetDisplay(m_understand, !signedIn && create);
 			SetDisplay(m_keyboardHint, !signedIn && m_keyboardHint.text.Length > 0);
 			SetDisplay(m_signed, signedIn);
 			SetDisplay(m_saved, signedIn);
@@ -234,13 +239,21 @@ namespace Opoint8182.UI
 			Tick("rule-symbol", symbol);
 
 			var ready = create
-				? userOk && AccountRules.CheckPassword(password) == PasswordCheck.Ok
+				? userOk && AccountRules.CheckPassword(password) == PasswordCheck.Ok && m_understood
 				: m_username.value.Length > 0 && password.Length > 0;
 
 			m_submit.text = busy ? (create ? "CREATING" : "SIGNING IN") : (create ? "CREATE ACCOUNT" : "SIGN IN");
 			m_submit.SetEnabled(ready && !busy);
 			m_submitShimmer.Active = busy;
+			m_understand.SetEnabled(!busy);
 			m_tabs.SetEnabled(!busy);
+		}
+
+		private void SetUnderstood(bool understood)
+		{
+			m_understood = understood;
+			m_understand.EnableInClassList(k_OnClass, understood);
+			RefreshForm();
 		}
 
 		private void Tick(string ruleName, bool ok)
@@ -312,6 +325,7 @@ namespace Opoint8182.UI
 
 			m_password.SetValueWithoutNotify(string.Empty);
 			m_username.SetValueWithoutNotify(string.Empty);
+			SetUnderstood(false);
 			AnnounceSync(result.Sync, create ? "ACCOUNT CREATED" : "SIGNED IN");
 			if (m_root.panel != null) Refresh();
 		}
@@ -558,8 +572,8 @@ namespace Opoint8182.UI
 		{
 			switch (Application.platform)
 			{
-				case RuntimePlatform.Android: return "Keyboard not showing? Turn off your phone's secure keyboard for passwords.";
-				case RuntimePlatform.WebGLPlayer: return "Tap a field to bring up the keyboard.";
+				case RuntimePlatform.Android: return "Keyboard not showing? Press SHOW, or turn off your phone's secure keyboard.";
+				case RuntimePlatform.WebGLPlayer: return "Tap a field to bring up the keyboard. None for the password? Press SHOW.";
 				default: return string.Empty;
 			}
 		}

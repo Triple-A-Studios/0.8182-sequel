@@ -1,7 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:op="Opoint8182.UI">
     <Style src="Account.uss" />
     <!-- Account screen (Cloud save and optional sign-in, Pass 4). Instanced into MainMenu.uxml as a ScreenRouter screen; logic in
-         AccountScreen.cs. Signed out: the create / sign-in form on the left, the rules on the right. Signed in: the account card on the left,
+         AccountScreen.cs. Signed out: the create / sign-in form on the left (the "no password reset" box above its button), the rules on the
+         right. Signed in: the account card on the left,
          what is saved on the right. -->
     <ui:VisualElement name="account-root" class="account-screen" picking-mode="Ignore">
 
@@ -29,6 +30,20 @@
                     <ui:VisualElement class="account-field" picking-mode="Ignore">
                         <ui:TextField name="account-password" class="account-input" />
                         <op:LipButton name="account-show" text="SHOW" variant="Secondary" lip-size="Small" class="account-show" />
+                    </ui:VisualElement>
+
+                    <!-- No reset: said on both tabs, right above the button; CREATE also needs the tick. -->
+                    <ui:VisualElement name="account-warning" class="account-warning" picking-mode="Ignore">
+                        <ui:VisualElement class="account-warning__words" picking-mode="Ignore">
+                            <ui:Label text="NO PASSWORD RESET" class="account-warning__title" picking-mode="Ignore" />
+                            <ui:Label text="If you forget it, nobody can get this account back. Keep it somewhere safe." class="account-warning__text" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="account-understand" class="account-understand">
+                            <ui:VisualElement name="account-check" class="account-check" picking-mode="Ignore">
+                                <ui:VisualElement class="account-check__mark" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="I UNDERSTAND" class="account-understand__label" picking-mode="Ignore" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
 
                     <op:LipButton name="account-submit" text="CREATE ACCOUNT" variant="Primary" class="account-submit" />
@@ -91,12 +106,6 @@
                     <ui:Label text="WELCOME BACK" class="card__title" picking-mode="Ignore" />
                     <ui:Label text="Use the username and password you made. Your progress comes down from your account. If this device already has progress, you pick which save to keep." class="account-body" picking-mode="Ignore" />
                 </op:LipBox>
-
-                <!-- No reset: said on both tabs -->
-                <ui:VisualElement name="account-warning" class="account-warning" picking-mode="Ignore">
-                    <ui:Label text="NO PASSWORD RESET" class="account-warning__title" picking-mode="Ignore" />
-                    <ui:Label text="If you forget it, nobody can get this account back. Keep it somewhere safe." class="account-warning__text" picking-mode="Ignore" />
-                </ui:VisualElement>
 
                 <ui:Label name="account-keyboard-hint" text="" class="field-hint account-keyboard-hint" picking-mode="Ignore" />
 

@@ -38,10 +38,13 @@
 
 .account-tabs .tabbar__tab { padding: 8px 40px; }
 
+/* Tighter than other cards: with the warning box inside, the create form must still fit a 1029 px tall panel. */
+.account-form > .lipbox__face { padding-top: 18px; padding-bottom: 14px; }
+
 /* ---- The form ---- */
 
 .account-field-label {
-    margin-top: 18px;
+    margin-top: 10px;
     -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
     font-size: 26px;
     letter-spacing: 4px;
@@ -52,9 +55,9 @@
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    min-height: 104px;
-    margin-top: 8px;
-    padding: 8px 12px 8px 24px;
+    min-height: 96px;
+    margin-top: 6px;
+    padding: 5px 12px 5px 24px;
     border-width: 3px;
     border-radius: 18px;
     border-color: rgba(240, 169, 59, 0.5);
@@ -80,7 +83,7 @@
 
 .account-show {
     width: 150px;
-    height: 86px;
+    height: 80px;
     margin-left: 12px;
     flex-shrink: 0;
 }
@@ -96,14 +99,14 @@
 
 .account-submit {
     flex-shrink: 0;
-    height: 118px;
-    margin-top: 26px;
+    height: 108px;
+    margin-top: 14px;
 }
 
 .account-message {
     flex-shrink: 0;
-    min-height: 40px;
-    margin-top: 14px;
+    min-height: 36px;
+    margin-top: 6px;
     white-space: normal;
     -unity-font-definition: url("../Art/Fonts/Nunito-SemiBold.ttf");
     font-size: 28px;
@@ -253,13 +256,20 @@
 }
 
 .account-warning {
+    flex-direction: row;
+    align-items: center;
     flex-shrink: 0;
-    margin-bottom: 14px;
-    padding: 18px 28px 20px 28px;
+    margin-top: 14px;
+    padding: 8px 12px 10px 28px;
     border-width: 4px;
     border-radius: 22px;
     border-color: var(--danger-border);
     background-color: var(--danger-face);
+}
+
+.account-warning__words {
+    flex-grow: 1;
+    flex-shrink: 1;
 }
 
 .account-warning__title {
@@ -277,4 +287,63 @@
     color: var(--ink);
 }
 
-.account-keyboard-hint { margin-top: 0; }
+/* The tick CREATE waits for: the whole chip is the hit area. The tick itself is a rotated corner, so no glyph is needed. */
+.account-understand {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 80px;
+    margin-left: 20px;
+    padding: 0 24px;
+    border-radius: 18px;
+    background-color: var(--panel-inner);
+}
+
+.account-understand.is-pressed { opacity: 0.6; }
+
+.account-check {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    margin-right: 18px;
+    border-width: 4px;
+    border-radius: 12px;
+    border-color: var(--ink-55);
+    align-items: center;
+    justify-content: center;
+}
+
+.account-check__mark {
+    display: none;
+    width: 14px;
+    height: 26px;
+    margin-bottom: 4px;
+    border-right-width: 6px;
+    border-bottom-width: 6px;
+    border-right-color: var(--ink-dark);
+    border-bottom-color: var(--ink-dark);
+    rotate: 45deg;
+}
+
+.account-understand.is-on .account-check {
+    border-color: var(--amber);
+    background-color: var(--amber);
+}
+
+.account-understand.is-on .account-check__mark { display: flex; }
+
+.account-understand__label {
+    -unity-font-definition: url("../Art/Fonts/Nunito-ExtraBold.ttf");
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--ink);
+}
+
+/* On its own over the backdrop, so it gets a backing to be readable. */
+.account-keyboard-hint {
+    margin-top: 0;
+    padding: 12px 24px;
+    border-radius: 18px;
+    background-color: var(--panel);
+    color: var(--ink-70);
+}
