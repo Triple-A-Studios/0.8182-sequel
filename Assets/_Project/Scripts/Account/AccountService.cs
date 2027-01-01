@@ -875,6 +875,8 @@ namespace Opoint8182.Account
 			PlayerPrefs.SetString(k_PlayerKey, AuthenticationService.Instance.PlayerId);
 			PlayerPrefs.DeleteKey(k_LostKey);
 			PlayerPrefs.Save();
+			// Here, not only when the menu next shows: a sign out straight after this would leave no account to see.
+			SignInReminder.Stop();
 			Changed?.Invoke();
 		}
 

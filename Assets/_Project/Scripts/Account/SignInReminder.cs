@@ -67,7 +67,8 @@ namespace Opoint8182.Account
 
 		private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-		private static void Stop()
+		/// <summary>This device has had an account: no more reminders (called when one is created or signed in to).</summary>
+		public static void Stop()
 		{
 			if (PlayerPrefs.HasKey(k_StoppedKey)) return;
 

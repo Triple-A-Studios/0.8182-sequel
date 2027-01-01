@@ -15,9 +15,9 @@
 | 4a | Tutorial lines (#61) with miss tags, two hidden badges and teasing replays (#62) | Verified — Complete (`95f3d41`) |
 | 4b | Password warning and hint (#57, #58) | Verified — Complete (`8317d1e`) |
 | 4c | Sign-in reminder popup (#70) | Verified — Complete (`c2e24a5`) |
-| 5 | Hardening, device checks, close | Not started |
+| 5 | Hardening, device checks, close | In Progress |
 
-- **Next:** Pass 5. To settle in the passes: release builds use `production`, so their checks need the release environment name pointed at `dev` for the check (Pass 5).
+- **Next:** commit Pass 5 and close the milestone. All nine release-build checks passed on Android and WebGL (2027-01-01, [release-readiness.md](technical-design/release-readiness.md#device-checks-pass-5)). New from them: #71, and #72 (save pick and the boards), which comes before any public release.
 - **Open from the tutorial, outside this milestone:** #64 to #66. The Cloud save go-live (#60) stays deferred and comes before any public release.
 - **Branch:** `beta-ms19/release-readiness` (not pushed or merged).
 - **Open items:** the open backlog in [progress.md](progress.md#backlog). From the 3D art pass device play: **#50** share background (low); #40 mobile performance (deferred), #42 more effects, #43 falling plane. Older: #19-#21, #23, #24. Not backlog rows but parked in [plan.md](plan.md): the hidden-badge unlock animation, easter eggs. The display-name blocklist (`DisplayNameRules.m_S_Blocked`) is a short starting list the developer maintains. The "Placeholder data registry" in `ui.md` lists the stand-ins left.

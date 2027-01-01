@@ -354,7 +354,7 @@ Out of scope: new mechanics or art, a rewards payout, a written rules screen, tu
 - **Pass 3** — Buildings rise from the ground (#68) and bird flocks in place of the single bird (#69)
 - **Pass 4** — Text: the developer's How to Play lines (#61), the password warning (#57) and keyboard hint (#58). Added by the developer with the lines (2027-01-01): teasing miss tags, the 9th-miss send-back and two hidden tutorial badges, and backlog #62 (every replay teases)
 - **Pass 4c** — Sign-in reminder popup (#70, developer request 2027-01-01)
-- **Pass 5** — Hardening, Android and WebGL device checks, and milestone close
+- **Pass 5** — Hardening, Android and WebGL device checks, and milestone close ([release-readiness.md](technical-design/release-readiness.md))
 
 Out of scope: the itch.io go-live and anything on the `production` server (#60), account options in Settings (#56), the How to Play extras (#64 to #66).
 
